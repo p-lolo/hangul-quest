@@ -1,0 +1,20 @@
+@import "tailwindcss";
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#e1f5df,transparent 65%),#f6f6eb;color:#193f36;font:16px system-ui,sans-serif}
+main{max-width:810px;padding:0 16px 32px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:4vh 0 3vh}
+strong{font-size:26px;letter-spacing:-1px}
+header span,small{font-size:11px;letter-spacing:.15em;font-weight:800;color:#467568}
+section{background:#fffef8;padding:clamp(12px,4vw,40px);border:1px solid #cfddd3;border-radius:28px;box-shadow:0 14px 32px #2148380c}
+progress{display:block;width:100%;height:9px;margin-top:12px;accent-color:#248369}
+article{text-align:center;display:grid;align-content:center;height:clamp(220px,34vh,325px)}
+h1{font:bold 106px/1.25 system-ui;margin:0;color:#16634c}
+h2{font-size:26px;font-weight:bold;margin:12px auto}
+p{margin:6px 0;font-weight:600}
+p b{background:#ffe291;padding:3px 9px;border-radius:6px}
+button{margin:14px auto;background:#19654d;color:white;border:0;border-radius:24px;padding:11px 26px;cursor:pointer}
+.keys{display:flex;justify-content:center;gap:1%;margin:9px 0}
+kbd{display:grid;flex:0 1 9%;background:#f0f4ee;border:1px solid #dae5dc;border-radius:10px;box-shadow:0 3px #d7e1d9;color:#577269;padding:4px 0 5px 1%;font:bold clamp(10px,1.7vw,13px) system-ui}
+em{font:600 clamp(16px,3vw,25px)/1.25 system-ui;text-align:center;padding-right:12%;color:#21483e}
+.on{background:#ffdf80;border-color:#ebb840;box-shadow:0 3px #d29923;color:#513a11}
+footer{text-align:center;margin:22px auto;font-size:13px;color:#46655c}
