@@ -2,6 +2,7 @@ import {useLayoutEffect,useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {accept, advance, fingers, jamo, play, rows, stages, start, type State} from './lesson.ts'
 import {decompose} from './hangul.ts'
+import {WordPractice} from './WordPractice.tsx'
 import './style.css'
 
 function Assembly({text,code,offset}:{text:string,code:string,offset:number}) {
@@ -36,25 +37,36 @@ function Prompt({s}:{s:State}) {
 
 function App(){
   const [s,set] = useState(()=>start())
+  const [words,openWords]=useState(false)
+  return <main>
+    <header><strong>한글 Quest</strong><span>KEYBOARD ACADEMY</span></header>
+    <nav aria-label="ステージ選択">
+      {stages.map((item,i)=><button key={item.name} aria-current={!words && i===s.stage?'step':undefined}
+        onClick={()=>{if(words || i!==s.stage)set(start(i));openWords(false)}}>
+        <b>0{i+1}</b>{item.name}
+      </button>)}
+      <button aria-current={words?'step':undefined} onClick={()=>openWords(true)}>
+        <b>05</b>単語の冒険
+      </button>
+    </nav>
+    {words?<WordPractice/>:<Physical s={s} set={set} finish={()=>openWords(true)}/>}
+  </main>
+}
+
+function Physical({s,set,finish}:{s:State,set:React.Dispatch<React.SetStateAction<State>>,finish:()=>void}){
+
   useLayoutEffect(()=>{
     function input(e:KeyboardEvent){
       if(accept(e)) set(prev=>play(prev,e.code))
     }
     window.addEventListener('keydown',input)
     return ()=>window.removeEventListener('keydown',input)
-  },[])
+  },[set])
   const stage=stages[s.stage]
   const key=s.queue[0]?.[s.offset]
   const total=stage.targets.length+(s.retry?s.missed.length:0)
   const next=stages[s.stage+1]
-  return <main>
-    <header><strong>한글 Quest</strong><span>KEYBOARD ACADEMY</span></header>
-    <nav aria-label="ステージ選択">
-      {stages.map((item,i)=><button key={item.name} aria-current={i===s.stage?'step':undefined}
-        onClick={()=>{if(i!==s.stage)set(start(i))}}>
-        <b>0{i+1}</b>{item.name}
-      </button>)}
-    </nav>
+  return <>
     <section>
       <div className="flex justify-between">
         <b>{stage.name}{s.retry && '　·　復習'}</b><b>{s.hits} / {total}</b>
@@ -66,17 +78,17 @@ function App(){
           <div className="keys" key={row}>{[...row].map(k=>
             <kbd key={k} className={key===k?'on':''}>{k}<em lang="ko">{jamo[k]}</em></kbd>)}</div>)}</div>
       </> : <article className="clear" aria-live="polite">
-        <small>{next?'STAGE CLEAR':'QUEST CLEAR'}</small>
+        <small>STAGE CLEAR</small>
         <h2>{stage.name}をクリア！</h2>
         <div className="badges">{stage.targets.map(t=><span key={t.code}>{t.text}</span>)}</div>
         <p>{s.missed.length ? '復習できた文字　'+s.missed.map(code=>stage.targets.find(t=>t.code===code)!.text).join('　'):'全問一発クリア！'}</p>
         <div className="actions">
           <button onClick={()=>set(start(s.stage))}>もう一度遊ぶ</button>
-          <button onClick={()=>set(next?advance(s):start())}>{next?next.name+'へ →':'母音の森に戻る'}</button>
+          <button onClick={()=>next?set(advance(s)):finish()}>{next?next.name+'へ →':'単語の冒険へ →'}</button>
         </div>
       </article>}
     </section>
     <footer>PCのキーボードを半角英数に切り替えてください。時間制限・減点はありません。</footer>
-  </main>
+  </>
 }
 createRoot(document.getElementById('root')!).render(<App/>)

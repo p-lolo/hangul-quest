@@ -56,3 +56,21 @@ aside{font-size:14px;color:#88410e;margin-top:5px;font-weight:700}
   aside,footer{font-size:12px}
   header span{font-size:9px}
 }
+.words{min-height:460px}
+.guide,.practice{text-align:center}
+.guide{max-width:610px;margin:24px auto}
+.guide ol{list-style:decimal;text-align:left;margin:22px 10px 26px 32px;line-height:1.75}
+.guide li{padding:6px}
+.guide li::marker{color:#16634c;font-weight:bold}
+.guide .badges span{font-size:24px}
+.practice h1{font-size:66px;margin:18px 0 0}
+.practice p{font-size:20px;margin:0}
+.keyline{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:16px auto}
+.keyline span{padding:6px 10px;background:#edf4ec;border-radius:9px;font-size:15px}
+.keyline button{background:transparent;color:#16634c;padding:8px;text-decoration:underline;font-size:14px}
+.practice input{display:block;margin:auto;width:min(100%,390px);background:white;border:2px solid #92af9f;border-radius:14px;text-align:center;font-size:30px;padding:8px}
+.practice input:focus{outline:3px solid #ffdf80;border-color:#19654d}
+.practice input::placeholder{font-size:19px;color:#63776c}
+.practice [role=status]{margin:14px 0;font-weight:600;color:#396253}
+.practice button:disabled{background:#e0e8e3;color:#53675e;cursor:default}
+@media(max-width:700px){nav button:last-child{grid-column:1/-1}}
