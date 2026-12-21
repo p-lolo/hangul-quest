@@ -1,38 +1,80 @@
-import {useEffect,useReducer} from 'react'
+import {useLayoutEffect,useState} from 'react'
 import {createRoot} from 'react-dom/client'
-import {accept, fingers, jamo, play, rows, start, type State} from './lesson.ts'
+import {accept, advance, fingers, jamo, play, rows, stages, start, type State} from './lesson.ts'
+import {decompose} from './hangul.ts'
 import './style.css'
 
+function Assembly({text,code,offset}:{text:string,code:string,offset:number}) {
+  const {initial,open} = decompose(text)
+  const shapes = [initial,open,text]
+  return <div className="steps">
+    {[...code].map((key,i)=>
+      <div key={i} aria-current={i===offset?'step':undefined} className={i<offset?'done':''}>
+        <small>{['初声','中声','終声・パッチム'][i]}</small>
+        <span lang="ko">{shapes[i]}</span>
+        {i<offset?'✓ ':i===offset?'次 ':''}{jamo[key]} · {key}
+      </div>)}
+  </div>
+}
+
+function Prompt({s}:{s:State}) {
+  const stage = stages[s.stage]
+  const code = s.queue[0]
+  const key = code[s.offset]
+  const text = stage.targets.find(t=>t.code===code)!.text
+  const compare = s.contrast && (key==='H' || key==='J')
+  return <article aria-live="polite">
+    <small>{s.retry?'もう一度チャレンジ':stage.hint}</small>
+    <div className="prompt">
+      <h1 lang="ko" key={text}>{text}</h1>
+      {code.length>1 && <Assembly text={text} code={code} offset={s.offset}/>}
+    </div>
+    <p>{s.wrong?'おしい！ ':''}{fingers[key]}で <b>{key}</b> を押そう</p>
+    {compare && <aside>ㅓ = J（左に短い線）　ㅗ = H（上に短い線）</aside>}
+  </article>
+}
+
 function App(){
-  const [s,send]=useReducer((s:State,code:string)=>code==='restart'?start():play(s,code),start())
-  useEffect(()=>{
+  const [s,set] = useState(()=>start())
+  useLayoutEffect(()=>{
     function input(e:KeyboardEvent){
-      if(accept(e)) send(e.code)
+      if(accept(e)) set(prev=>play(prev,e.code))
     }
     window.addEventListener('keydown',input)
     return ()=>window.removeEventListener('keydown',input)
   },[])
-  const k=s.queue[0]
-  const total=6+(s.retry?s.missed.length:0)
-  return <main className="mx-auto">
+  const stage=stages[s.stage]
+  const key=s.queue[0]?.[s.offset]
+  const total=stage.targets.length+(s.retry?s.missed.length:0)
+  const next=stages[s.stage+1]
+  return <main>
     <header><strong>한글 Quest</strong><span>KEYBOARD ACADEMY</span></header>
+    <nav aria-label="ステージ選択">
+      {stages.map((item,i)=><button key={item.name} aria-current={i===s.stage?'step':undefined}
+        onClick={()=>{if(i!==s.stage)set(start(i))}}>
+        <b>0{i+1}</b>{item.name}
+      </button>)}
+    </nav>
     <section>
-      <div className="flex justify-between"><b>01　母音の森</b><b>{s.hits} / {total}</b></div>
-      <progress value={s.hits} max={total}/>
-      <article aria-live="polite">
-        {k ? <>
-          <small>{s.retry?'もう一度チャレンジ':'基本母音'}</small>
-          <h1 lang="ko">{jamo[k]}</h1>
-          <p>{s.wrong?'おしい！ ':''}{fingers[k]}で <b>{k}</b> を押そう</p>
-        </> : <>
-          <small>QUEST CLEAR</small><h2>母音の森をクリア！</h2>
-          <p>{s.missed.length ? '復習できた母音　'+s.missed.map(key=>jamo[key]).join('　'):'6つの母音を一発でクリア'}</p>
-          <button onClick={()=>send('restart')}>もう一度遊ぶ</button>
-        </>}
-      </article>
-      <div aria-hidden="true">{rows.map(row=>
-        <div className="keys" key={row}>{[...row].map(key=>
-          <kbd key={key} className={key===k?'on':''}>{key}<em lang="ko">{jamo[key]}</em></kbd>)}</div>)}</div>
+      <div className="flex justify-between">
+        <b>{stage.name}{s.retry && '　·　復習'}</b><b>{s.hits} / {total}</b>
+      </div>
+      <progress aria-label="クリアした問題" value={s.hits} max={total}/>
+      {key ? <>
+        <Prompt s={s}/>
+        <div aria-hidden="true">{rows.map(row=>
+          <div className="keys" key={row}>{[...row].map(k=>
+            <kbd key={k} className={key===k?'on':''}>{k}<em lang="ko">{jamo[k]}</em></kbd>)}</div>)}</div>
+      </> : <article className="clear" aria-live="polite">
+        <small>{next?'STAGE CLEAR':'QUEST CLEAR'}</small>
+        <h2>{stage.name}をクリア！</h2>
+        <div className="badges">{stage.targets.map(t=><span key={t.code}>{t.text}</span>)}</div>
+        <p>{s.missed.length ? '復習できた文字　'+s.missed.map(code=>stage.targets.find(t=>t.code===code)!.text).join('　'):'全問一発クリア！'}</p>
+        <div className="actions">
+          <button onClick={()=>set(start(s.stage))}>もう一度遊ぶ</button>
+          <button onClick={()=>set(next?advance(s):start())}>{next?next.name+'へ →':'母音の森に戻る'}</button>
+        </div>
+      </article>}
     </section>
     <footer>PCのキーボードを半角英数に切り替えてください。時間制限・減点はありません。</footer>
   </main>
