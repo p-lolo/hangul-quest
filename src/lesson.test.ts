@@ -15,7 +15,7 @@ it('retries a missed target once and then stops',()=>{
 })
 it('ignores IME and shortcuts',()=>{
   for(const e of [{isComposing:true},{keyCode:229},{repeat:true},{ctrlKey:true},{shiftKey:true}]){
-    expect(accept(e as KeyboardEvent)).toBe(false)
+    expect(accept(e)).toBe(false)
   }
   const s=start()
   expect(play(s,'Enter')).toBe(s)

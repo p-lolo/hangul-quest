@@ -21,6 +21,6 @@ export function play(s:State, code:string){
   return {...s,queue:review ? [...s.missed] : rest, retry:s.retry||review,
     hits:s.hits+1,wrong:false}
 }
-export function accept(e:KeyboardEvent){
+export function accept(e:Partial<Pick<KeyboardEvent,'isComposing'|'keyCode'|'repeat'|'ctrlKey'|'altKey'|'metaKey'|'shiftKey'>>){
   return !(e.isComposing || e.keyCode===229 || e.repeat || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey)
 }
