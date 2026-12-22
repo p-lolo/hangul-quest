@@ -15,6 +15,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: 24
@@ -26,6 +27,24 @@ jobs:
           npm run check
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
+      - name: Capture the first encounter on both revisions
+        if: github.event_name == 'pull_request' && contains(github.event.pull_request.body, '[playtest]')
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/before"
+          git archive "$BASE_SHA" | tar -xf - -C "$RUNNER_TEMP/before"
+          ln -s "$PWD/node_modules" "$RUNNER_TEMP/before/node_modules"
+          npm --prefix "$RUNNER_TEMP/before" run build
+          node scripts/compare.mjs "$RUNNER_TEMP/before" "$RUNNER_TEMP/comparison"
+      - name: Save comparison images for the reviewer
+        if: github.event_name == 'pull_request' && contains(github.event.pull_request.body, '[playtest]')
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: playtest
+          path: ${{ runner.temp }}/comparison/*.jpg
+          retention-days: 7
+          if-no-files-found: error
       - if: github.event_name == 'push'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
         with:
