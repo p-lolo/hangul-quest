@@ -1,0 +1,67 @@
+.ticket,.tripOptions,.dest h2,.stop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ticket{border-radius:18px;padding:10px 14px;margin:0 0 10px;color:white;background:linear-gradient(100deg,#20274b 20%,#32225880),url(./airport/world-map.png) center 42%/cover;font-weight:700}
+.ticket small{color:#ffe58b;letter-spacing:.08em}
+.ticket>div{flex:1}
+.ticket button{padding:10px 17px;background:#20274b;border:1px solid #ffffff70}
+.ticket button:last-child,.tripOptions button{background:#ffdd75;color:#39254b;font-weight:800;box-shadow:0 3px #d3843c}
+@media(min-width:760px) and (max-height:800px){
+ main:has(.ticket) article:not(.clear){height:177px}
+ main:has(.ticket) .prompt{min-height:108px}
+ main:has(.ticket) h1{font-size:76px}
+ main:has(.ticket) .keys kbd{height:52px}
+}
+.voyage:has(.atlas){max-width:clamp(1250px,159vh,1550px)}
+.atlas{display:grid;grid-template-columns:2fr 1fr;gap:20px}
+.mapArt{position:relative;aspect-ratio:1672/941;border-radius:22px;background:url(./airport/world-map.png) center/contain;box-shadow:0 6px 0 #7cb8ad;container-type:inline-size}
+.mapArt svg{position:absolute;width:100%;height:100%;fill:none;stroke:white;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:.65 2.4}
+.mapArt path+path{stroke:#552875;stroke-width:.9}
+.mapArt button{position:absolute;transform:translate(-50%,6%);background:#252750;border:2px solid white;box-shadow:0 3px 0 #1c204e80;font-size:clamp(11px,1.9cqw,18px);padding:.38em .85em;border-radius:14px;white-space:nowrap}
+.mapArt button[aria-pressed=true]{background:#ffdf7c;color:#322049;border-color:#673e30}
+.mapArt button span:last-child{display:block;font-size:.87em}
+.traveler{position:absolute;width:16cqw;aspect-ratio:1;bottom:85%;left:50%;transform:translateX(-50%);background:url(./airport/hero.png) 0 0/300% 200%}
+.legend{margin-top:16px;color:#355459;font-weight:600;font-size:14px;line-height:1.9}
+.voyage .dest{padding:18px}
+.dest h2{margin:4px 0;font-size:24px}
+.dest h2 span{font-size:15px;color:#885413}
+.dest progress{margin:6px 0 14px}
+.stop{width:100%;margin:7px 0;border-radius:12px;text-align:left;background:#e3f3e8;color:#164b42;padding:8px 12px;font-size:15px}
+.stop small{display:block;letter-spacing:0;margin-top:2px;font-size:12px}
+.stop:disabled{opacity:1;background:#edf0f2;color:#576174}
+.stop:disabled small{color:#576174}
+.gold{color:#995100;letter-spacing:.06em}
+.condition{background:#fff1c9;padding:9px 12px;border-radius:10px;font-size:14px;color:#66411c;font-weight:650}
+.tripOptions{margin:16px 0;padding:0 6px;font-weight:700}
+.tripOptions select{padding:7px 16px;border:1px solid #86ac9d;background:#fffef9;border-radius:12px}
+.sky[data-city="1"]{background-image:url(./airport/seoul-station.png)}
+.sky[data-city="2"]{background-image:url(./airport/myeongdong.png)}
+.sky:not([data-city="0"]) .case{aspect-ratio:1;width:78cqh}
+.sky[data-boss=true] .flight b:last-child{background:#601c54}
+.sky[data-boss=true] .case{scale:1.08;transform-origin:top left}
+.trophy h2{margin:4px 0}
+.trophy .gold{font-size:32px}
+.trophy .gold b{font-size:18px}
+.celebrate{font-weight:800;color:#6c306d;background:#ffedbb;padding:6px;border-radius:12px;margin:6px auto}
+@media(prefers-reduced-motion:no-preference){
+ .celebrate,.trophy .gold{animation:pop .4s ease-out}
+ .traveler{animation:bob 1.8s ease-in-out infinite alternate}
+ @keyframes bob{to{bottom:92%}}
+}
+@media(max-width:950px){
+ .atlas{grid-template-columns:1fr}
+ .ticket,.tripOptions{flex-wrap:wrap}
+ .ticket>div{min-width:210px}
+ .mapArt button{padding:.25em .45em}
+}
+.souvenirs{display:flex;justify-content:center;gap:12px;margin:8px auto;flex-wrap:wrap}
+.souvenirs span{background:#204b50;color:#fff7cd;border:2px solid #d3a955;padding:6px 16px;border-radius:10px;font-weight:700}
+.trophy{background:radial-gradient(ellipse at top,#fff1c799,transparent 70%)}
+.trophy .actions button:only-child{background:#19654d;color:white}
+@media(min-height:900px) and (min-width:1450px){
+ .dest .stop{padding:16px;font-size:18px}
+ .dest .stop small,.legend,.condition{font-size:16px}
+ .dest .stop small{margin-top:5px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .trophy .gold{animation:reward .5s ease-out}
+ @keyframes reward{0%{transform:scale(.7)}65%{transform:scale(1.12)}}
+}
