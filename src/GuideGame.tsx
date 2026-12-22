@@ -1,0 +1,163 @@
+import {useLayoutEffect,useReducer,useRef,useState} from 'react'
+import {Airport,type Effect} from './Airport.tsx'
+import {HintBar,Keyboard,hints,type Hints} from './Hints.tsx'
+import {Guided,physical,split,partial,type Course} from './guided.ts'
+import {vocabulary} from './vocabulary.ts'
+import {airport,phrases} from './travel.ts'
+import {glyph} from './questions.ts'
+import {accept,fingers} from './lesson.ts'
+import './airport.css'
+
+const label=(key:string)=>key===' '?'空白':glyph(key)
+function Line({run,guide}:{run:Guided,guide:Hints}){
+  const active=run.line.words.flat().find(p=>run.index>=p.start && run.index<p.end)!
+  const built=partial(active.char,run.index-active.start)
+  const key=run.expected
+  const cap=key.toUpperCase()
+  const shift=key!==' ' && cap===key
+  return <>
+    <div className="phrase" lang="ko" aria-label={run.current.ko}>
+      {run.line.words.map((word,i)=><div key={i}>
+        {word.map(({char,keys,start,end},j)=>{
+          const current=start<=run.index && run.index<end
+          return <div key={j} className={end<=run.index && keys?'typed':''} aria-current={current?'step':undefined}>
+            <span>{char===' '?'␣':char}</span>
+            {guide.breakdown && <div>{[...keys].map((k,n)=>
+              <b key={n} aria-current={start+n===run.index?'step':undefined}>{label(k)}</b>)}</div>}
+          </div>
+        })}
+      </div>)}
+    </div>
+    <div className="meaning">{run.current.ja}</div>
+    <div className="cue">{run.wrong && <strong>もう一度　</strong>}
+      {key===' '?'親指でスペースを押そう':guide.breakdown?<>
+        {built && <span lang="ko">{built} → </span>}
+        {shift && (guide.fingers?('OP'.includes(cap)?'左':'右')+'手の小指で':'')}{shift && 'シフト ＋ '}
+        {guide.fingers && fingers[cap]+'で '}<b>{label(key)}{guide.letters?' · '+cap:''}</b> を押そう
+      </>:'位置を思い出そう'}　{run.index+1} / {run.line.code.length}打</div>
+    {guide.keyboard && <div className="board">
+      <Keyboard target={cap} shift={shift && guide.highlight} guide={guide}/>
+      {run.line.code.includes(' ') && <div className={'space '+(key===' ' && guide.highlight?'on':'')}>␣ スペース</div>}
+    </div>}
+  </>
+}
+
+function Report({run,start}:{run:Guided,start:(course:Course)=>void}){
+  const {completed,perfect,missed,course}=run
+  return <div className="results">
+    <h2>{course.battle && !run.hp?'★ 仁川空港クリア！':'おつかれさま！'}</h2>
+    <p>初回正答率 {completed?Math.round(100*perfect/completed)+'%':'—'}（{perfect} / {completed}問）　最大 {run.best} 連続</p>
+    <div className="actions">
+      <button onClick={()=>start(course)}>{course.battle?'再戦':'もう一度'}</button>
+      {!!missed.size && <button onClick={()=>start({items:[...missed.keys()],count:missed.size,review:true})}>誤答だけ復習</button>}
+    </div>
+    {!!missed.size && <h3>間違えた箇所</h3>}
+    {[...missed].map(([item,set])=><p key={item.id}>{item.ko}　{[...set].map(i=>
+      <span key={i}>{i+1}打目「{label(split(item.ko).code[i])}」 </span>)}</p>)}
+  </div>
+}
+
+function Play({course,start,level,choose,home}:{course:Course,start:(c:Course)=>void,level:number,choose:(n:number)=>void,home:()=>void}){
+  const [run]=useState(()=>new Guided(course))
+  const [,refresh]=useReducer(n=>n+1,0)
+  const [temporary,peek]=useState(false)
+  const [effect,show]=useState<Effect|null>(null)
+  const [sound,mute]=useState(false)
+  const audio=useRef<AudioContext|null>(null)
+  const {paused,done}=run
+  useLayoutEffect(()=>()=>{void audio.current?.close()},[])
+  useLayoutEffect(()=>{
+    if(paused||done) return
+    let timer:number
+    function input(e:KeyboardEvent){
+      if(e.target instanceof HTMLElement && e.target.closest('input,textarea,select,[contenteditable]')) return
+      if(e.code==='Space' && e.target instanceof HTMLButtonElement) return
+      if(e.code==='Slash' && level>1 && accept(e)){
+        e.preventDefault()
+        peek(v=>!v)
+        return
+      }
+      const key=physical(e)
+      if(!key) return
+      if(e.target instanceof HTMLButtonElement) e.target.blur()
+      e.preventDefault()
+      const action=run.press(key)
+      if(!action) return
+      if(action==='strike'||run.done) peek(false)
+      refresh()
+      if(!course.battle) return
+      window.clearTimeout(timer)
+      show({action,id:run.hits,assist:run.combo>0 && run.combo%10===0})
+      if(action!=='finish') timer=window.setTimeout(()=>show(null),action==='strike'?480:330)
+      const ctx=audio.current
+      if(ctx && sound && action!=='miss' && action!=='spark'){
+        const tone=ctx.createOscillator(),gain=ctx.createGain()
+        tone.frequency.value=action==='finish'?988:action==='strike'?784:523
+        gain.gain.value=.032
+        gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.14)
+        tone.connect(gain).connect(ctx.destination)
+        tone.start()
+        tone.stop(ctx.currentTime+.15)
+      }
+    }
+    window.addEventListener('keydown',input)
+    return ()=>{window.removeEventListener('keydown',input);window.clearTimeout(timer)}
+  },[run,paused,done,course,level,sound])
+  return <>
+    {course.battle && <Airport run={run} effect={effect}/>}
+    <section className="console">
+      <div className="toolbar">
+        <b>{course.battle?'空港バトル':course.review?'誤答復習':'ガイド練習'}　{run.completed}{course.count?' / '+course.count:''} 問完了</b>
+        {course.battle && !done && typeof AudioContext!=='undefined' &&
+          <button aria-pressed={sound} onClick={()=>{
+            if(!sound){audio.current??=new AudioContext();void audio.current.resume()}
+            show(null);mute(!sound)
+          }}>音 {sound?'あり':'なし'}</button>}
+        {done?<button onClick={home}>ホームへ戻る</button>:<>
+          <button onClick={()=>{show(null);run.paused=!paused;refresh()}}>{paused?'再開':'一時停止'}</button>
+          <button onClick={()=>{show(null);run.done=true;refresh()}}>終了</button>
+        </>}
+      </div>
+      {done?<Report run={run} start={start}/>:paused?<article><h2>ひと休み</h2>「再開」で続きから打てます。</article>:<>
+        <Line run={run} guide={hints(level,temporary)}/>
+        <HintBar level={level} choose={n=>{show(null);choose(n);peek(false)}} temporary={temporary} toggle={()=>peek(!temporary)}/>
+      </>}
+    </section>
+  </>
+}
+
+export function GuideGame({battle,home,hint}:{battle:boolean,home:()=>void,hint:number}){
+  const [game,set]=useState<{course:Course,id:number}|null>(null)
+  const [level,choose]=useState(hint)
+  const [sentences,change]=useState(battle)
+  const [category,filter]=useState('')
+  const [count,limit]=useState(5)
+  const source=sentences?phrases:vocabulary
+  const items=source.filter(p=>!category || p.category===category)
+  function start(course:Course){set(prev=>({course,id:(prev?.id??0)+1}))}
+  return <main className="journey" onClickCapture={e=>{
+    if(e.detail && e.target instanceof HTMLElement) e.target.closest('button')?.blur()
+  }}>
+    {game?<Play key={game.id} course={game.course} start={start} level={level} choose={choose} home={home}/>:
+    <section className="welcome">
+      {battle?<Airport run={new Guided(airport)} effect={null}/>:<small>한글 Quest　/　旅のことば</small>}
+      <h2>{battle?'仁川空港のスーツケースミミック':'ガイド練習'}</h2>
+      <p>入力モードを「あ」や「가」から半角英数に切り替えよう。</p>
+      <p>金色の字母を順に入力。␣ はスペース、句読点は自動で進みます。</p>
+      {battle?<p>全5問。10連続でトッケビが加勢！</p>:<>
+        <div className="choices">
+          <button aria-pressed={!sentences} onClick={()=>{change(false);filter('')}}>単語 250語</button>
+          <button aria-pressed={sentences} onClick={()=>{change(true);filter('')}}>旅行短文 100文</button>
+          <select aria-label="カテゴリ" value={category} onChange={e=>filter(e.target.value)}>
+            <option value="">全カテゴリ</option>
+            {[...new Set(source.map(p=>p.category))].map(c=><option key={c}>{c}</option>)}
+          </select>
+        </div>
+        <div className="choices">{[5,10,0].map(n=><button key={n} aria-pressed={count===n} onClick={()=>limit(n)}>{n?n+'問':'連続'}</button>)}
+          <span>ランダム · {items.length}候補</span></div>
+      </>}
+      <div className="actions"><button onClick={home}>ホームへ戻る</button>
+        <button onClick={()=>start(battle?airport:{items,count})}>{battle?'バトル開始':'練習開始'} →</button></div>
+    </section>}
+  </main>
+}

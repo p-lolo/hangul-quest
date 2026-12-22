@@ -6,6 +6,7 @@ import {WordPractice} from './WordPractice.tsx'
 import {HintBar,Keyboard,hints,type Hints} from './Hints.tsx'
 import './style.css'
 import './practice.css'
+import {GuideGame} from './GuideGame.tsx'
 import {Courses,Setup} from './Setup.tsx'
 import {Practice} from './Practice.tsx'
 import {candidates,courses,coursePool,defaults,presets,restore,save,type Settings} from './questions.ts'
@@ -73,10 +74,12 @@ function App(){
     choose(settings.hint)
     play({settings,pool,name:(!settings.count&&!settings.minutes?'エンドレス':'フリープレイ')+' · '+settings.target})
   }
+  if(screen==='ガイド練習'||screen==='空港バトル')
+    return <GuideGame battle={screen==='空港バトル'} home={()=>visit('ホーム')} hint={hint}/>
   return <main>
     <header><strong>한글 Quest</strong>
       {game?<span>KEYBOARD ACADEMY</span>:<div className="modes">
-        {['ホーム','全キーレッスン','フリープレイ'].map(name=>
+        {['ホーム','全キーレッスン','フリープレイ','ガイド練習','空港バトル'].map(name=>
           <button key={name} aria-current={screen===name?'page':undefined} onClick={()=>visit(name)}>{name}</button>)}
         <button onClick={()=>startFree({...presets['エンドレス'],hint})}>∞ エンドレス</button>
       </div>}
