@@ -1,0 +1,77 @@
+@font-face{font-family:QuestKR;src:url(./fonts/Hangul.woff2) format("woff2");font-weight:400 1000;font-display:swap}
+@font-face{font-family:Round;src:url(./fonts/Rounded.woff2) format("woff2");font-weight:400 1000;font-display:swap}
+.quest{font-family:Round,QuestKR,system-ui,sans-serif;--size:1}
+.quest [lang=ko],.quest kbd,.titlemark h1{font-family:QuestKR,Round,"Malgun Gothic",system-ui,sans-serif}
+.titlemark h1{letter-spacing:-.035em;paint-order:stroke fill;-webkit-text-stroke:.085em #192347}
+.titlemark h1:before,.titlemark h1:after{content:"✦";font-size:.43em;vertical-align:middle;color:white;margin:0 .5em}
+.sign{padding-inline:3%;gap:12px}
+.sign>b:nth-child(3){color:var(--gold)}
+.switches{display:flex;gap:8px}
+.switches button,.console .toolbar button,.options button{font-size:clamp(15px,1.75dvh,20px);padding:8px 16px;border-radius:12px;line-height:1.4}
+.switches button{background:#344975;color:white;border:1px solid #8195bd}
+.switches button[aria-pressed=true],.toolbar button[aria-pressed=true]{background:var(--mint);color:#13493b}
+.options{margin:auto;width:min(94vw,540px);max-height:92dvh;overflow:auto;color:var(--navy);background:var(--cream);border:3px solid var(--navy);border-radius:24px;box-shadow:0 6px 0 var(--navy);padding:20px 26px}
+.options::backdrop{background:#101f40a8;backdrop-filter:blur(3px)}
+.options header{padding:0}
+.options h2{margin:0}
+.options button{background:var(--navy)}
+.options .tabs{display:flex;margin:18px 0 10px;background:#e8e4d9;border-radius:14px;padding:4px}
+.tabs button{flex:1;color:#455477;background:transparent}
+.tabs button[aria-pressed=true]{background:var(--gold);color:var(--navy);box-shadow:0 2px #d29239}
+.options label,.mix{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px}
+.options label{flex:1;min-width:0;font-weight:700}
+.mix output{min-width:3em;text-align:right}
+.options input{accent-color:#137867}
+.options input[type=checkbox]{width:24px;height:24px}
+.options input[type=range]{width:55%}
+.options select{padding:6px 12px;border-radius:10px;border:1px solid #b5c3d7;background:white}
+.options .restore{display:block;margin:16px auto 0;background:#eae5d6;color:var(--navy)}
+.options summary{margin-top:16px;cursor:pointer}
+.options pre{font:13px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.quest[data-size="0"]{--size:.83}
+.quest[data-size="2"]{--size:1.15}
+.quest[data-size="3"]{--size:1.32}
+.playing .sky{height:clamp(210px,32dvh,480px)}
+.playing .flight{min-height:clamp(40px,5.7dvh,68px)}
+.playing .flight b{font-size:clamp(15px,2dvh,24px)}
+.playing .flight meter{height:26px}
+.playing .console{width:100%;padding:1dvh 2vw;background:linear-gradient(#fffaf0 45%,#edf4f4);min-height:68dvh}
+.console .toolbar{max-width:clamp(875px,102dvh,1260px)}
+.console .toolbar b{font-size:clamp(16px,2dvh,22px)}
+.console .toolbar button{background:#f2eede;border:1px solid #dcd5bb}
+.reading{display:grid;align-items:center;grid-template-columns:minmax(0,1fr);min-height:calc(21.8dvh * var(--size));margin:.55dvh auto}
+.playing .console .phrase{font-size:calc(clamp(34px,6.67dvh,88px) * var(--size) * var(--fit,1));margin:0;width:100%;line-height:1.13}
+.phrase>div{max-width:100%}
+.phrase[data-wrap]>div{flex-wrap:wrap}
+.playing .phrase>div>div>div{font-size:.34em;line-height:1.25;margin:.06em 0}
+.phrase>div>div{padding:0 .1em}
+.phrase [aria-current]>span{text-underline-offset:.05em}
+.playing .meaning{font-size:clamp(21px,2.85dvh,34px);min-height:1.25em}
+.playing .board{max-width:clamp(735px,96dvh,1100px);padding:0 8px .7dvh;border-radius:18px;background:#dce8ed;border:1px solid #c1d2df;margin:.5dvh auto}
+.playing .board .keys{margin:.78dvh 0}
+.playing .board kbd{height:clamp(34px,5.5dvh,66px);font-size:clamp(12px,1.5dvh,17px)}
+.playing .space{margin:.6dvh auto 0;background:white;line-height:1.2}
+.playing .space.on{background:var(--gold)}
+.playing .console .hint-bar{max-width:clamp(875px,102dvh,1260px);margin:1dvh auto 0}
+.console .hint-bar button,.console .hint-label{font-size:clamp(14px,1.72dvh,20px)}
+.console .hint-bar button{padding:9px 11px}
+.playing .quiet{padding-top:4dvh;min-height:87dvh}
+.quiet .reading{margin:2dvh 0}
+.quiet .board kbd{height:clamp(40px,7dvh,82px)}
+@media(max-width:980px){
+ .console .hint-bar,.console .levels{flex-wrap:wrap;justify-content:center}
+ .playing .flight b{font-size:12px}
+ .playing .flight meter{width:12vw}
+ .sign{justify-content:center}
+ .titlemark h1{font-size:9vw}
+}
+@media(max-width:670px){
+ .options{padding:12px}
+ .options select{max-width:55%}
+ .console .toolbar b{flex-basis:100%}
+ .console .toolbar button{padding:7px}
+ .playing .board kbd{font-size:10px}
+ .playing .board em{font-size:15px}
+ .playing .sky{height:245px}
+ .playing .flight b{font-size:11px}
+}

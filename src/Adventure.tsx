@@ -108,7 +108,7 @@ export function Adventure({book,setBook,home,direct,hint,saved,airport}:{airport
     setBook(next,persist(next))
   }
   return <main className={game?"journey voyage playing":"journey voyage"} onClickCapture={e=>{
-    if(e.detail && e.target instanceof HTMLElement) e.target.closest('button')?.blur()
+    if(e.detail && !(e.target instanceof Element && e.target.closest('[aria-haspopup]')) && e.target instanceof HTMLElement) e.target.closest('button')?.blur()
   }}>
     {review && <Play key="review" course={review} level={reviewHint} choose={adjust} city={city}
       start={()=>{}} home={()=>revisit(null)} finish={()=>revisit(null)} returning/>}

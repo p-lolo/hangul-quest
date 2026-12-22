@@ -1,0 +1,30 @@
+// Single-file preview, kept outside dist and the repository.
+import {readFileSync,writeFileSync, readdirSync} from 'node:fs'
+const read=name=>readFileSync('dist/'+name,'utf8')
+let html=read('index.html')
+const dir=readdirSync('dist/assets')
+const asset=ext=>read('assets/'+dir.find(x=>x.endsWith(ext)))
+let css=asset('.css'),js=asset('.js')
+const data={}
+for(const name of dir.filter(x=>/\.(png|woff2)$/.test(x))){
+  const type=name.endsWith('.png')?'image/png':'font/woff2'
+  const uri='data:'+type+';base64,'+readFileSync('dist/assets/'+name).toString('base64')
+  const url='/hangul-quest/assets/'+name
+  if(type==='font/woff2'){css=css.replaceAll(url,uri);continue}
+  data[name]=uri
+  js=js.replaceAll(JSON.stringify(url),'pictures['+JSON.stringify(name)+']')
+  css=css.replaceAll(url,'PICTURE:'+name)
+}
+if((css+js).includes('/hangul-quest/assets/'))throw Error('Unresolved assets')
+html=html.replace(/<link rel="stylesheet"[^>]+>/,'').replace(/<script [^>]+><\/script>/,()=>`<script type="module">
+const pictures=${JSON.stringify(data)}
+for(const key in pictures){
+  const bytes=atob(pictures[key].split(",")[1])
+  pictures[key]=URL.createObjectURL(new Blob([Uint8Array.from(bytes,c=>c.charCodeAt(0))],{type:"image/png"}))
+}
+const sheet=document.createElement('style')
+sheet.textContent=${JSON.stringify(css)}.replace(/PICTURE:([\\w-]+\\.png)/g,(_,name)=>pictures[name])
+document.head.append(sheet);
+${js.replaceAll('</script','<\\/script')}
+</script>`)
+writeFileSync('../Hangul-Quest-'+(process.argv[2]||'3I')+'.html',html)

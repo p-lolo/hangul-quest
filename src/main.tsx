@@ -16,6 +16,8 @@ import {Practice} from './Practice.tsx'
 import {candidates,courses,coursePool,defaults,presets,restore,save,type Settings} from './questions.ts'
 import type {Plan} from './run.ts'
 import './tickets.css'
+import {Controls,OptionsProvider,useOptions} from './Options.tsx'
+import './options.css'
 
 function Assembly({text,code,offset,letters}:{letters:boolean,text:string,code:string,offset:number}) {
   const {initial,open} = decompose(text)
@@ -31,6 +33,7 @@ function Assembly({text,code,offset,letters}:{letters:boolean,text:string,code:s
 }
 
 function Prompt({s,guide}:{s:State,guide:Hints}) {
+  const {prefs}=useOptions()
   const stage = stages[s.stage]
   const code = s.queue[0]
   const key = code[s.offset]
@@ -43,7 +46,7 @@ function Prompt({s,guide}:{s:State,guide:Hints}) {
       {code.length>1 && guide.breakdown && <Assembly letters={guide.letters} text={text} code={code} offset={s.offset}/>}
     </div>
     <p>{s.wrong?'おしい！ ':''}
-      {guide.fingers && fingers[key]+'で '}
+      {prefs.finger!==2 && guide.fingers && fingers[key]+'で '}
       {guide.breakdown
         ? <><b lang={guide.letters?'en':'ko'}>{guide.letters?key:jamo[key]}</b> を押そう</>
         : code.length>1 ? `組み立てよう（${s.offset+1}打目 / 全${code.length}打）` : '位置を思い出して押そう'}
@@ -108,7 +111,7 @@ function App(){
     <Lounge city={city}/>
     {!game && <header>
       <button onClick={()=>visit('ホーム')}>ホームへ戻る</button>
-      <button onClick={()=>visit('練習')}>練習を選ぶ</button>
+      <button onClick={()=>visit('練習')}>練習を選ぶ</button><Controls/>
     </header>}
     {game?<Practice key={game.id} plan={game.plan} remember={n=>{
       choose(n)
@@ -157,7 +160,7 @@ function Physical({s,set,finish,level,changeLevel}:{level:number,changeLevel:(n:
   const guide=hints(level,s.temporary)
   useLayoutEffect(()=>{
     function input(e:KeyboardEvent){
-      if(!accept(e)) return
+      if(document.querySelector('dialog[open]') || !accept(e)) return
       if(e.code==='Slash' && level!==1 && s.queue.length){
         e.preventDefault()
         set(toggleHint)
@@ -197,4 +200,4 @@ function Physical({s,set,finish,level,changeLevel}:{level:number,changeLevel:(n:
       : 'PCのキーボードを半角英数に切り替えてください。時間制限・減点はありません。'}</footer>
   </>
 }
-createRoot(document.getElementById('root')!).render(<App/>)
+createRoot(document.getElementById('root')!).render(<OptionsProvider><App/></OptionsProvider>)

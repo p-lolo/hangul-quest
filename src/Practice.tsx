@@ -2,6 +2,7 @@ import {useLayoutEffect,useReducer,useState} from 'react'
 import {HintBar,hints,Keyboard} from './Hints.tsx'
 import {accept,fingers} from './lesson.ts'
 import {courses,glyph} from './questions.ts'
+import {Controls,useOptions} from './Options.tsx'
 import {clock,Run,type Plan} from './run.ts'
 import {dictionary} from './vocabulary.ts'
 
@@ -56,7 +57,9 @@ export function Practice({plan,controls,remember}:{plan:Plan,controls:Controls,r
   const [level,choose]=useState(plan.settings.hint)
   const [temporary,peek]=useState(false)
   const {paused,finish,ime,completed,offset}=run
+  const {prefs}=useOptions()
   const guide=hints(level,temporary)
+  if(prefs.finger===2)guide.fingers=false
   useLayoutEffect(()=>{
     if(paused||finish) return
     const timer=window.setInterval(()=>{
@@ -89,7 +92,7 @@ export function Practice({plan,controls,remember}:{plan:Plan,controls:Controls,r
   return <>
     <section className="round">
       <div className="toolbar">
-        <b>{plan.name}</b>
+        <b>{plan.name}</b>{paused && <Controls/>}
         <button onClick={()=>{run.pause(performance.now());refresh()}}>{paused?'▶ 再開':'Ⅱ 一時停止'}</button>
         <button onClick={()=>{run.stop(performance.now());refresh()}}>終了</button>
       </div>
