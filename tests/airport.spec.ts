@@ -10,7 +10,7 @@ test('airport battle, guards, hints, pause, final space, replay and IME return',
   await page.goto('./')
   await click(page,'空港バトル')
   await click(page,'バトル開始 →')
-  await expect(page.locator('.apprentice')).toHaveCount(1)
+  await expect(page.locator('.wizard')).toHaveCSS('background-image',/hero-.*png/)
   const hp=page.locator('meter')
   await click(page,'音 なし')
   await click(page,'音 あり')

@@ -3,6 +3,7 @@ import {Airport,type Effect} from './Airport.tsx'
 import {HintBar,Keyboard,hints,type Hints} from './Hints.tsx'
 import {Guided,physical,split,partial,type Course} from './guided.ts'
 import {vocabulary} from './vocabulary.ts'
+import {route} from './route.ts'
 import {airport,phrases} from './travel.ts'
 import {glyph} from './questions.ts'
 import {accept,fingers} from './lesson.ts'
@@ -57,8 +58,12 @@ function Report({run,start}:{run:Guided,start:(course:Course)=>void}){
   </div>
 }
 
-function Play({course,start,level,choose,home}:{course:Course,start:(c:Course)=>void,level:number,choose:(n:number)=>void,home:()=>void}){
-  const [run]=useState(()=>new Guided(course))
+export function Play({course,start,level,choose,home,finish,report}:{finish?:(run:Guided)=>void,report?:(run:Guided)=>React.ReactNode,course:Course,start:(c:Course)=>void,level:number,choose:(n:number)=>void,home:()=>void}){
+  const [run]=useState(()=>{
+    const session=new Guided(course)
+    session.usedHint=level!==6
+    return session
+  })
   const [,refresh]=useReducer(n=>n+1,0)
   const [temporary,peek]=useState(false)
   const [effect,show]=useState<Effect|null>(null)
@@ -74,6 +79,7 @@ function Play({course,start,level,choose,home}:{course:Course,start:(c:Course)=>
       if(e.code==='Space' && e.target instanceof HTMLButtonElement) return
       if(e.code==='Slash' && level>1 && accept(e)){
         e.preventDefault()
+        run.usedHint=true
         peek(v=>!v)
         return
       }
@@ -83,6 +89,7 @@ function Play({course,start,level,choose,home}:{course:Course,start:(c:Course)=>
       e.preventDefault()
       const action=run.press(key)
       if(!action) return
+      if(action==='finish') finish?.(run)
       if(action==='strike'||run.done) peek(false)
       refresh()
       if(!course.battle) return
@@ -102,25 +109,25 @@ function Play({course,start,level,choose,home}:{course:Course,start:(c:Course)=>
     }
     window.addEventListener('keydown',input)
     return ()=>{window.removeEventListener('keydown',input);window.clearTimeout(timer)}
-  },[run,paused,done,course,level,sound])
+  },[run,paused,done,course,level,sound,finish])
   return <>
     {course.battle && <Airport run={run} effect={effect}/>}
     <section className="console">
       <div className="toolbar">
-        <b>{course.battle?'空港バトル':course.review?'誤答復習':'ガイド練習'}　{run.completed}{course.count?' / '+course.count:''} 問完了</b>
+        <b>{course.stage!==undefined?route[course.stage].name:course.battle?'空港バトル':course.review?'誤答復習':'ガイド練習'}　{run.completed}{course.count?' / '+course.count:''} 問完了</b>
         {course.battle && !done && typeof AudioContext!=='undefined' &&
           <button aria-pressed={sound} onClick={()=>{
             if(!sound){audio.current??=new AudioContext();void audio.current.resume()}
             show(null);mute(!sound)
           }}>音 {sound?'あり':'なし'}</button>}
-        {done?<button onClick={home}>ホームへ戻る</button>:<>
+        {done?<button onClick={home}>{report?'マップへ':'ホームへ戻る'}</button>:<>
           <button onClick={()=>{show(null);run.paused=!paused;refresh()}}>{paused?'再開':'一時停止'}</button>
           <button onClick={()=>{show(null);run.done=true;refresh()}}>終了</button>
         </>}
       </div>
-      {done?<Report run={run} start={start}/>:paused?<article><h2>ひと休み</h2>「再開」で続きから打てます。</article>:<>
+      {done?report?report(run):<Report run={run} start={start}/>:paused?<article><h2>ひと休み</h2>「再開」で続きから打てます。</article>:<>
         <Line run={run} guide={hints(level,temporary)}/>
-        <HintBar level={level} choose={n=>{show(null);choose(n);peek(false)}} temporary={temporary} toggle={()=>peek(!temporary)}/>
+        <HintBar level={level} choose={n=>{if(n!==6) run.usedHint=true;show(null);choose(n);peek(false)}} temporary={temporary} toggle={()=>{run.usedHint=true;peek(!temporary)}}/>
       </>}
     </section>
   </>

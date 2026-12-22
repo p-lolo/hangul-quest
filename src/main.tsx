@@ -6,6 +6,8 @@ import {WordPractice} from './WordPractice.tsx'
 import {HintBar,Keyboard,hints,type Hints} from './Hints.tsx'
 import './style.css'
 import './practice.css'
+import {Ticket,Adventure} from './Adventure.tsx'
+import {loadBook} from './progress.ts'
 import {GuideGame} from './GuideGame.tsx'
 import {Courses,Setup} from './Setup.tsx'
 import {Practice} from './Practice.tsx'
@@ -50,6 +52,8 @@ function Prompt({s,guide}:{s:State,guide:Hints}) {
 }
 
 function App(){
+  const [book,record]=useState(loadBook)
+  const [saved,saveStatus]=useState(true)
   const [screen,show]=useState('ホーム')
   const [last,remember]=useState(restore)
   const [game,setGame]=useState<{plan:Plan,id:number}|null>(null)
@@ -74,6 +78,8 @@ function App(){
     choose(settings.hint)
     play({settings,pool,name:(!settings.count&&!settings.minutes?'エンドレス':'フリープレイ')+' · '+settings.target})
   }
+  if(screen==='冒険'||screen==='マップ') return <Adventure book={book} setBook={(b,ok)=>{record(b);saveStatus(ok)}}
+    saved={saved} direct={screen==='冒険'} hint={hint} home={()=>visit('ホーム')}/>
   if(screen==='ガイド練習'||screen==='空港バトル')
     return <GuideGame battle={screen==='空港バトル'} home={()=>visit('ホーム')} hint={hint}/>
   return <main>
@@ -84,6 +90,7 @@ function App(){
         <button onClick={()=>startFree({...presets['エンドレス'],hint})}>∞ エンドレス</button>
       </div>}
     </header>
+    {!game && screen==='ホーム' && <Ticket book={book} visit={visit}/>}
     {game?<Practice key={game.id} plan={game.plan} remember={n=>{
       choose(n)
       const settings={...game.plan.settings,hint:n}

@@ -3,7 +3,7 @@ import {deck,glyph} from './questions.ts'
 import {accept} from './lesson.ts'
 
 export type Prompt={ko:string,ja:string,id:string,category:string}
-export type Course={items:Prompt[],count:number,battle?:boolean,review?:boolean}
+export type Course={items:Prompt[],count:number,battle?:boolean,review?:boolean,stage?:number}
 
 export function split(text:string){
   let code=''
@@ -46,6 +46,8 @@ export class Guided {
   private draw:()=>Prompt
   index=0
   hits=0
+  failedPositions=0
+  usedHint=false
   combo=0
   best=0
   completed=0
@@ -68,6 +70,7 @@ export class Guided {
   get expected(){return this.line.code[this.index]}
   press(key:string){
     if(!key || this.done || this.paused) return
+    if(!this.wrong && key!==this.expected) this.failedPositions++
     this.wrong=key!==this.expected
     if(this.wrong){
       this.combo=0
