@@ -5,6 +5,11 @@ import {decompose} from './hangul.ts'
 import {WordPractice} from './WordPractice.tsx'
 import {HintBar,Keyboard,hints,type Hints} from './Hints.tsx'
 import './style.css'
+import './practice.css'
+import {Courses,Setup} from './Setup.tsx'
+import {Practice} from './Practice.tsx'
+import {candidates,courses,coursePool,defaults,presets,restore,save,type Settings} from './questions.ts'
+import type {Plan} from './run.ts'
 
 function Assembly({text,code,offset,letters}:{letters:boolean,text:string,code:string,offset:number}) {
   const {initial,open} = decompose(text)
@@ -44,10 +49,56 @@ function Prompt({s,guide}:{s:State,guide:Hints}) {
 }
 
 function App(){
+  const [screen,show]=useState('ホーム')
+  const [last,remember]=useState(restore)
+  const [game,setGame]=useState<{plan:Plan,id:number}|null>(null)
+  const [hint,choose]=useState(last?.hint??1)
+  function play(plan:Plan){
+    setGame(g=>({plan,id:(g?.id??0)+1}))
+  }
+  function visit(name:string){
+    setGame(null)
+    show(name)
+  }
+  function course(index:number,review=false){
+    const pool=coursePool(index,review)
+    play({pool,course:index,name:courses[index][0]+(review?'まで復習':''),
+      settings:{...defaults,hint,count:pool.length}})
+  }
+  function startFree(settings:Settings){
+    const pool=candidates(settings)
+    if(!pool.length){visit('フリープレイ');return}
+    save(settings)
+    remember(settings)
+    choose(settings.hint)
+    play({settings,pool,name:(!settings.count&&!settings.minutes?'エンドレス':'フリープレイ')+' · '+settings.target})
+  }
+  return <main>
+    <header><strong>한글 Quest</strong>
+      {game?<span>KEYBOARD ACADEMY</span>:<div className="modes">
+        {['ホーム','全キーレッスン','フリープレイ'].map(name=>
+          <button key={name} aria-current={screen===name?'page':undefined} onClick={()=>visit(name)}>{name}</button>)}
+        <button onClick={()=>startFree({...presets['エンドレス'],hint})}>∞ エンドレス</button>
+      </div>}
+    </header>
+    {game?<Practice key={game.id} plan={game.plan} remember={n=>{
+      choose(n)
+      const settings={...game.plan.settings,hint:n}
+      setGame({...game,plan:{...game.plan,settings}})
+      if(!game.plan.review && game.plan.course===undefined){
+        save(settings)
+        remember(settings)
+      }
+    }} controls={{play,next:course,home:()=>visit('ホーム'),setup:()=>visit('フリープレイ')}}/>:
+      screen==='全キーレッスン'?<Courses play={course}/>:
+      screen==='フリープレイ'?<Setup last={last} start={startFree}/>:<Academy/>}
+  </main>
+}
+
+function Academy(){
   const [s,set] = useState(()=>start())
   const [words,openWords]=useState(false)
-  return <main>
-    <header><strong>한글 Quest</strong><span>KEYBOARD ACADEMY</span></header>
+  return <>
     <nav aria-label="ステージ選択">
       {stages.map((item,i)=><button key={item.name} aria-current={!words && i===s.stage?'step':undefined}
         onClick={()=>{if(words || i!==s.stage)set(start(i));openWords(false)}}>
@@ -58,7 +109,7 @@ function App(){
       </button>
     </nav>
     {words?<WordPractice/>:<Physical s={s} set={set} finish={()=>openWords(true)}/>}
-  </main>
+  </>
 }
 
 function toggleHint(s:State):State {

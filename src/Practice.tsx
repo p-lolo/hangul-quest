@@ -1,0 +1,125 @@
+import {useLayoutEffect,useReducer,useState} from 'react'
+import {HintBar,hints,Keyboard} from './Hints.tsx'
+import {accept,fingers} from './lesson.ts'
+import {courses,glyph} from './questions.ts'
+import {clock,Run,type Plan} from './run.ts'
+import {dictionary} from './vocabulary.ts'
+
+type Controls={play:(p:Plan)=>void,home:()=>void,setup:()=>void,next:(index:number)=>void}
+function Results({run,controls,plan}:{run:Run,controls:Controls,plan:Plan}){
+  const {ime,completed,correct,misses,missed}=run
+  const {course}=plan
+  const stats=[
+    ['完了問題',completed+'問'],[ime?'初回正解':'正解打鍵',correct],[ime?'誤答':'誤打鍵',misses],
+    ['プレイ時間',clock(run.elapsed)],[ime?'回答 / 分':'打鍵 / 分',run.speed],['最大連続正解',run.best+(ime?'問':'打')]
+  ]
+  return <section className="results">
+    <small>RESULT　/　{plan.name}</small>
+    <h2>{run.finish}</h2>
+    {ime && run.graded!==null && <p>最後の回答　{run.graded?'✓ 正解':'おしい！'}　{run.current}</p>}
+    <div className="rate">{ime?'初回正解率':'正確率'} <strong>{run.accuracy}</strong></div>
+    <dl>{stats.map(([key,value])=><div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl>
+    <p>{ime?'間違えた単語':'間違えたキー'}　{[...(ime?missed:run.keys)].join(' · ')||'なし'}</p>
+    <div className="actions">
+      <button onClick={controls.home}>ホームへ戻る</button>
+      <button onClick={controls.setup}>設定変更</button>
+      <button onClick={()=>controls.play(plan)}>同じ設定でもう一度</button>
+      {!!missed.size && <button onClick={()=>controls.play({name:'復習',pool:[...missed],review:true,
+        settings:{...plan.settings,count:missed.size,minutes:0}})}>間違えた問題だけ復習（{missed.size}）</button>}
+      {course!==undefined && run.lastQuestion && courses[course+1] &&
+        <button onClick={()=>controls.next(course+1)}>次へ · {courses[course+1][0]} →</button>}
+    </div>
+  </section>
+}
+
+function Word({run,refresh}:{run:Run,refresh:()=>void}){
+  const [composing,compose]=useState(false)
+  const [value,set]=useState('')
+  const word=dictionary.get(run.current)!
+  const graded=run.graded!==null
+  return <div className="practice">
+    <h1 lang="ko">{word.ko}</h1><p>{word.ja}</p>
+    <div className="keyline">韓国語（2ボル式）で入力し、変換を確定してから回答しよう。</div>
+    <input autoFocus aria-label="韓国語の回答" autoComplete="off" spellCheck={false} lang="ko" readOnly={graded}
+      onCompositionStart={()=>compose(true)} onCompositionEnd={e=>{compose(false);set(e.currentTarget.value)}}
+      onInput={e=>set(e.currentTarget.value)} />
+    <div role="status">{graded?run.graded?'✓ 正解！':'おしい！ 見本と比べよう':
+      composing?'変換中です':/[a-z]/i.test(value)?'ハングル入力に切り替えてください':'入力欄の Enter では採点しません'}</div>
+    {graded?<button key="next" autoFocus onClick={()=>{run.proceed(performance.now());refresh()}}>次の単語へ →</button>:
+      <button key="submit" disabled={composing||!value.trim()} onClick={()=>{run.answer(value,composing,performance.now());refresh()}}>回答する</button>}
+  </div>
+}
+
+export function Practice({plan,controls,remember}:{plan:Plan,controls:Controls,remember:(n:number)=>void}){
+  const [run]=useState(()=>new Run(plan,performance.now()))
+  const [,refresh]=useReducer(n=>n+1,0)
+  const [level,choose]=useState(plan.settings.hint)
+  const [temporary,peek]=useState(false)
+  const {paused,finish,ime,completed,offset}=run
+  const guide=hints(level,temporary)
+  useLayoutEffect(()=>{
+    if(paused||finish) return
+    const timer=window.setInterval(()=>{
+      const second=Math.floor(run.elapsed/1000)
+      run.tick(performance.now())
+      if(run.finish || second!==Math.floor(run.elapsed/1000)) refresh()
+    },200)
+    function input(e:KeyboardEvent){
+      if(!accept(e,true)) return
+      if(e.code==='Slash' && level>1 && !e.shiftKey){
+        e.preventDefault()
+        peek(v=>!v)
+      }
+      if(!/^Key[A-Z]$/.test(e.code)) return
+      const key=e.code.slice(3)
+      const before=run.completed
+      run.press(e.shiftKey?key:key.toLowerCase(),performance.now())
+      if(run.completed!==before) peek(false)
+      refresh()
+    }
+    if(!ime) window.addEventListener('keydown',input)
+    return ()=>{window.clearInterval(timer);window.removeEventListener('keydown',input)}
+  },[run,level,paused,finish,ime])
+  if(finish) return <Results plan={plan} run={run} controls={controls}/>
+  const key=run.code[offset]
+  const cap=key.toUpperCase()
+  const shift=key===cap
+  const pinky='OP'.includes(cap)?'左':'右'
+  const {count}=plan.settings
+  return <>
+    <section className="round">
+      <div className="toolbar">
+        <b>{plan.name}</b>
+        <button onClick={()=>{run.pause(performance.now());refresh()}}>{paused?'▶ 再開':'Ⅱ 一時停止'}</button>
+        <button onClick={()=>{run.stop(performance.now());refresh()}}>終了</button>
+      </div>
+      <div className="score">
+        <span>完了 <b>{completed}{count?' / '+count:''}問</b></span>
+        <span>正解 {run.correct}{ime?'問':'打'}</span>
+        <span>{ime?'初回正解率':'正確率'} {run.accuracy}</span>
+        <span>経過 {clock(run.elapsed)}{run.limit?' / '+clock(run.limit):''}</span>
+      </div>
+      {paused && <article><h2>ひと休み</h2>再開すると、続きから練習できます。</article>}
+      <div hidden={paused}>
+        {ime?<Word key={completed-Number(run.graded!==null)} run={run} refresh={refresh}/>:<>
+          <HintBar level={level} choose={n=>{choose(n);peek(false);remember(n)}} temporary={temporary} toggle={()=>peek(!temporary)}/>
+          <article>
+            <div className="target">
+              <h1 lang="ko" key={completed}>{run.current}</h1>
+              {(!count || completed+1<count) && <div>次 <span lang="ko">{run.next}</span></div>}
+            </div>
+            {guide.breakdown && run.code.length>1 && <div className="sequence">
+              {[...run.code].map((k,i)=><span key={i} aria-current={i===offset?'step':undefined}>{i<offset?'✓ ':''}{glyph(k)}</span>)}
+            </div>}
+            <p>{run.wrong?'おしい！ ':''}
+              {guide.breakdown?<>{shift && (guide.fingers?pinky+'手の小指で':'')}{shift && 'シフト ＋ '}
+                {guide.fingers && fingers[cap]+'で '}<b>{glyph(key)}{guide.letters?' · '+cap:''}</b> を押そう</>:
+                `位置を思い出そう（${offset+1} / ${run.code.length}打）`}</p>
+          </article>
+          {guide.keyboard && <Keyboard target={cap} guide={guide} shift={shift && guide.highlight}/>}
+        </>}
+      </div>
+    </section>
+    {!ime && <footer>半角英数で入力。人差し指は ㄹ と ㅓ に。シフトは反対の手の小指で押しながら打とう。</footer>}
+  </>
+}
