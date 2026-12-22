@@ -1,3 +1,4 @@
+import {Passport} from './Passport.tsx'
 import {useState} from 'react'
 import {recommend} from './recommend.ts'
 import {Tutor} from './learning.ts'
@@ -14,7 +15,7 @@ export function locationOf(book:RecordBook){
 }
 export function Railway({city,move=false}:{city:number,move?:boolean}){
   return <div className={'railway'+(move?' arriving':'')} aria-label="旅行ルート">
-    {cities.map(({name},i)=><span key={name} aria-current={i===city?'location':undefined}>
+    {cities.slice(0,3).map(({name},i)=><span key={name} aria-current={i===city?'location':undefined}>
       {i===city?'◆ ':i<city?'✓ ':''}{name}</span>)}
   </div>
 }
@@ -24,6 +25,7 @@ export function Lounge({city}:{city:number}){
 type Go=(screen:string)=>void
 export function Terminal({book,visit,study,label}:{book:RecordBook,visit:Go,study:()=>void,label:string}){
   const city=locationOf(book)
+  const [passport,show]=useState(false)
   const i=resume(book)
   const [extra,play]=useState<Course|null>(null)
   function practice(){
@@ -33,11 +35,12 @@ export function Terminal({book,visit,study,label}:{book:RecordBook,visit:Go,stud
   }
   if(extra)return <main className="journey playing"><Recommended course={extra} home={()=>play(null)}/></main>
   const finished=cleared(book)
-  const subtitle=finished?'旅をクリア！ 街を選んで再訪':!book[0]?'仁川空港から出発':
+  const subtitle=finished?'第1章クリア！ 明洞から旅を選ぶ':!book[0]?'仁川空港から出発':
     book[i]?advice(book,city).message:cities[city].name+' '+code(i)+' '+route[i].name+'から再開'
   return <main className="terminal" data-city={city}>
     <header className="sign"><b>✦　韓国魔法鉄道</b><Railway city={city}/>
-      <b>★ {book.reduce((n,b)=>n+stars(b),0)} / 45</b><div className="switches"><HistoryButton practice={practice} range={code(i)+' '+route[i].name}/><Controls/></div></header>
+      <b>★ {book.slice(0,15).reduce((n,b)=>n+stars(b),0)} / 45</b><div className="switches"><button aria-haspopup="dialog" onClick={()=>show(true)}>旅のパスポート</button><HistoryButton practice={practice} range={code(i)+' '+route[i].name}/><Controls/></div></header>
+    {passport&&<Passport city={city} book={book} close={()=>show(false)}/>}
     <div className="platform">
       <div className="titlemark"><h1><img src={logo} alt="한글 Quest" fetchPriority="high"/></h1>
         <div>現在地　{cities[city].name}　·　<span lang="ko">{cities[city].ko}</span></div></div>
@@ -51,7 +54,7 @@ export function Terminal({book,visit,study,label}:{book:RecordBook,visit:Go,stud
         <div>
           <button className="pass" onClick={()=>visit(finished?'マップ':'冒険')}>
             <strong>⚔ アドベンチャー</strong><span>{subtitle} →</span>
-            <span className="stamps">{cities.map(({name},n)=>book[n*5+4] &&
+            <span className="stamps">{cities.slice(0,3).map(({name},n)=>book[n*5+4] &&
               <span key={name} className="sealMark">✓ {name}</span>)}</span>
           </button>
           <button className="more" onClick={()=>visit('マップ')}>旅行マップ</button>

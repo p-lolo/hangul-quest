@@ -1,9 +1,14 @@
-import {useState} from 'react'
+import {Junction} from './RailMap.tsx'
+import {audio} from './sound.ts'
+import {prepare} from './scenery.ts'
+import {visit,firstClear} from './passport.ts'
+import {Passport} from './Passport.tsx'
+import {useEffect,useRef,useState} from 'react'
 import {Railway,locationOf} from './Terminal.tsx'
 import {Play} from './GuideGame.tsx'
 import type {Difficulty} from './adventureScore.ts'
 import {cities,code,courseFor,route} from './route.ts'
-import {advice,cleared,earned,grade,open,percent,persist,resume,stars,update,type RecordBook} from './progress.ts'
+import {lineOf,allClear,finishedLine,lines,advice,cleared,earned,grade,open,percent,persist,resume,stars,update,type RecordBook} from './progress.ts'
 import type {Course,Guided} from './guided.ts'
 import './journey.css'
 import {MapView} from './Atlas.tsx'
@@ -20,15 +25,19 @@ function Outcome({run,before,book,jump,review,map,reviewUnsaved}:{reviewUnsaved:
   const best=book[i]!
   const complete=earned(book,city)===15
   const finale=cleared(book) && !cleared(before)
-  const unlocked=route.findIndex((_,j)=>open(book,j)&&!open(before,j))
+  const line=lineOf(city)
+  const end=finishedLine(book,line)&&!finishedLine(before,line)
+  const whole=allClear(book)&&!allClear(before)
+  const unlocked=route.findIndex((_,j)=>lineOf(Math.floor(j/5))===line&&open(book,j)&&!open(before,j))
   const gain=stars(best)-stars(before[i])
   const next=advice(book,city)
-  const target=unlocked>=0?unlocked:complete?resume(book):next.index
-  const destination=finale||complete&&cleared(book)?'旅行マップ':code(target)+' '+route[target].name
+  const target=unlocked>=0?unlocked:complete?resume(book,line):next.index
+  const destination=end||complete&&finishedLine(book,line)?'旅行マップ':code(target)+' '+route[target].name
   return <div className="results trophy" aria-live="polite">
-    {i%5===4 && <Railway city={locationOf(book)} move={unlocked>=0}/>}
-    <h2>{finale?'🎉 韓国の旅、クリア！':i===9?'改札を通過！':code(i)+'　'+route[i].name+' クリア！'}</h2>
-    {finale && <div className="souvenirs">{cities.map(({name},n)=>
+    {city<3 && i%5===4 && <Railway city={locationOf(book)} move={unlocked>=0}/>}
+    <h2>{whole?'全旅程クリア！':finale?'第1章クリア！ 明洞から3つの旅へ':end?lines[line].name+' 攻略！':i===9?'改札を通過！':code(i)+'　'+route[i].name+' クリア！'}</h2>
+    {route[i].ending&&<div className="ending">{route[i].ending}</div>}
+    {finale && <div className="souvenirs">{cities.slice(0,3).map(({name},n)=>
       <span key={name}>✓ {name}　★{earned(book,n)}/15</span>)}</div>}
     <div className="gold">{rating(stars(score))} {score.crown && '👑'} {gain>0 && <b>＋{gain} 星</b>}</div>
     <p className="accuracy"><span>初回打鍵正確率　今回 {percent(score)}</span>
@@ -57,6 +66,24 @@ function preferredDifficulty():Difficulty{
 export function Adventure({book,setBook,home,direct,hint,saved,airport}:{airport:()=>void,book:RecordBook,setBook:(b:RecordBook,ok:boolean)=>void,
   home:()=>void,direct:boolean,hint:number,saved:boolean}){
   const [city,select]=useState(()=>direct?Math.floor(resume(book)/5):locationOf(book))
+  const [fork,branch]=useState(()=>cleared(book))
+  const [passport,show]=useState<'award'|'read'|null>(null)
+  const [waiting,wait]=useState(false)
+  const [loading,load]=useState(false)
+  const [missing,failed]=useState(false)
+  const pending=useRef(false)
+  useEffect(()=>{
+    if(!waiting)return
+    const timer=window.setTimeout(()=>{
+      wait(false)
+      if(!document.querySelector('dialog[open]')){
+        audio.play('stamp')
+        show('award')
+      }
+    },1500)
+    return ()=>clearTimeout(timer)
+  },[waiting])
+  function read(){wait(false);show('read')}
   const [review,revisit]=useState<Course|null>(null)
   const [returned,setReturned]=useState(false)
   const [reviewUnsaved,warn]=useState(false)
@@ -69,8 +96,19 @@ export function Adventure({book,setBook,home,direct,hint,saved,airport}:{airport
     setDifficulty(value)
     try{localStorage.setItem(difficultyKey,value)}catch{ /* Keep the selection for this visit. */ }
   }
-  function jump(i:number){
-    if(!open(book,i)) return
+  async function jump(i:number){
+    if(!open(book,i)||pending.current)return
+    wait(false)
+    const place=Math.floor(i/5)
+    if(place>=3){
+      pending.current=true
+      load(true)
+      failed(false)
+      try{await prepare(place)}catch{failed(true)}
+      pending.current=false
+      load(false)
+    }
+    visit(place,book)
     setRetry(null)
     setReturned(false)
     warn(false)
@@ -78,29 +116,48 @@ export function Adventure({book,setBook,home,direct,hint,saved,airport}:{airport
     set({course:courseFor(i,!book[0],game?.course),id:(game?.id??0)+1,before:book})
   }
   function finish(run:Guided){
-    const next=update(book,run.course.stage!,grade(run))
+    const i=run.course.stage!
+    const next=update(book,i,grade(run))
+    if(i%5===4&&next[i]&&!book[i]){
+      firstClear(city,book)
+      wait(true)
+    }
     setBook(next,persist(next))
-    if(locationOf(next)>locationOf(book))return 'unlock' as const
+    if(!cleared(book)&&cleared(next)||open(next,i+1)&&!open(book,i+1))return 'unlock' as const
   }
   function returnToMap(){
-    if(game&&locationOf(book)>locationOf(game.before))select(locationOf(book))
+    wait(false)
+    const line=lineOf(city)
+    if(game&&finishedLine(book,line)&&!finishedLine(game.before,line))branch(true)
+    else if(game&&Math.floor(resume(book,line)/5)!==Math.floor(resume(game.before,line)/5))select(Math.floor(resume(book,line)/5))
     set(null)
   }
-  return <main className={game?"journey voyage playing":"journey voyage"} onClickCapture={e=>{
+  return <main className={game?"journey voyage playing":"journey voyage"} onKeyDown={e=>{
+    if(e.key==='Escape'&&!game&&!passport&&!loading&&!document.querySelector('dialog[open]')){
+      if(!fork&&cleared(book))branch(true)
+      else home()
+    }
+  }} onClickCapture={e=>{
     if(e.detail && !(e.target instanceof Element && e.target.closest('[aria-haspopup]')) && e.target instanceof HTMLElement) e.target.closest('button')?.blur()
   }}>
+    {passport&&<Passport book={book} city={city} award={passport==='award'} close={()=>show(null)}/>}
+    {loading&&<div className="departing" role="status">星の列車を準備中…</div>}
+    {missing&&game&&<footer role="status">一部の画像を読み込めませんでした。</footer>}
     {review && <Play key="review" course={review} level={reviewHint} choose={adjust} city={city}
       start={()=>{}} home={()=>revisit(null)} finish={(_run,ok)=>{warn(!ok);revisit(null)}} returning/>}
     {game?<div hidden={!!review} data-returned={returned}><Play key={game.id} course={game.course} level={level} choose={()=>{}}
       onDifficulty={()=>{setRetry(game.course.stage!);set(null)}} start={()=>jump(game.course.stage!)}
-      home={returnToMap} finish={finish} report={run=><Outcome reviewUnsaved={reviewUnsaved} run={run} before={game.before} book={book} jump={jump}
+      passport={read} home={returnToMap} finish={finish} report={run=><Outcome reviewUnsaved={reviewUnsaved} run={run} before={game.before} book={book} jump={jump}
         map={returnToMap} review={()=>{
+          wait(false)
           setReturned(true)
           adjust(hint)
           revisit({items:[...run.missed.keys()],count:run.missed.size,review:true})
-        }}/>}/></div>:
+        }}/>}/></div>:fork?<Junction book={book} choose={value=>{select(value);setRetry(null);branch(false)}} home={home} passport={read} focus={lineOf(city)}/>:
       <>
-        <header><strong>한글 Quest　旅行マップ</strong><button onClick={home}>ホームへ戻る</button></header>
+        <header><strong>한글 Quest　旅行マップ</strong><button onClick={home}>ホームへ戻る</button>
+          {cleared(book)&&<button onClick={()=>branch(true)}>旅程図</button>}
+          <button onClick={read} aria-haspopup="dialog">旅のパスポート</button></header>
         <MapView book={book} city={city} select={value=>{setRetry(null);select(value)}} jump={jump} airport={airport}
           retry={retry} difficulty={difficulty} choose={choose}/>
       </>}

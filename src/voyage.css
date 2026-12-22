@@ -1,0 +1,78 @@
+main.journey.voyage:has(.junction){padding:0;max-width:none;background:#100f2f}
+.junction{
+ position:relative;width:100%;min-height:540px;height:100dvh;overflow:hidden;
+ background-position:center;background-size:100% 100%;isolation:isolate;color:#fff0c6
+}
+.junction:before{content:'';position:absolute;inset:0;background:linear-gradient(#110c35b0,transparent 23% 90%,#0807289e);z-index:-1}
+.junctionHead{position:absolute;top:2%;inset-inline:2%;display:flex;justify-content:space-between;align-items:start}
+.junction button,.junctionHead>div,.railList button{
+ font-weight:bold;color:#fff0c6;background:linear-gradient(115deg,#140f36,#2b2158,#150f38);
+ border:2px solid #ffd286;box-shadow:0 0 0 2px #482037,inset 0 0 0 3px #34173f,inset 0 0 0 4px #cf8c44,0 6px 15px #230c3799;border-radius:8px 22px
+}
+.junctionHead>div,.junctionHead button,.junction .revisit{padding:.5em 1.5em;font-size:clamp(14px,1.3vw,22px)}
+.junctionHead>div{position:absolute;top:0;left:50%;transform:translateX(-50%);text-align:center}
+.junction h1{font-size:clamp(21px,2.25vw,40px);margin:0;color:#ffe5a0;text-shadow:0 2px #89411c}
+.junctionRail{position:absolute;inset:0;width:100%;height:100%;fill:none;filter:drop-shadow(0 0 6px #ff9d00)}
+.branchRow{position:absolute;inset:49% 0 auto;display:grid;grid-template-columns:repeat(3,1fr);justify-items:center;translate:0 -50%}
+[data-line="1"]{--accent:#ffad57}
+[data-line="2"]{--accent:#74ffcf}
+[data-line="3"]{--accent:#e5a4ff}
+.junction .branch{position:relative;min-width:min(23vw,36dvh);padding:.55em 1.3em .72em;font-size:clamp(13px,min(1.4vw,2.5dvh),29px);border-color:var(--accent);line-height:1.33}
+.junction .branch:before{content:'';position:absolute;width:1.1em;aspect-ratio:1;top:-.12em;left:50%;transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 15px var(--accent);border:2px ridge #fff2b9;background:conic-gradient(white,var(--accent),#63224d,var(--accent),white)}
+.branch span,.railList>b{color:var(--accent)}
+.branch b{display:block;font-size:1.72em;letter-spacing:.09em;text-shadow:0 2px #a75117}
+.junction small{font-size:.9em}
+.junction .revisit{position:absolute;bottom:2%;left:50%;translate:-50% 0;font-size:clamp(16px,2vw,30px);white-space:nowrap}
+.revisit span{font-size:.63em;color:#ffcf75;margin-left:.6em}
+.junction button:hover,.junction button:focus-visible,.railList button:hover,.railList button:focus-visible{outline:3px solid #fff8c5;outline-offset:4px;filter:brightness(1.2)}
+.lineMap{position:absolute;inset:0;background-size:cover;background-position:center}
+.railList{position:absolute;left:3%;right:3%;bottom:16%;display:flex;gap:.55vw;align-items:stretch;padding:10px;background:#110d36c9;border-radius:15px;border-block:1px solid var(--accent)}
+.railList>b{position:absolute;bottom:100%;left:0;background:#130f35ed;padding:5px 16px;border-radius:9px 9px 0 0}
+.railList button{flex:1;min-width:0;padding:9px 1px;font-size:clamp(12px,1.3vw,22px);border-radius:9px}
+.railList small{display:block;font-size:.74em}
+.railList button[aria-pressed=true]{color:#131034;background:var(--accent)}
+.atlas .dest[data-guardian=voyage] .portrait{height:min(116cqh,88cqw)}
+.atlas .dest[data-guardian=voyage] .guardian h3{font-size:clamp(17px,min(2vw,3dvh),36px)}
+.atlas .story{position:absolute;top:22%;left:5%;right:5%;margin:auto;text-align:center;padding:.45em 1em;max-width:30em;font-size:clamp(14px,1.3vw,24px);border-radius:9px;border:1px solid #efcd89;background:#181235df;color:#fff6d4}
+@media(prefers-reduced-motion:no-preference){
+ .quest[data-motion=true][data-effects="0"] .junctionRail path{animation:layTrack 1s ease-out both}
+ .quest[data-motion=true][data-effects="0"] .junctionRail path:last-child{animation:railGlow 4s linear infinite}
+}
+@keyframes layTrack{from{stroke-dasharray:0 100}to{stroke-dasharray:100 0}}
+@keyframes railGlow{to{stroke-dashoffset:-21.2}}
+@media(max-width:760px){
+ .junction{background-size:100% 72%;background-repeat:no-repeat;background-color:#0d1642}
+ .junctionHead>div{top:55px;white-space:nowrap}
+ .junctionHead>div,.junctionHead button{font-size:13px;padding:.65em}
+ .junction .branch{padding:.7em 4px;min-width:30vw;font-size:12px}
+ .branch b{font-size:1.3em}
+ .branch small{font-size:11px;display:block}
+ .railList{display:grid;grid-template-columns:repeat(3,1fr);bottom:19%;gap:7px}
+ .railList button:only-of-type{grid-column:1/-1}
+ .voyage:has(.atlas)>header strong{display:none}
+ .voyage:has(.atlas)>header button{padding:.5em .7em}
+}
+.voyage .railList button{position:relative;transform:none}
+.junctionRail{pointer-events:none}
+.junctionHead{z-index:1}
+.quest .sky[data-local=true]{--enemy:1;background-size:max(100%,300cqh) 100%;background-position:center}
+.departing{position:fixed;inset:0;background:#131030eb;color:#ffeeb9;display:grid;place-items:center;z-index:50}
+.weather{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.weather i{position:absolute;bottom:5%;width:2cqh;height:3cqh;background:#ffdaea;border-radius:80% 15%;animation:flurry 5s linear infinite}
+[data-city="3"] .weather i,[data-city="4"] .weather i{animation:steam 3.7s ease-out infinite;border-radius:50%;border:1px solid #fff;background:#ffe7c960}
+[data-city="3"] .weather i{filter:blur(4px);width:4cqh;height:10cqh;background:white}
+[data-city="6"] .weather i{height:13cqh;width:2cqh;background:#ffbaff;box-shadow:0 0 8px #f455ff;animation:waveStick 1s ease infinite alternate}
+[data-city="6"] .weather i:nth-child(odd){background:aqua}
+[data-city="7"] .weather i{animation:gleam 3s infinite;bottom:44%;background:white;height:10cqh;width:.6cqh;box-shadow:0 0 9px aqua}
+[data-city="8"] .weather i{bottom:50%;width:46cqh;height:46cqh;background:repeating-conic-gradient(gold 0deg 4deg,transparent 5deg 15deg);mask:radial-gradient(transparent 38%,#000 62%,transparent 68%);animation:flare 3.3s ease-out infinite}
+[data-city="9"] .weather i{width:1px;height:13cqh;animation:rain .82s linear infinite;background:#cce9ffa6}
+[data-city="10"] .weather i{background:#ff9b37;clip-path:polygon(50% 0,67% 41%,98% 25%,78% 55%,100% 70%,52% 83%,50% 100%,41% 81%,0 65%,25% 50%,8% 25%,35% 40%)}
+@media(prefers-reduced-motion:no-preference){
+ .quest[data-motion=true][data-effects="0"] .sky[data-local=true][data-action=rest] .enemy{animation:squish 2.4s infinite}
+}
+@keyframes flurry{from{transform:translate(5cqw,-100cqh)}to{transform:translate(-8cqw,14cqh) rotate(530deg)}}
+@keyframes rain{from{transform:translate(3cqw,-97cqh)}to{transform:translate(-2cqw,20cqh)}}
+@keyframes flare{0%,58%,100%{scale:0;opacity:0}66%{opacity:.95}96%{scale:1.1;opacity:0}}
+@keyframes waveStick{from{rotate:-35deg}to{rotate:35deg;translate:0 6cqh}}
+@keyframes gleam{0%,75%,100%{opacity:0}85%{opacity:.85;transform:translateX(12cqh) skew(-30deg)}}
+@keyframes steam{from{opacity:.65}to{transform:translate(-5cqh,-50cqh) scale(2.8);opacity:0}}

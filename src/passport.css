@@ -1,0 +1,213 @@
+.passport,.memoryZoom{
+  --leather:linear-gradient(118deg,#112349,#34255a 47%,#11163b);
+  --brass:linear-gradient(110deg,#914929,#ffdb81 12%,#ffedb0 34%,#d88d38 42%,#fff4c3 65%,#eeb96a 84%,#b26b37);
+  --edge:#f8c665;
+  --indigo:#281b44;
+  --plum:#573354;
+  margin:auto;padding:0;border:none;background:none;color:var(--indigo);max-width:none;
+  font:650 clamp(14px,min(1.25vw,2dvh),19px)/1.42 Round,system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;overscroll-behavior:contain
+}
+.passport{width:min(96vw,162dvh,1460px);max-height:98dvh;overflow:hidden}
+.passport[open]{display:flex;flex-direction:column}
+.passport::backdrop,.memoryZoom::backdrop{background:radial-gradient(ellipse at 50% 35%,#1d193fc4,#090620fa);backdrop-filter:blur(5px)}
+.passport button,.passport summary,.memoryZoom button{
+  background:var(--leather);border:1px solid var(--edge);color:#ffecc0;
+  border-radius:8px;font:inherit;padding:.36em .9em;letter-spacing:.02em;cursor:pointer
+}
+.passport button:disabled{opacity:.52;cursor:default}
+.passport :focus-visible,.memoryZoom :focus-visible{outline:3px solid #145b89;outline-offset:1px;box-shadow:0 0 0 6px white}
+.passport button:hover:enabled,.memoryZoom button:hover,.passport summary:hover{filter:brightness(1.22)}
+.passportTop{
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+  gap:.35em 1.4em;color:#ffe299;letter-spacing:.07em;padding:.35em 1em .65em;
+  text-shadow:0 2px 5px #10092b
+}
+.passportTop h2{font-size:1.62em;margin:0;letter-spacing:.06em}
+.passportTop h2:before,.passportTop h2:after{content:"✦";margin:0 .55em;font-size:.76em}
+.passportTop span{color:#b1ffec}
+.passportTop button{margin-left:auto}
+.folioScroll{overflow:auto;padding:5px 12px 19px;scrollbar-width:thin}
+.passportCover{
+  position:relative;padding:clamp(13px,2.5dvh,29px);border:3px solid transparent;border-radius:22px;
+  background:linear-gradient(90deg,#34235a88 45%,#000019aa 49.5%,#56416b 50%,#10092777 51%,transparent 55%) padding-box,
+    repeating-linear-gradient(-44deg,#71ada411 0 1px,transparent 1px 4px) padding-box,var(--leather) padding-box,var(--brass) border-box;
+  box-shadow:inset 0 0 0 4px #251739,inset 0 0 0 5px #d49552,0 4px #a36a38,0 8px #140925,0 9px #9b6334
+}
+.giltCorner{width:clamp(52px,9dvh,95px);position:absolute;z-index:4;pointer-events:none;filter:drop-shadow(0 2px 2px #430f1988)}
+.giltCorner:nth-child(1){top:-4px;left:-4px}
+.giltCorner:nth-child(2){top:-4px;right:-4px;transform:scaleX(-1)}
+.giltCorner:nth-child(3){bottom:-4px;left:-4px;transform:scaleY(-1)}
+.giltCorner:nth-child(4){bottom:-4px;right:-4px;transform:scale(-1)}
+.passportLeaves{
+  position:relative;display:grid;grid-template-columns:1fr 1fr;isolation:isolate;
+  border-radius:12px;box-shadow:0 2px #84523a,0 4px #f0d8a0,0 6px #6c443d,0 8px #c8a872,0 10px 10px #0007
+}
+.stampPage,.diaryPage{
+  min-width:0;position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:center;
+  gap:clamp(5px,.85dvh,11px);padding:clamp(14px,2.3dvh,30px) 5.8%;
+  background:linear-gradient(var(--fold),#7a391961,transparent 9%,transparent 94%,#854b2238),
+    repeating-radial-gradient(ellipse at 80% 20%,#9867380d 0 1px,transparent 1px 6px),
+    radial-gradient(ellipse at 45% 47%,#fffcf0 20%,#ffeec9 75%,#f0c181);
+  border:2px solid #c49251;
+  box-shadow:inset 0 0 0 5px #ffebb266,inset 0 0 0 6px #a9663070,inset 0 0 0 8px #fff2cd88,inset 0 0 0 9px #bf7b43aa
+}
+.stampPage{--fold:270deg;border-radius:12px 4% 4% 12px}
+.diaryPage{--fold:90deg;border-radius:4% 12px 12px 4%}
+.stampPage:before{
+  content:"✦";display:block;position:absolute;z-index:3;left:7%;top:-3%;width:6%;height:17%;padding-top:.86em;
+  color:#fff5a2;text-shadow:0 1px 1px #72431f;font-size:1.2em;background:linear-gradient(90deg,#106669 6%,#e7b256 8%,#127c82 13%,#149c91 45%,#116b73 86%,#e9bd6c 92%,#104851 96%);
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)
+}
+.spiral{position:absolute;pointer-events:none;z-index:2;left:50%;translate:-50%;top:6%;bottom:6%;width:4.4%;display:flex;flex-direction:column;justify-content:space-between}
+.spiral i{position:relative;height:clamp(7px,1.1dvh,13px);border-radius:70% 70% 30% 30%;background:linear-gradient(#763c23,#fff2a0 29%,#e59c46 60%,#611628);box-shadow:0 3px 4px #4c181699}
+.spiral i:before,.spiral i:after{content:"";position:absolute;z-index:-1;top:-12%;height:150%;aspect-ratio:1;left:-6%;background:#3c2340;border-radius:50%;box-shadow:0 0 0 2px #cd873c}
+.spiral i:after{left:auto;right:-6%}
+.folioTitle{
+  position:relative;align-self:center;padding:.26em 1.45em;line-height:1.3;max-width:100%;margin:0;
+  color:#ffedb9;background:var(--leather) padding-box,var(--brass) border-box;
+  border:3px solid transparent;border-radius:.45em;box-shadow:0 1px 0 1px #623635,inset 0 0 0 2px #3f2159;
+  font-size:clamp(17px,min(1.9vw,3dvh),30px);font-weight:900;letter-spacing:.06em
+}
+.folioTitle:before,.folioTitle:after{content:"✦";position:absolute;top:49%;transform:translateY(-50%);left:.42em;font-size:.75em;color:#eebd63}
+.folioTitle:after{left:auto;right:.42em}
+.folioTitle span{color:#a9ffef;font-size:.83em}
+.stampGrid{
+  flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr 1fr;
+  align-items:center;gap:.7em .3em;margin:1.25em 0 .5em
+}
+.stampGrid button{
+  display:grid;position:relative;justify-items:center;align-content:center;border:1px dashed #a9784766;
+  background:none;border-radius:1em;padding:.3em 0 .46em;color:var(--indigo);
+  width:100%;height:100%;line-height:1.3
+}
+.stampGrid button:hover:enabled{filter:none;background:#f1d08f57}
+.stampGrid button[aria-pressed=true]{border:2px solid #168987;background:#a7f7d54d;box-shadow:0 0 0 2px #fffece,0 2px 4px #9b5c3030}
+.stampGrid button[aria-pressed=true]:after{content:"✦";position:absolute;right:3%;top:1%;color:#146863;font-size:1.3em}
+.stampGrid button span{
+  display:block;margin-top:-.25em;white-space:nowrap;font-size:1.02em;letter-spacing:.03em;
+  padding:.18em 1em .22em;background:#4f3667;color:#fff4d2;clip-path:polygon(0 0,100% 0,94% 49%,100% 100%,0 100%,6% 49%);
+  border-block:1px solid #eca857;min-width:80%
+}
+.stampGrid [aria-pressed=true] span{background:#0a625e}
+.journeyStamp{
+  --ink1:var(--local1);--ink2:var(--local2);--paper:#fff6d8;--shine:#fff3ad;
+  color:#633559;display:block;width:93%;max-width:clamp(90px,17.8dvh,184px);height:auto;margin:auto;
+  filter:drop-shadow(0 2px 0 #a966392b)
+}
+.stampGrid button:nth-child(odd) svg{rotate:-6deg}
+.stampGrid button:nth-child(even) svg{rotate:4deg}
+.journeyStamp[data-level="0"]{color:#806c62;--ink1:#806c62;--ink2:#806c62;--paper:#f8edd1;--shine:#806c62}
+.journeyStamp[data-level="1"]{color:#1d549b;--ink1:#9ed5f2;--ink2:#558cce;--paper:#edfbff}
+.journeyStamp[data-level="3"]{color:#7e3b14;--paper:#fff3bf}
+.journeyStamp[data-level="4"]{color:#3b276b;--paper:#fffaff;filter:drop-shadow(0 0 6px #3fa4b773)}
+.stampFlip{display:flex;align-items:center;justify-content:center;gap:1em;padding:.15em 0;font-size:.96em}
+.stampFlip button{border-radius:2em}
+.sealLegend{margin-top:.3em;color:#74452e}
+.diaryPicture,.passport button.diaryPicture{
+  height:clamp(175px,32dvh,390px);min-height:0;width:100%;
+  position:relative;overflow:hidden;border-radius:.64em;padding:0;
+  background:radial-gradient(ellipse at 30% 20%,#f9cb76 0 1px,transparent 1.6px) 0 0/41px 29px,
+    radial-gradient(ellipse at 65% 57%,#a5f6ef 0 .6px,transparent 1.5px) 0 0/33px 45px,
+    linear-gradient(125deg,#221844,#423068 50%,#121434);
+  outline:1px solid #95522b;border:4px double #f9d992;box-shadow:0 2px 3px #754c3166
+}
+.diaryPicture img,.memoryZoom img{width:100%;height:100%;object-fit:contain}
+.passport button.diaryPicture{
+  height:auto;aspect-ratio:330/754;width:min(52%,44dvh);align-self:center;
+  box-shadow:0 0 0 2px #f0c879,0 0 0 3px #8e5834,1px 5px 5px #734d3b77;
+  background:#301431;rotate:-1.5deg
+}
+.diaryPicture img{display:block;position:absolute;inset:0;object-fit:cover}
+.diaryNote h4{
+  display:flex;align-items:center;justify-content:center;gap:.8em;margin:0 auto .4em;
+  color:#8c442a;font-size:1.05em;letter-spacing:.2em
+}
+.diaryNote h4:before,.diaryNote h4:after{
+  content:"✦";font-size:.9em;line-height:1;color:#a45e32;width:26%;
+  background:linear-gradient(transparent 45%,#af7848 45% 55%,transparent 55%)
+}
+.stampStats span{white-space:nowrap}
+.diaryPicture span{position:absolute;bottom:.35em;right:.35em;padding:.16em .6em;border-radius:.5em;background:#17112fd9;color:white;border:1px solid #f4ca7c;font-size:.88em}
+.diaryPicture.locked{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.46em;color:#ffedb0}
+.diaryPicture.locked svg{margin:0;opacity:.86}
+.diaryNote,.diaryHint{margin:.15em auto;line-height:1.55}
+.diaryNote p{margin:0}
+.diaryNote p[lang=ko]{font-size:1.22em;font-weight:850;word-break:keep-all;border-bottom:1px dashed #cf9b63}
+.passport summary{display:inline-block;font-size:.94em;padding:.1em .6em;margin-top:.35em;color:#124e58;border:1px solid #7ca497;background:#e9f8e7}
+.passport summary:before{content:"＋ "}
+.passport details[open] summary:before{content:"− "}
+.diaryNote details span{display:inline-block;padding:0 .7em;color:#5c3156}
+.stampStats{
+  margin-top:auto;padding:.33em .4em;border-top:1px solid #c39450;line-height:1.5;color:var(--plum);font-size:.96em
+}
+.stampStats b{color:#225f60}
+.passportRanks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));font-size:.97em;margin:.3em 0;gap:.34em}
+.passportRanks>div{background:#fffcf0;border:1px solid #dcaf7b;border-radius:.42em;padding:.15em .1em}
+.stampStats>div:last-child{font-size:.92em}
+.passport .stampContinue{display:block;margin:1em auto 0;background:linear-gradient(#c5fff1,#52e7bc);color:#13374a;padding:.5em 2.5em;font-size:1.12em;border-radius:2em;border:2px solid #ffcd71;box-shadow:0 2px 0 2px #9f5d2e}
+.memoryZoom{width:96vw;height:96dvh;max-height:none;text-align:center}
+.memoryZoom img{height:calc(100% - 3.3em);margin-bottom:.6em}
+.memoryZoom::backdrop{background:#0f0a24ee}
+@media(prefers-reduced-motion:no-preference){
+  .passport[data-animate=true] [data-award=true] .journeyStamp{animation:sealMark .5s ease-out both}
+  .passport[data-animate=true] [data-award=true] .diaryPicture{animation:postcardIn .44s .24s both}
+}
+@keyframes sealMark{from{opacity:0;scale:1.9;rotate:-14deg}58%{opacity:1;scale:.9}76%{scale:1.05}}
+@keyframes postcardIn{from{opacity:0;translate:0 8px}}
+@media(max-width:850px),(max-aspect-ratio:1/1){
+  .passport{width:min(98vw,650px)}
+  .passportTop{padding:5px 12px}
+  .passportTop h2{font-size:1.22em;letter-spacing:0}
+  .passportTop span{order:3;width:100%;text-align:center;font-size:.9em}
+  .passportTop button{padding:.4em}
+  .passportTop h2:before,.passportTop h2:after{margin:0 .2em}
+  .passportLeaves{display:flex;flex-direction:column}
+  .stampPage,.diaryPage{border-radius:10px;--fold:90deg;padding:16px 5%}
+  .diaryPage{order:-1}
+  .spiral{display:none}
+  .stampPage:before{width:6%;height:14%}
+  .stampGrid{gap:7px;margin-top:12px}
+  .stampGrid button span{font-size:clamp(12px,3vw,15px);padding:.22em .55em;letter-spacing:0;min-width:92%}
+  .stampFlip{gap:.45em}
+  .stampFlip button{padding:.38em .55em}
+  .diaryPicture.locked{height:clamp(165px,33dvh,285px)}
+  .stampStats{font-size:13px;padding:4px 0}
+  .passportRanks>div{font-size:12px}
+  .folioScroll{padding-inline:6px}
+  .passportCover{padding:10px}
+  .diaryNote p[lang=ko]{font-size:1.11em}
+}
+.diaryTitle,.stampDates{display:flex;align-items:center;justify-content:center;gap:1em}
+.stampDates{flex-wrap:wrap;gap:0 1em}
+@media(min-width:540px){
+  .diaryPage[data-unlocked=true]{
+    display:grid;grid-template-columns:min(40%,25dvh) 1fr;column-gap:4.8%;
+    grid-template-rows:auto 1fr auto;row-gap:.75em
+  }
+  .diaryTitle{grid-column:1/-1}
+  .passport button.diaryPicture{grid-row:2/4;width:100%}
+  .diaryNote{align-self:center}
+  .diaryNote p[lang=ko]{font-size:1.3em}
+  .stampDates{margin:.22em auto}
+  .passportRanks{grid-template-columns:1fr;gap:.28em}
+  .passportRanks>div{display:flex;align-items:center;justify-content:space-between;gap:.5em;padding:.26em .65em}
+}
+@media(min-width:540px) and (max-width:850px){
+  .diaryPage[data-unlocked=true]{grid-template-columns:37% 1fr}
+}
+.diaryTitle button{border-radius:50%;width:1.7em;height:1.7em;padding:0;font:900 1.5em/1 Georgia,serif}
+@media(min-width:851px) and (max-height:830px){
+  .stampGrid{margin:.75em 0 .25em;gap:.4em .3em}
+  .journeyStamp{max-width:16.6dvh}
+  .diaryPicture.locked{height:29dvh}
+  .stampPage,.diaryPage{padding-block:1.95dvh}
+  .sealLegend{margin-top:0}
+}
+@media(max-width:600px){
+  .diaryTitle{gap:.38em}
+  .diaryTitle button{width:1.55em;height:1.55em;flex-shrink:0}
+  .diaryTitle .folioTitle{font-size:clamp(15px,4.3vw,19px);line-height:1.4;letter-spacing:0;padding:.3em .7em}
+  .diaryTitle .folioTitle:before,.diaryTitle .folioTitle:after{display:none}
+  .diaryTitle .folioTitle span{white-space:nowrap}
+}

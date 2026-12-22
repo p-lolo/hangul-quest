@@ -118,7 +118,8 @@ function poolFor(course:Course):Prompt[]{
   return [...words,...lines]
 }
 
-export function Play({course,start,level,choose,home,finish,report,city=0,returning=false,onDifficulty}:{
+export function Play({course,start,level,choose,home,finish,report,city=0,returning=false,passport,onDifficulty}:{
+  passport?:()=>void,
   onDifficulty?:()=>void,
   city?:number,returning?:boolean,finish?:(run:Guided,historySaved:boolean)=>void|'unlock',report?:(run:Guided)=>React.ReactNode,course:Course,start:(c:Course)=>void,level:number,choose:(n:number)=>void,home:()=>void}){
   const [run]=useState(()=>{
@@ -242,6 +243,7 @@ export function Play({course,start,level,choose,home,finish,report,city=0,return
     <section className={course.battle?"console battle":"console quiet"} data-done={done} data-paused={paused} data-difficulty={score?.result().difficulty}>
       <div className="toolbar">
         <b>{course.stage!==undefined?route[course.stage].name:course.battle?'空港バトル':course.review?'誤答復習':course.reasons?'おすすめ練習':'ガイド練習'}　{run.completed}{course.count?' / '+course.count:''} 問完了</b>
+        {done&&passport&&<button aria-haspopup="dialog" onClick={passport}>旅のパスポート</button>}
         {!done && <Controls/>}
         {done?<button onClick={home}>{report?'マップへ':'ホームへ戻る'}</button>:<>
           <button onClick={()=>{judge(null);show(null);cast(0);setCut(value=>value?.charging?value:null);run.paused=!paused;refresh()}}>{paused?'再開':'一時停止'}</button>

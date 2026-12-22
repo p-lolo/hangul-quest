@@ -71,6 +71,7 @@ test('final boss can be replayed even after the last crown',async({page})=>{
     best:Array(15).fill({right:100,total:100,crown:true})})),storage)
   await page.goto('./')
   await click(page,'旅行マップ')
+  await page.getByRole('button',{name:/第1章へ戻る/}).click()
   await page.locator('.stop').last().click()
   for(let i=0;i<8;i++){
     const text=await page.locator('.phrase').getAttribute('aria-label')
