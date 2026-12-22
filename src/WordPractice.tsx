@@ -64,7 +64,8 @@ function Round({index,choose}:{index:number,choose:(i:number|null)=>void}) {
           ガイドを{hint?'隠す':'見る'}
         </button>
       </div>
-      <input ref={input} aria-label="韓国語の回答" lang="ko" placeholder="ここに入力" readOnly={graded}
+      <input key={`${s.review}-${s.queue.length}`} ref={input}
+        aria-label="韓国語の回答" lang="ko" placeholder="ここに入力" readOnly={graded}
         autoComplete="off" spellCheck={false}
         onCompositionStart={()=>compose(true)}
         onCompositionEnd={e=>{compose(false);read(e.currentTarget.value)}}

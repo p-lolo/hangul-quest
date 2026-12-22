@@ -28,7 +28,9 @@ test('physical → IME, composition, corrections and physical again',async({page
   await expect(page.getByRole('status')).toContainText('正解')
   await click('次の単語へ')
   await expect(input).toBeFocused()
+  await expect(input).toHaveValue('')
   await page.keyboard.type('rkqkd')
+  await expect(input).toHaveValue('rkqkd')
   await expect(page.getByRole('status')).toContainText('英字')
   await click('母音の森')
   await page.keyboard.press('k')
@@ -44,8 +46,10 @@ test('reviews a miss and starts a fresh set',async({page})=>{
   await expect(page.locator('.keyline span')).toHaveCount(0)
   for(const [i,text] of ['나무','가','한국어','바다','우유','가방'].entries()){
     if(i===5) await expect(page.locator('h1')).toHaveText('가방')
+    await expect(page.getByRole('textbox')).toHaveValue('')
     await page.getByRole('textbox').fill(text)
     await click('回答する')
+    await expect(page.getByRole('textbox')).toHaveValue(text)
     await expect(page.getByRole('status')).toContainText(i===1?'おしい':'正解')
     await click(i===5?'結果を見る':i===4?'復習へ':'次の単語へ')
   }
