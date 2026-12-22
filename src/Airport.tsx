@@ -1,3 +1,4 @@
+import './motion.css'
 import type {CSSProperties} from 'react'
 import {cities,code} from './route.ts'
 import type {Guided} from './guided.ts'
@@ -39,25 +40,26 @@ export function Airport({run,effect}:{run:Guided,effect:Effect|null}){
   const action=effect?.action
   const win=run.hp===0
   const fire=action==='strike'||action==='star'
-  const pose=win?5:action==='miss'?4:fire?3:action==='spark'?2:run.index?1:0
+  const pose=win?5:run.paused?0:action==='miss'?4:fire?3:action==='spark'?2:run.index?1:0
   const foe=win?3:fire?2:action==='spark'?1:0
   const pet=run.paused?3:effect?.assist?2:fire||win?1:0
-  return <div className="sky" data-city={city} data-boss={stage%5===4}>
+  return <div className="sky" data-action={action??'rest'} data-pose={pose} data-paused={run.paused} data-city={city} data-boss={stage%5===4}>
     <div className="flight">
       <b>한글 Quest　·　{code(stage)} {cities[city].ko}</b>
       {run.combo>0 && <b>★ {run.combo} 連続</b>}
       <b>{stage%5===4 && 'BOSS · '}{cities[city].enemy} <meter aria-label="敵の体力" value={run.hp} max={run.total}/> {run.hp} / {run.total}</b>
     </div>
     <div aria-hidden="true" className="arena">
+      <div className="breeze"><i/><i/><i/><i/></div>
       {stage===9 && win && <div className="turnstile"><i/><b>↑</b><i/></div>}
       <div className="team">
-        <Frame name="friend" src={companion} frame={pet} feet={[[52,77],[48,74],[45,80],[50,78]][pet]}/>
+        <div className={effect?.assist?"partner help":"partner"}><Frame name="friend" src={companion} frame={pet} feet={[[52,77],[48,74],[45,80],[50,78]][pet]}/></div>
         {run.completed>=run.course.count-1 && <Frame name="seal" src={magic} cols={3} frame={3}/>}
-        <Wizard pose={pose}/>
+        <div className="caster"><Wizard pose={pose}/></div>
         {action && action!=='miss' && <Frame name={'glow '+(fire?'cast':win?'won':'')} src={magic} cols={3} frame={0}/>}
       </div>
       <div className="foe">
-        <Frame name="case" src={enemies[city]} frame={foe} feet={feetByCity[city][foe]}/>
+        <div key={fire?effect?.id:"idle"} className={win?"enemy defeated":fire?"enemy hurt":"enemy"}><Frame name="case" src={enemies[city]} frame={foe} feet={feetByCity[city][foe]}/></div>
         {(fire||win) && <Frame key={effect?.id} name="burst" src={magic} cols={3} frame={win?5:4}/>}
       </div>
       {effect && <div key={effect.id}>
