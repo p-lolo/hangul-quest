@@ -4,6 +4,8 @@ test.use({viewport:{width:1280,height:720}})
 
 test('all levels preserve the vowel contrast and hide Latin answers as requested',async({page})=>{
   await page.goto('./')
+  await page.getByRole('button',{name:'練習を選ぶ'}).click()
+  await page.getByRole('button',{name:'基礎レッスン'}).click()
   await expect(page.locator('h1')).toHaveText('ㅏ')
   await page.keyboard.type('kh')
   const controls=page.getByRole('group',{name:'ヒントの段階'})
@@ -38,6 +40,8 @@ test('all levels preserve the vowel contrast and hide Latin answers as requested
 
 test('keyboard help preserves assembly, focus and unaided practice on the next syllable',async({page})=>{
   await page.goto('./')
+  await page.getByRole('button',{name:'練習を選ぶ'}).click()
+  await page.getByRole('button',{name:'基礎レッスン'}).click()
   await page.getByRole('button',{name:'音節の橋'}).click()
   await page.keyboard.press('r')
   await page.getByRole('button',{name:'配列なし'}).click()

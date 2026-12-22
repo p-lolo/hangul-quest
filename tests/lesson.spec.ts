@@ -1,6 +1,8 @@
 import {test,expect} from '@playwright/test'
 test('subpath, hints, replay and reset',async({page})=>{
   await page.goto('./')
+  await page.getByRole('button',{name:'練習を選ぶ'}).click()
+  await page.getByRole('button',{name:'基礎レッスン'}).click()
   await expect(page.locator('h1')).toHaveText('ㅏ')
   await page.keyboard.press('a')
   await expect(page.locator('p')).toContainText('おしい')
@@ -13,6 +15,8 @@ test('subpath, hints, replay and reset',async({page})=>{
 
 test('compares J and H on confusion and during review',async({page})=>{
   await page.goto('./')
+  await page.getByRole('button',{name:'練習を選ぶ'}).click()
+  await page.getByRole('button',{name:'基礎レッスン'}).click()
   await expect(page.locator('h1')).toHaveText('ㅏ')
   await page.keyboard.type('kh')
   await expect(page.locator('aside')).toContainText('ㅓ = J')
@@ -26,6 +30,8 @@ test('compares J and H on confusion and during review',async({page})=>{
 
 test('walks all stages, builds 한 and replays a syllable',async({page})=>{
   await page.goto('./')
+  await page.getByRole('button',{name:'練習を選ぶ'}).click()
+  await page.getByRole('button',{name:'基礎レッスン'}).click()
   await expect(page.locator('h1')).toHaveText('ㅏ')
   const next=async(name:string)=>page.getByRole('button',{name}).click()
   await page.keyboard.type('kjhnlm')

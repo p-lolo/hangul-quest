@@ -11,7 +11,7 @@
 .flight b:nth-child(2):not(:last-child){color:#ffde67}
 .flight meter{vertical-align:middle;width:13vw;height:20px;margin:0 7px}
 .flight meter::-webkit-meter-optimum-value{background:#f75881}
-.arena,.frame,.team,.foe,.apprentice{position:absolute}
+.arena,.frame,.team,.foe{position:absolute}
 .arena{inset:0;pointer-events:none}
 .team,.foe{bottom:9%;left:25%}
 .foe{left:77%}
@@ -19,7 +19,7 @@
 .frame{width:88cqh;aspect-ratio:1;background-repeat:no-repeat}
 .case{width:92cqh;aspect-ratio:1295/1214}
 .friend{width:66cqh;aspect-ratio:1261/1247;left:-39cqh;top:0}
-.apprentice{width:60cqh;transform:translate(-50%,-94%)}
+
 .seal{width:102cqh;top:-33cqh;opacity:.92}
 .glow{width:40cqh;left:22cqh;top:-54cqh}
 .glow.cast{left:33cqh;top:-31cqh}

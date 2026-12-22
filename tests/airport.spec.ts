@@ -8,6 +8,7 @@ async function type(page:Page,code:string){
 }
 test('airport battle, guards, hints, pause, final space, replay and IME return',async({page})=>{
   await page.goto('./')
+  await click(page,'旅行マップ')
   await click(page,'空港バトル')
   await click(page,'バトル開始 →')
   await expect(page.locator('.wizard')).toHaveCSS('background-image',/hero-.*png/)
@@ -33,10 +34,10 @@ test('airport battle, guards, hints, pause, final space, replay and IME return',
   await page.keyboard.type('sudgktpdy')
   await expect(page.locator('kbd')).toHaveCount(0)
   await type(page,split('감사합니다한국에').code)
-  await expect(page.locator('.cue')).toContainText('スペース')
+  await expect(page.locator('.phrase b[aria-current]')).toHaveText('空白')
   await page.locator('.peek').focus()
   await page.keyboard.press('Space')
-  await expect(page.locator('.cue')).toContainText('スペース')
+  await expect(page.locator('.phrase b[aria-current]')).toHaveText('空白')
   await page.locator('.meaning').click()
   await type(page,split(' 여행하러 왔어요.').code.slice(0,-1))
   await expect(hp).toHaveAttribute('value','1')
@@ -47,6 +48,7 @@ test('airport battle, guards, hints, pause, final space, replay and IME return',
   await expect(hp).toHaveAttribute('value','63')
   await click(page,'終了')
   await click(page,'ホームへ戻る')
+  await page.getByRole('button',{name:'練習を選ぶ'}).click()
   await page.getByRole('button',{name:'単語の冒険'}).click()
   await page.getByRole('button',{name:'コース 1'}).click()
   await page.locator('input').fill('나무')
@@ -55,6 +57,7 @@ test('airport battle, guards, hints, pause, final space, replay and IME return',
 })
 test('rapid battle without waiting for animations',async({page})=>{
   await page.goto('./')
+  await click(page,'旅行マップ')
   await click(page,'空港バトル')
   await click(page,'バトル開始 →')
   for(let i=0;i<2;i++){
@@ -71,6 +74,7 @@ test('rapid battle without waiting for animations',async({page})=>{
 })
 test('five travel prompts auto advance, review only the missed one',async({page})=>{
   await page.goto('./')
+  await page.getByRole('button',{name:'練習を選ぶ'}).click()
   await click(page,'ガイド練習')
   await click(page,'旅行短文 100文')
   await page.locator('select').selectOption('空港')

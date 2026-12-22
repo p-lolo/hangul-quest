@@ -1,0 +1,66 @@
+import {advice,cleared,open,resume,stars,type RecordBook} from './progress.ts'
+import {cities,code,route} from './route.ts'
+
+export function locationOf(book:RecordBook){
+  return open(book,10)?2:open(book,5)?1:0
+}
+export function Railway({city,move=false}:{city:number,move?:boolean}){
+  return <div className={'railway'+(move?' arriving':'')} aria-label="旅行ルート">
+    {cities.map(({name},i)=><span key={name} aria-current={i===city?'location':undefined}>
+      {i===city?'◆ ':i<city?'✓ ':''}{name}</span>)}
+  </div>
+}
+export function Lounge({city}:{city:number}){
+  return <div className="lounge" data-city={city}><b>{cities[city].name}　/　もくもく学習</b><i className="mascot"/></div>
+}
+type Go=(screen:string)=>void
+export function Terminal({book,visit,study,label}:{book:RecordBook,visit:Go,study:()=>void,label:string}){
+  const city=locationOf(book)
+  const i=resume(book)
+  const finished=cleared(book)
+  const subtitle=finished?'旅をクリア！ 街を選んで再訪':!book[0]?'仁川空港から出発':
+    book[i]?advice(book,city).message:cities[city].name+' '+code(i)+' '+route[i].name+'から再開'
+  return <main className="terminal" data-city={city}>
+    <header className="sign"><b>✦ 한글 Quest</b><Railway city={city}/>
+      <b>★ {book.reduce((n,b)=>n+stars(b),0)} / 45</b></header>
+    <div className="platform">
+      <div className="titlemark"><h1>한글 Quest</h1>
+        <div>現在地　{cities[city].name}　·　<span lang="ko">{cities[city].ko}</span></div></div>
+      <div className="waiting" aria-hidden="true"><i className="passenger"/><i className="mascot"/></div>
+      <div className="departures">
+        <div>
+          <button className="pass" onClick={()=>visit(finished?'マップ':'冒険')}>
+            <strong>⚔ アドベンチャー</strong><span>{subtitle} →</span>
+            <span className="stamps">{cities.map(({name},n)=>book[n*5+4] &&
+              <span key={name} className="sealMark">✓ {name}</span>)}</span>
+          </button>
+          <button className="more" onClick={()=>visit('マップ')}>旅行マップ</button>
+        </div>
+        <div>
+          <button className="pass mint" onClick={study}><strong>✎ もくもく学習</strong>
+            <span>{label} →</span></button>
+          <button className="more" onClick={()=>visit('練習')}>練習を選ぶ</button>
+        </div>
+      </div>
+    </div>
+  </main>
+}
+
+const menu=[
+  ['ガイド練習','単語250語と旅行短文100文','半角英数'],
+  ['基礎レッスン','母音・子音・音節・パッチムの入門','半角英数'],
+  ['全キーレッスン','全13段階 · シフトや複合文字まで','半角英数'],
+  ['単語の冒険','韓国語で入力して自分で回答','韓国語 IME'],
+  ['フリープレイ','キー・カテゴリ・時間をカスタム','条件を選ぶ'],
+  ['∞ エンドレス','基本26キーを好きなだけ','半角英数']
+]
+export function Menu({visit,city}:{visit:Go,city:number}){
+  return <main className="studyMenu">
+    <Lounge city={city}/>
+    <div><header><h2>練習を選ぶ</h2><button onClick={()=>visit('ホーム')}>ホームへ戻る</button></header>
+      <div className="choicesGrid">{menu.map(([name,detail,method],i)=>
+        <button key={name} aria-label={name} onClick={()=>visit(name)}>
+          <small>0{i+1}　/　{method}</small><b>{name}　→</b>{detail}</button>)}</div>
+    </div>
+  </main>
+}

@@ -49,6 +49,7 @@ export function Airport({run,effect}:{run:Guided,effect:Effect|null}){
       <b>{stage%5===4 && 'BOSS · '}{cities[city].enemy} <meter aria-label="敵の体力" value={run.hp} max={run.total}/> {run.hp} / {run.total}</b>
     </div>
     <div aria-hidden="true" className="arena">
+      {stage===9 && win && <div className="turnstile"><i/><b>↑</b><i/></div>}
       <div className="team">
         <Frame name="friend" src={companion} frame={pet} feet={[[52,77],[48,74],[45,80],[50,78]][pet]}/>
         {run.completed>=run.course.count-1 && <Frame name="seal" src={magic} cols={3} frame={3}/>}

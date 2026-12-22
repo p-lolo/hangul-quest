@@ -2,6 +2,8 @@ import {useLayoutEffect,useReducer,useRef,useState} from 'react'
 import {Airport,type Effect} from './Airport.tsx'
 import {HintBar,Keyboard,hints,type Hints} from './Hints.tsx'
 import {Guided,physical,split,partial,type Course} from './guided.ts'
+import {Lounge} from './Terminal.tsx'
+import type {GuideChoice} from './study.ts'
 import {vocabulary} from './vocabulary.ts'
 import {route} from './route.ts'
 import {airport,phrases} from './travel.ts'
@@ -17,7 +19,7 @@ function Line({run,guide}:{run:Guided,guide:Hints}){
   const cap=key.toUpperCase()
   const shift=key!==' ' && cap===key
   return <>
-    <div className="phrase" lang="ko" aria-label={run.current.ko}>
+    <div className="phrase" data-long={run.current.ko.length>=10} lang="ko" aria-label={run.current.ko}>
       {run.line.words.map((word,i)=><div key={i}>
         {word.map(({char,keys,start,end},j)=>{
           const current=start<=run.index && run.index<end
@@ -29,13 +31,15 @@ function Line({run,guide}:{run:Guided,guide:Hints}){
         })}
       </div>)}
     </div>
-    <div className="meaning">{run.current.ja}</div>
-    <div className="cue">{run.wrong && <strong>もう一度　</strong>}
+    <div className="meaning" data-error={run.wrong}>{run.current.ja}</div>
+    {run.course.battle && <div className="keyNote">{run.wrong && 'もう一度　'}
+      {guide.breakdown && (shift?'シフトを押しながら':key===' '?'␣ スペース':'')}</div>}
+    {!run.course.battle && <div className="cue">{run.wrong && <strong>もう一度　</strong>}
       {key===' '?'親指でスペースを押そう':guide.breakdown?<>
         {built && <span lang="ko">{built} → </span>}
         {shift && (guide.fingers?('OP'.includes(cap)?'左':'右')+'手の小指で':'')}{shift && 'シフト ＋ '}
         {guide.fingers && fingers[cap]+'で '}<b>{label(key)}{guide.letters?' · '+cap:''}</b> を押そう
-      </>:'位置を思い出そう'}　{run.index+1} / {run.line.code.length}打</div>
+      </>:'位置を思い出そう'}　{run.index+1} / {run.line.code.length}打</div>}
     {guide.keyboard && <div className="board">
       <Keyboard target={cap} shift={shift && guide.highlight} guide={guide}/>
       {run.line.code.includes(' ') && <div className={'space '+(key===' ' && guide.highlight?'on':'')}>␣ スペース</div>}
@@ -58,7 +62,8 @@ function Report({run,start}:{run:Guided,start:(course:Course)=>void}){
   </div>
 }
 
-export function Play({course,start,level,choose,home,finish,report}:{finish?:(run:Guided)=>void,report?:(run:Guided)=>React.ReactNode,course:Course,start:(c:Course)=>void,level:number,choose:(n:number)=>void,home:()=>void}){
+export function Play({course,start,level,choose,home,finish,report,city=0,returning=false}:{
+  city?:number,returning?:boolean,finish?:(run:Guided)=>void,report?:(run:Guided)=>React.ReactNode,course:Course,start:(c:Course)=>void,level:number,choose:(n:number)=>void,home:()=>void}){
   const [run]=useState(()=>{
     const session=new Guided(course)
     session.usedHint=level!==6
@@ -111,8 +116,8 @@ export function Play({course,start,level,choose,home,finish,report}:{finish?:(ru
     return ()=>{window.removeEventListener('keydown',input);window.clearTimeout(timer)}
   },[run,paused,done,course,level,sound,finish])
   return <>
-    {course.battle && <Airport run={run} effect={effect}/>}
-    <section className="console">
+    {course.battle?<Airport run={run} effect={effect}/>:<Lounge city={city}/>}
+    <section className={course.battle?"console battle":"console quiet"}>
       <div className="toolbar">
         <b>{course.stage!==undefined?route[course.stage].name:course.battle?'空港バトル':course.review?'誤答復習':'ガイド練習'}　{run.completed}{course.count?' / '+course.count:''} 問完了</b>
         {course.battle && !done && typeof AudioContext!=='undefined' &&
@@ -122,7 +127,7 @@ export function Play({course,start,level,choose,home,finish,report}:{finish?:(ru
           }}>音 {sound?'あり':'なし'}</button>}
         {done?<button onClick={home}>{report?'マップへ':'ホームへ戻る'}</button>:<>
           <button onClick={()=>{show(null);run.paused=!paused;refresh()}}>{paused?'再開':'一時停止'}</button>
-          <button onClick={()=>{show(null);run.done=true;refresh()}}>終了</button>
+          <button onClick={()=>{if(returning){home();return}show(null);run.done=true;refresh()}}>{returning?'結果へ戻る':'終了'}</button>
         </>}
       </div>
       {done?report?report(run):<Report run={run} start={start}/>:paused?<article><h2>ひと休み</h2>「再開」で続きから打てます。</article>:<>
@@ -133,19 +138,27 @@ export function Play({course,start,level,choose,home,finish,report}:{finish?:(ru
   </>
 }
 
-export function GuideGame({battle,home,hint}:{battle:boolean,home:()=>void,hint:number}){
-  const [game,set]=useState<{course:Course,id:number}|null>(null)
-  const [level,choose]=useState(hint)
-  const [sentences,change]=useState(battle)
-  const [category,filter]=useState('')
-  const [count,limit]=useState(5)
+export function GuideGame({battle,home,hint,quick,track,city}:{battle:boolean,home:()=>void,hint:number,
+  quick?:GuideChoice,track:(s:GuideChoice)=>void,city:number}){
+  const [level,choose]=useState(quick?.hint??hint)
+  const [sentences,change]=useState(quick?.sentences??false)
+  const [category,filter]=useState(quick?.category??'')
+  const [count,limit]=useState(quick?.count??5)
   const source=sentences?phrases:vocabulary
   const items=source.filter(p=>!category || p.category===category)
-  function start(course:Course){set(prev=>({course,id:(prev?.id??0)+1}))}
-  return <main className="journey" onClickCapture={e=>{
+  const [game,set]=useState<{course:Course,id:number}|null>(()=>quick?{course:{items,count},id:1}:null)
+  function remember(n:number){track({kind:'guide',sentences,category,count,hint:n})}
+  function start(course:Course){
+    if(!course.battle && !course.review) remember(level)
+    set(prev=>({course,id:(prev?.id??0)+1}))
+  }
+  return <main className={game?"journey playing":"journey"} onClickCapture={e=>{
     if(e.detail && e.target instanceof HTMLElement) e.target.closest('button')?.blur()
   }}>
-    {game?<Play key={game.id} course={game.course} start={start} level={level} choose={choose} home={home}/>:
+    {game?<Play key={game.id} course={game.course} start={start} level={level} city={city} choose={n=>{
+      choose(n)
+      if(!battle && !game.course.review) remember(n)
+    }} home={home}/>:
     <section className="welcome">
       {battle?<Airport run={new Guided(airport)} effect={null}/>:<small>한글 Quest　/　旅のことば</small>}
       <h2>{battle?'仁川空港のスーツケースミミック':'ガイド練習'}</h2>

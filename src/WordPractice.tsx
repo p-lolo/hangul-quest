@@ -92,8 +92,12 @@ function Round({index,choose}:{index:number,choose:(i:number|null)=>void}) {
   </>
 }
 
-export function WordPractice(){
-  const [index,choose]=useState<number|null>(null)
+export function WordPractice({initial,onCourse}:{initial:number|null,onCourse:(i:number)=>void}){
+  const [index,setIndex]=useState<number|null>(initial)
+  function choose(i:number|null){
+    setIndex(i)
+    if(i!==null) onCourse(i)
+  }
   return <>
     <section className="words">
       {index===null?<Guide choose={choose}/>:<Round index={index} choose={choose}/>}
