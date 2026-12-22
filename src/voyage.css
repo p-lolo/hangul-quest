@@ -76,3 +76,5 @@ main.journey.voyage:has(.junction){padding:0;max-width:none;background:#100f2f}
 @keyframes waveStick{from{rotate:-35deg}to{rotate:35deg;translate:0 6cqh}}
 @keyframes gleam{0%,75%,100%{opacity:0}85%{opacity:.85;transform:translateX(12cqh) skew(-30deg)}}
 @keyframes steam{from{opacity:.65}to{transform:translate(-5cqh,-50cqh) scale(2.8);opacity:0}}
+.junction .branch small,.railList button:not([aria-pressed=true]) small{color:#fff5cf;letter-spacing:.02em}
+.railList button[aria-pressed=true] small{color:#221644;letter-spacing:.02em}

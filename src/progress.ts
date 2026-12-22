@@ -95,11 +95,13 @@ export function loadBook(){
 export function persist(book:RecordBook){
   try{
     const raw=localStorage.getItem(storage)
+    const existing=loadBook()
     if(raw){
       const old=JSON.parse(raw)
       if(old?.version!==1||!Array.isArray(old.best)||old.best.length>route.length)return false
+      if(old.best.some((b:unknown,i:number)=>b!==null&&!existing[i]))return false
     }
-    const best=mergeBook(book,loadBook())
+    const best=mergeBook(book,existing)
     localStorage.setItem(storage,JSON.stringify({version:1,best,resume:resume(best)}))
     return true
   } catch {return false}

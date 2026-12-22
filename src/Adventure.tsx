@@ -76,7 +76,7 @@ export function Adventure({book,setBook,home,direct,hint,saved,airport}:{airport
     if(!waiting)return
     const timer=window.setTimeout(()=>{
       wait(false)
-      if(!document.querySelector('dialog[open]')){
+      if(document.querySelector('.trophy')&&!document.querySelector('dialog[open]')){
         audio.play('stamp')
         show('award')
       }
@@ -123,7 +123,7 @@ export function Adventure({book,setBook,home,direct,hint,saved,airport}:{airport
       wait(true)
     }
     setBook(next,persist(next))
-    if(!cleared(book)&&cleared(next)||open(next,i+1)&&!open(book,i+1))return 'unlock' as const
+    if(!cleared(book)&&cleared(next)||i%5===4&&open(next,i+1)&&!open(book,i+1))return 'unlock' as const
   }
   function returnToMap(){
     wait(false)
@@ -132,13 +132,19 @@ export function Adventure({book,setBook,home,direct,hint,saved,airport}:{airport
     else if(game&&Math.floor(resume(book,line)/5)!==Math.floor(resume(game.before,line)/5))select(Math.floor(resume(book,line)/5))
     set(null)
   }
-  return <main className={game?"journey voyage playing":"journey voyage"} onKeyDown={e=>{
-    if(e.key==='Escape'&&!game&&!passport&&!loading&&!document.querySelector('dialog[open]')){
+  useEffect(()=>{
+    if(game||passport||loading)return
+    function escape(e:KeyboardEvent){
+      if(e.key!=='Escape'||document.querySelector('dialog[open]'))return
       if(!fork&&cleared(book))branch(true)
       else home()
     }
-  }} onClickCapture={e=>{
-    if(e.detail && !(e.target instanceof Element && e.target.closest('[aria-haspopup]')) && e.target instanceof HTMLElement) e.target.closest('button')?.blur()
+    window.addEventListener('keydown',escape)
+    return ()=>window.removeEventListener('keydown',escape)
+  },[game,passport,loading,book,fork,home])
+  return <main className={game?"journey voyage playing":"journey voyage"} onClickCapture={e=>{
+    if(loading){e.preventDefault();e.stopPropagation();return}
+    if(e.detail && !(e.target instanceof Element && e.target.closest('[aria-haspopup],dialog')) && e.target instanceof HTMLElement) e.target.closest('button')?.blur()
   }}>
     {passport&&<Passport book={book} city={city} award={passport==='award'} close={()=>show(null)}/>}
     {loading&&<div className="departing" role="status">星の列車を準備中…</div>}

@@ -92,8 +92,8 @@ export function Passport({book,city,close,award=false}:Props){
     onCancel={e=>{e.preventDefault();if(e.target===dialog.current)close()}}>
     <div className="passportTop">
       <h2>旅のパスポート</h2>
-      <span>{award?'初クリア記念':'旅の思い出'}　{places.filter(p=>p.won).length} / {cities.length}</span>
-      <button onClick={close}>{award?'スキップ':'閉じる'}　×</button>
+      <span>{opened?'初クリア記念':'旅の思い出'}　{places.filter(p=>p.won).length} / {cities.length}</span>
+      <button onClick={close}>{opened?'スキップ':'閉じる'}　×</button>
     </div>
     <div className="folioScroll" ref={scroll}>
       <div className="passportCover">
@@ -126,7 +126,7 @@ export function Passport({book,city,close,award=false}:Props){
               <h3 className="folioTitle" aria-live="polite">{area.name}　<span lang="ko">{area.ko}</span></h3>
               <button aria-label="次のエリア" disabled={picked===cities.length-1} onClick={()=>select(picked+1)}>›</button>
             </div>
-            {place.won?<button className="diaryPicture" aria-label={area.name+'の記念絵を拡大'} onClick={()=>enlarge(true)}>
+            {place.won?<button className="diaryPicture" aria-haspopup="dialog" aria-label={area.name+'の記念絵を拡大'} onClick={()=>enlarge(true)}>
               <img alt={area.name+'の記念絵'} src={postcards[picked]}/>
               <span>＋ 拡大</span>
             </button>:<div className="diaryPicture locked">
@@ -135,7 +135,7 @@ export function Passport({book,city,close,award=false}:Props){
             </div>}
             {place.won?<div className="diaryNote">
               <h4>旅の日記</h4>
-              <p lang="ko">{ko}</p>
+              <p lang="ko">{ko.split(/(?<=[.!?]) /).map(line=><span key={line}>{line}</span>)}</p>
               <details key={picked}><summary>日本語訳・ことば</summary><p>{ja}</p>
                 {notes.map(note=><span key={note}>{note}</span>)}
               </details>

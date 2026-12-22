@@ -133,6 +133,8 @@
 .diaryPicture.locked svg{margin:0;opacity:.86}
 .diaryNote,.diaryHint{margin:.15em auto;line-height:1.55}
 .diaryNote p{margin:0}
+.diaryNote p[lang=ko] span{display:block;text-wrap:balance}
+.passport button.diaryPicture:focus-visible{outline:3px solid #145b89;outline-offset:3px}
 .diaryNote p[lang=ko]{font-size:1.22em;font-weight:850;word-break:keep-all;border-bottom:1px dashed #cf9b63}
 .passport summary{display:inline-block;font-size:.94em;padding:.1em .6em;margin-top:.35em;color:#124e58;border:1px solid #7ca497;background:#e9f8e7}
 .passport summary:before{content:"＋ "}

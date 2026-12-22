@@ -80,3 +80,21 @@ it('recovers from missing and damaged records and tolerates denied storage',()=>
   expect(persist(b)).toBe(false)
   expect(loadBook()).toEqual(blank())
 })
+
+it('does not replace a damaged or future save, or lose independent branch updates',()=>{
+  let raw=''
+  vi.stubGlobal('localStorage',{getItem:()=>raw,setItem:(_:string,v:string)=>raw=v})
+  const chapter=blank().fill(score(9700),0,15)
+  for(const damaged of ['{','{"version":2,"best":[]}','{"version":1,"best":[null,{}]}']){
+    raw=damaged
+    expect(persist(chapter)).toBe(false)
+    expect(raw).toBe(damaged)
+  }
+  raw=JSON.stringify({version:1,best:chapter.slice(0,15)})
+  expect(loadBook()).toEqual(chapter)
+  for(const stage of [50,45,15])expect(persist(update(chapter,stage,score(9900)))).toBe(true)
+  const combined=loadBook()
+  for(const stage of [50,45,15])expect(combined[stage]).toEqual(score(9900))
+  expect([1,2,3].map(line=>resume(combined,line))).toEqual([16,46,51])
+  expect(open(combined,20)).toBe(false)
+})
