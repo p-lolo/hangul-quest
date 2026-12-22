@@ -83,7 +83,7 @@ function Outcome({run,before,book,jump,review,map}:{review:()=>void,map:()=>void
     {unlocked>=0?<p className="celebrate">解放！ {cities[Math.floor(unlocked/5)].name}　{code(unlocked)} {route[unlocked].name}</p>:
       !complete && <p>{next.message}</p>}
     <div className="actions">
-      {target!==i && <button onClick={()=>jump(i)}>もう一度</button>}
+      {(target!==i || destination==='旅行マップ') && <button onClick={()=>jump(i)}>もう一度</button>}
       {!!run.missed.size && <button className="mint" onClick={review}>この{run.missed.size}問だけもくもく練習</button>}
       <button className="onward" onClick={()=>destination==='旅行マップ'?map():jump(target)}>次へ　{destination} →</button>
     </div>

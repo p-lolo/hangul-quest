@@ -78,3 +78,8 @@
 .recover{position:fixed;bottom:12px;right:12px;z-index:5}
 .mix button{padding:6px 12px;font-size:15px}
 .mix button:disabled{opacity:.55}
+/* Reserve the spacebar for every prompt. Keep the footer inside 720p. */
+.playing .battle .reading{min-height:calc(21.5dvh * var(--size));margin-block:.25dvh}
+.playing .battle{padding-bottom:3px;border-radius:0}
+.playing .battle .hint-bar{margin-top:5px}
+.playing .quiet{border-radius:0}

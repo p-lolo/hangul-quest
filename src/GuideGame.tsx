@@ -71,7 +71,7 @@ function Line({run,guide,pressed}:{run:Guided,guide:Hints,pressed?:string}){
       </>:'位置を思い出そう'}　{run.index+1} / {run.line.code.length}打</div>}
     {guide.keyboard && <div className="board">
       <Keyboard pressed={pressed} target={cap} shift={shift && guide.highlight} guide={guide}/>
-      {run.line.code.includes(' ') && <div className={'space '+(key===' ' && guide.highlight?'on':'')}>␣ スペース</div>}
+      <div className={'space '+(key===' ' && guide.highlight?'on':'')}>␣ スペース</div>
     </div>}
   </>
 }

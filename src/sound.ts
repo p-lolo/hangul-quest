@@ -50,6 +50,7 @@ class Mixer{
       if(!this.ctx){
         const c=new AudioContext()
         const master=c.createGain()
+        master.gain.value=0
         const limiter=c.createDynamicsCompressor()
         limiter.threshold.value=-8
         limiter.ratio.value=8
@@ -73,8 +74,16 @@ class Mixer{
     for(const key of Object.keys(this.out) as Bus[]){
       const gain=this.out[key].gain
       const target=p.muted?0:p[key]/100
-      gain.setTargetAtTime(target,this.ctx.currentTime,.008)
+      const now=this.ctx.currentTime
+      if(typeof gain.cancelAndHoldAtTime==='function')gain.cancelAndHoldAtTime(now)
+      else {
+        const value=gain.value
+        gain.cancelScheduledValues(now)
+        gain.setValueAtTime(value,now)
+      }
+      gain.linearRampToValueAtTime(target,now+.02)
     }
+    if(p.muted||!p.master)this.cut(false)
     this.sync()
   }
   change(scene:number){
@@ -115,8 +124,8 @@ class Mixer{
   }
   private sync(preview=false){
     if(!this.ctx)return
-    const {muted,bgm}=this.prefs
-    const song=muted||document.hidden||bgm===5?0:preview?(bgm||this.scene||1):this.scene&&(bgm||this.scene)
+    const {muted,bgm,music,master}=this.prefs
+    const song=!master||!music||muted||document.hidden||bgm===5?0:preview?(bgm||this.scene||1):this.scene&&(bgm||this.scene)
     if(this.active===song)return
     window.clearInterval(this.interval)
     this.cut(true)
@@ -149,7 +158,7 @@ class Mixer{
   play(cue:Cue){
     if(!this.ctx||this.prefs.muted||document.hidden)return
     const key=cue==='spark'
-    if(key && this.prefs.key===2)return
+    if(!this.prefs.master || (key ? !this.prefs.keys || this.prefs.key===2 : !this.prefs.effectsVolume))return
     if(key && this.prefs.key===1)cue='soft'
     const at=this.ctx.currentTime
     const priority=['finish','perfect','unlock'].includes(cue)?6:cue==='meteor'?5:
