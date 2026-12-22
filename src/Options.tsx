@@ -1,5 +1,6 @@
 import {createContext,useContext,useLayoutEffect,useRef,useState,type ReactNode} from 'react'
 import {choices,defaults,loadOptions,optionsKey,volumes,type Options} from './options.ts'
+import {audio} from './sound.ts'
 import license from './fonts/OFL.txt?raw'
 
 const context=createContext({prefs:defaults,update:(patch:Partial<Options>):void=>void patch,open:()=>{}})
@@ -15,9 +16,34 @@ export function OptionsProvider({children}:{children:ReactNode}){
   const [prefs,set]=useState(loadOptions)
   const [saved,save]=useState(true)
   const [visible,display]=useState(false)
+  const [blocked,block]=useState(false)
+  useLayoutEffect(()=>{
+    audio.onBlocked=block
+    audio.apply(prefs)
+    function gesture(e:Event){
+      if(prefs.muted || (e instanceof KeyboardEvent && e.repeat))return
+      audio.unlock()
+      if(e.type==='click' && e.target instanceof Element && e.target.closest('button') && !e.target.closest('dialog'))audio.play('menu')
+    }
+    document.addEventListener('click',gesture,true)
+    document.addEventListener('keydown',gesture,true)
+    return ()=>{
+      document.removeEventListener('click',gesture,true)
+      document.removeEventListener('keydown',gesture,true)
+    }
+  },[prefs])
+  useLayoutEffect(()=>{
+    function visibility(){
+      document.documentElement.toggleAttribute('data-hidden',document.hidden)
+      audio.stopPreview()
+    }
+    document.addEventListener('visibilitychange',visibility)
+    return ()=>document.removeEventListener('visibilitychange',visibility)
+  },[])
   const source=useRef<HTMLElement|null>(null)
   function update(patch:Partial<Options>){
     const next={...prefs,...patch}
+    if(!next.muted)audio.unlock()
     set(next)
     try{localStorage.setItem(optionsKey,JSON.stringify(next));save(true)}catch{save(false)}
   }
@@ -28,7 +54,8 @@ export function OptionsProvider({children}:{children:ReactNode}){
   return <context.Provider value={{prefs,update,open}}>
     <div className="quest" data-size={prefs.size} data-motion={prefs.motion} data-effects={prefs.effects} data-shake={prefs.shake}>
       {children}
-      {visible && <OptionsPanel saved={saved} close={()=>{display(false);source.current?.focus()}}/>}
+      {!prefs.muted && blocked && !visible && <button className="recover" onClick={()=>audio.unlock()}>音を再開</button>}
+      {visible && <OptionsPanel saved={saved} close={()=>{audio.stopPreview();display(false);source.current?.focus()}}/>}
     </div>
   </context.Provider>
 }
@@ -51,10 +78,12 @@ function OptionsPanel({saved,close}:{saved:boolean,close:()=>void}){
       <button key={name} aria-pressed={sound===(i===0)} onClick={()=>tab(i===0)}>{name}</button>)}</div>
     {sound?<>
       {check('muted','全消音')}
+      {prefs.muted && <p>全消音を解除すると試聴できます。</p>}
       {(Object.keys(volumes) as (keyof typeof volumes)[]).map(key=><div key={key} className="mix">
         <label>{volumes[key]}<input type="range" min="0" max="100" value={prefs[key]}
           onChange={e=>update({[key]:Number(e.target.value)})}/></label>
         <output>{prefs[key]}%</output>
+        <button aria-label={volumes[key]+'を試聴'} disabled={prefs.muted} onClick={()=>audio.preview(key)}>試聴</button>
       </div>)}
       {select('bgm','曲')}{select('key','打鍵音の種類')}
     </>:<>
@@ -63,7 +92,7 @@ function OptionsPanel({saved,close}:{saved:boolean,close:()=>void}){
       {document.fullscreenEnabled && <button onClick={()=>void (document.fullscreenElement?
         document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>warn('全画面を利用できません'))}>全画面を切替</button>}
       {error}
-      <details><summary>素材とライセンス</summary><pre>{license}</pre></details>
+      <details><summary>素材とライセンス</summary><p>音楽と効果音は 한글 Quest オリジナル。Web Audio で演奏しています。</p><pre>{license}</pre></details>
     </>}
     {!saved && <p role="status">設定はこのページでのみ有効です。</p>}
     <button className="restore" onClick={()=>update(defaults)}>設定だけ初期値に戻す</button>

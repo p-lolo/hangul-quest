@@ -9,6 +9,7 @@ import {route} from './route.ts'
 import {airport,phrases} from './travel.ts'
 import {glyph} from './questions.ts'
 import {accept,fingers} from './lesson.ts'
+import {audio} from './sound.ts'
 import {Controls,useOptions} from './Options.tsx'
 import './airport.css'
 
@@ -101,6 +102,12 @@ export function Play({course,start,level,choose,home,finish,report,city=0,return
   const [effect,show]=useState<Effect|null>(null)
 
   const {paused,done}=run
+  const scene=course.battle?((course.stage??0)%5===4?3:2):4
+  useLayoutEffect(()=>{
+    audio.change(paused||done?0:scene)
+    if(done && run.hp===0 && course.battle)audio.play('finish')
+  },[paused,done,scene,run,course])
+  useLayoutEffect(()=>()=>audio.change(1),[])
 
   useLayoutEffect(()=>{
     if(paused||done) return
@@ -124,6 +131,7 @@ export function Play({course,start,level,choose,home,finish,report,city=0,return
       if(action==='finish') finish?.(run)
       if(action==='strike'||run.done) peek(false)
       refresh()
+      if(action!=='finish')audio.play(course.battle && run.combo===10?'assist':action)
       if(!course.battle) return
       window.clearTimeout(timer)
       show({action,id:run.hits,assist:run.combo>0 && run.combo%10===0})

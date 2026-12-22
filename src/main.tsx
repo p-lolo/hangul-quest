@@ -16,6 +16,7 @@ import {Practice} from './Practice.tsx'
 import {candidates,courses,coursePool,defaults,presets,restore,save,type Settings} from './questions.ts'
 import type {Plan} from './run.ts'
 import './tickets.css'
+import {audio} from './sound.ts'
 import {Controls,OptionsProvider,useOptions} from './Options.tsx'
 import './options.css'
 
@@ -129,6 +130,10 @@ function App(){
 }
 
 function Academy({initial,ime,track}:{initial?:Study,ime:boolean,track:(s:Study)=>void}){
+  useLayoutEffect(()=>{
+    audio.change(4)
+    return ()=>audio.change(1)
+  },[])
   const [s,set] = useState(()=>start(initial?.kind==='academy'?initial.index:0))
   const [words,openWords]=useState(ime || initial?.kind==='ime')
   const [level,changeLevel]=useState(initial?.kind==='academy'?initial.hint:1)
@@ -164,7 +169,10 @@ function Physical({s,set,finish,level,changeLevel}:{level:number,changeLevel:(n:
       if(e.code==='Slash' && level!==1 && s.queue.length){
         e.preventDefault()
         set(toggleHint)
-      } else set(prev=>play(prev,e.code))
+      } else {
+        if(/^Key[A-Z]$/.test(e.code))audio.play('spark')
+        set(prev=>play(prev,e.code))
+      }
     }
     window.addEventListener('keydown',input)
     return ()=>window.removeEventListener('keydown',input)

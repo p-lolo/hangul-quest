@@ -2,6 +2,7 @@ import {useLayoutEffect,useReducer,useState} from 'react'
 import {HintBar,hints,Keyboard} from './Hints.tsx'
 import {accept,fingers} from './lesson.ts'
 import {courses,glyph} from './questions.ts'
+import {audio} from './sound.ts'
 import {Controls,useOptions} from './Options.tsx'
 import {clock,Run,type Plan} from './run.ts'
 import {dictionary} from './vocabulary.ts'
@@ -58,6 +59,10 @@ export function Practice({plan,controls,remember}:{plan:Plan,controls:Controls,r
   const [temporary,peek]=useState(false)
   const {paused,finish,ime,completed,offset}=run
   const {prefs}=useOptions()
+  useLayoutEffect(()=>{
+    audio.change(paused||finish?0:4)
+    return ()=>audio.change(1)
+  },[paused,finish])
   const guide=hints(level,temporary)
   if(prefs.finger===2)guide.fingers=false
   useLayoutEffect(()=>{
@@ -77,6 +82,7 @@ export function Practice({plan,controls,remember}:{plan:Plan,controls:Controls,r
       const key=e.code.slice(3)
       const before=run.completed
       run.press(e.shiftKey?key:key.toLowerCase(),performance.now())
+      audio.play(run.wrong?'miss':run.completed!==before?'strike':'spark')
       if(run.completed!==before) peek(false)
       refresh()
     }
