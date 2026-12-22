@@ -2,6 +2,8 @@ import {test,expect} from '@playwright/test'
 
 test('physical → IME, composition, corrections and physical again',async({page})=>{
   await page.goto('./')
+  await page.getByRole('button',{name:'練習を選ぶ'}).click()
+  await page.getByRole('button',{name:'基礎レッスン'}).click()
   const click=(name:string)=>page.getByRole('button',{name}).click()
   await click('パッチム入門')
   await page.keyboard.type('gks')
@@ -39,6 +41,8 @@ test('physical → IME, composition, corrections and physical again',async({page
 
 test('reviews a miss and starts a fresh set',async({page})=>{
   await page.goto('./')
+  await page.getByRole('button',{name:'練習を選ぶ'}).click()
+  await page.getByRole('button',{name:'基礎レッスン'}).click()
   const click=(name:string)=>page.getByRole('button',{name}).click()
   await click('単語の冒険')
   await click('コース 1')

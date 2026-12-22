@@ -6,13 +6,16 @@ import {WordPractice} from './WordPractice.tsx'
 import {HintBar,Keyboard,hints,type Hints} from './Hints.tsx'
 import './style.css'
 import './practice.css'
-import {Ticket,Adventure} from './Adventure.tsx'
+import {Terminal,Lounge,Menu,locationOf} from './Terminal.tsx'
+import {readStudy,storeStudy,summary,type Study} from './study.ts'
+import {Adventure} from './Adventure.tsx'
 import {loadBook} from './progress.ts'
 import {GuideGame} from './GuideGame.tsx'
 import {Courses,Setup} from './Setup.tsx'
 import {Practice} from './Practice.tsx'
 import {candidates,courses,coursePool,defaults,presets,restore,save,type Settings} from './questions.ts'
 import type {Plan} from './run.ts'
+import './tickets.css'
 
 function Assembly({text,code,offset,letters}:{letters:boolean,text:string,code:string,offset:number}) {
   const {initial,open} = decompose(text)
@@ -56,41 +59,57 @@ function App(){
   const [saved,saveStatus]=useState(true)
   const [screen,show]=useState('ホーム')
   const [last,remember]=useState(restore)
+  const [study,setStudy]=useState(()=>readStudy(last))
   const [game,setGame]=useState<{plan:Plan,id:number}|null>(null)
   const [hint,choose]=useState(last?.hint??1)
+  const city=locationOf(book)
+  function track(s:Study){
+    setStudy(s)
+    storeStudy(s)
+  }
   function play(plan:Plan){
     setGame(g=>({plan,id:(g?.id??0)+1}))
   }
   function visit(name:string){
+    if(name==='∞ エンドレス'){startFree({...presets['エンドレス'],hint});return}
     setGame(null)
     show(name)
   }
-  function course(index:number,review=false){
+  function course(index:number,review=false,level=hint){
     const pool=coursePool(index,review)
+    track({kind:'course',index,review,hint:level})
     play({pool,course:index,name:courses[index][0]+(review?'まで復習':''),
-      settings:{...defaults,hint,count:pool.length}})
+      settings:{...defaults,hint:level,count:pool.length}})
   }
   function startFree(settings:Settings){
     const pool=candidates(settings)
     if(!pool.length){visit('フリープレイ');return}
     save(settings)
     remember(settings)
+    track({kind:'free'})
     choose(settings.hint)
     play({settings,pool,name:(!settings.count&&!settings.minutes?'エンドレス':'フリープレイ')+' · '+settings.target})
   }
-  if(screen==='冒険'||screen==='マップ') return <Adventure book={book} setBook={(b,ok)=>{record(b);saveStatus(ok)}}
-    saved={saved} direct={screen==='冒険'} hint={hint} home={()=>visit('ホーム')}/>
-  if(screen==='ガイド練習'||screen==='空港バトル')
-    return <GuideGame battle={screen==='空港バトル'} home={()=>visit('ホーム')} hint={hint}/>
-  return <main>
-    <header><strong>한글 Quest</strong>
-      {game?<span>KEYBOARD ACADEMY</span>:<div className="modes">
-        {['ホーム','全キーレッスン','フリープレイ','ガイド練習','空港バトル'].map(name=>
-          <button key={name} aria-current={screen===name?'page':undefined} onClick={()=>visit(name)}>{name}</button>)}
-        <button onClick={()=>startFree({...presets['エンドレス'],hint})}>∞ エンドレス</button>
-      </div>}
-    </header>
-    {!game && screen==='ホーム' && <Ticket book={book} visit={visit}/>}
+  function quick(){
+    if(study.kind==='free' && last) startFree(last)
+    else if(study.kind==='course') course(study.index,study.review,study.hint)
+    else visit('続き')
+  }
+  if(!game){
+    if(screen==='ホーム') return <Terminal book={book} visit={visit} study={quick} label={summary(study,last)}/>
+    if(screen==='練習') return <Menu city={city} visit={visit}/>
+    if(screen==='冒険'||screen==='マップ') return <Adventure book={book} setBook={(b,ok)=>{record(b);saveStatus(ok)}}
+      saved={saved} direct={screen==='冒険'} hint={hint} home={()=>visit('ホーム')} airport={()=>visit('空港バトル')}/>
+    if(screen==='ガイド練習'||screen==='空港バトル'||(screen==='続き' && study.kind==='guide'))
+      return <GuideGame battle={screen==='空港バトル'} city={city} track={track}
+        quick={screen==='続き' && study.kind==='guide'?study:undefined} home={()=>visit('ホーム')} hint={hint}/>
+  }
+  return <main className="school">
+    <Lounge city={city}/>
+    {!game && <header>
+      <button onClick={()=>visit('ホーム')}>ホームへ戻る</button>
+      <button onClick={()=>visit('練習')}>練習を選ぶ</button>
+    </header>}
     {game?<Practice key={game.id} plan={game.plan} remember={n=>{
       choose(n)
       const settings={...game.plan.settings,hint:n}
@@ -98,16 +117,22 @@ function App(){
       if(!game.plan.review && game.plan.course===undefined){
         save(settings)
         remember(settings)
-      }
+      }else if(game.plan.course!==undefined && study.kind==='course') track({...study,hint:n})
     }} controls={{play,next:course,home:()=>visit('ホーム'),setup:()=>visit('フリープレイ')}}/>:
       screen==='全キーレッスン'?<Courses play={course}/>:
-      screen==='フリープレイ'?<Setup last={last} start={startFree}/>:<Academy/>}
+      screen==='フリープレイ'?<Setup last={last} start={startFree}/>:
+      <Academy initial={screen==='続き'?study:undefined} ime={screen==='単語の冒険'} track={track}/>}
   </main>
 }
 
-function Academy(){
-  const [s,set] = useState(()=>start())
-  const [words,openWords]=useState(false)
+function Academy({initial,ime,track}:{initial?:Study,ime:boolean,track:(s:Study)=>void}){
+  const [s,set] = useState(()=>start(initial?.kind==='academy'?initial.index:0))
+  const [words,openWords]=useState(ime || initial?.kind==='ime')
+  const [level,changeLevel]=useState(initial?.kind==='academy'?initial.hint:1)
+  useLayoutEffect(()=>{
+    if(!words) track({kind:'academy',index:s.stage,hint:level})
+  },[words,s.stage,level])
+
   return <>
     <nav aria-label="ステージ選択">
       {stages.map((item,i)=><button key={item.name} aria-current={!words && i===s.stage?'step':undefined}
@@ -118,7 +143,8 @@ function Academy(){
         <b>05</b>単語の冒険
       </button>
     </nav>
-    {words?<WordPractice/>:<Physical s={s} set={set} finish={()=>openWords(true)}/>}
+    {words?<WordPractice initial={initial?.kind==='ime'?initial.index:null} onCourse={index=>track({kind:'ime',index})}/>:
+      <Physical level={level} changeLevel={changeLevel} s={s} set={set} finish={()=>openWords(true)}/>}
   </>
 }
 
@@ -126,9 +152,8 @@ function toggleHint(s:State):State {
   return {...s,temporary:!s.temporary}
 }
 
-function Physical({s,set,finish}:{s:State,set:React.Dispatch<React.SetStateAction<State>>,finish:()=>void}){
+function Physical({s,set,finish,level,changeLevel}:{level:number,changeLevel:(n:number)=>void,s:State,set:React.Dispatch<React.SetStateAction<State>>,finish:()=>void}){
 
-  const [level,changeLevel]=useState(1)
   const guide=hints(level,s.temporary)
   useLayoutEffect(()=>{
     function input(e:KeyboardEvent){

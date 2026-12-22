@@ -30,11 +30,11 @@ test('travel all 15 stages from a fresh save, earn crowns and replay without los
     await expect(page.locator('.trophy .gold')).toContainText('👑')
     if(i%5===4) await expect(page.locator('.trophy')).toContainText('コンプリート')
     if(i===14) break
-    await click(page,code(i+1)+' へ進む →')
+    await click(page,'次へ　'+code(i+1)+' '+route[i+1].name+' →')
   }
   await expect(page.locator('.trophy')).toContainText('韓国の旅、クリア')
   await page.reload()
-  await expect(page.locator('.ticket')).toContainText('45 / 45')
+  await expect(page.locator('.sign')).toContainText('45 / 45')
   await click(page,'旅行マップ')
   await page.locator('.mapArt button').first().press('Enter')
   await page.locator('.stop').first().click()
@@ -45,7 +45,7 @@ test('travel all 15 stages from a fresh save, earn crowns and replay without los
 })
 test('peek forfeits crown, quitting changes nothing, home resumes next stage',async({page})=>{
   await page.goto('./')
-  await click(page,'冒険を続ける →')
+  await page.getByRole('button',{name:/アドベンチャー/}).click()
   await page.keyboard.press('r')
   await click(page,'終了')
   await click(page,'マップへ')
@@ -57,6 +57,6 @@ test('peek forfeits crown, quitting changes nothing, home resumes next stage',as
   await complete(page,0)
   await expect(page.locator('.trophy .gold')).not.toContainText('👑')
   await page.reload()
-  await click(page,'冒険を続ける →')
+  await page.getByRole('button',{name:/アドベンチャー/}).click()
   await expect(page.locator('.flight')).toContainText('1-2')
 })

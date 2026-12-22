@@ -2,7 +2,7 @@ import {test,expect,type Page} from '@playwright/test'
 import {toKeys} from '../src/hangul'
 
 test.use({viewport:{width:1280,height:720}})
-test.beforeEach(async({page})=>{await page.goto('./')})
+test.beforeEach(async({page})=>{await page.goto('./');await page.getByRole('button',{name:'練習を選ぶ'}).click()})
 const click=(page:Page,name:string)=>page.getByRole('button',{name,exact:true}).click()
 test('custom range, no candidates, previous settings, review and retry',async({page})=>{
   await click(page,'フリープレイ')
@@ -19,6 +19,7 @@ test('custom range, no candidates, previous settings, review and retry',async({p
   await click(page,'同じ設定でもう一度')
   await expect(page.locator('.score')).toContainText('0 / 1問')
   await page.reload()
+  await page.getByRole('button',{name:'練習を選ぶ'}).click()
   await click(page,'フリープレイ')
   await expect(page.locator('.launch')).toBeInViewport({ratio:1})
   await click(page,'↻ 前回と同じ設定')
