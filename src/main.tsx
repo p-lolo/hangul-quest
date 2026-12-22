@@ -1,11 +1,12 @@
 import {useLayoutEffect,useState} from 'react'
 import {createRoot} from 'react-dom/client'
-import {accept, advance, fingers, jamo, play, rows, stages, start, type State} from './lesson.ts'
+import {accept, advance, fingers, jamo, play, stages, start, type State} from './lesson.ts'
 import {decompose} from './hangul.ts'
 import {WordPractice} from './WordPractice.tsx'
+import {HintBar,Keyboard,hints,type Hints} from './Hints.tsx'
 import './style.css'
 
-function Assembly({text,code,offset}:{text:string,code:string,offset:number}) {
+function Assembly({text,code,offset,letters}:{letters:boolean,text:string,code:string,offset:number}) {
   const {initial,open} = decompose(text)
   const shapes = [initial,open,text]
   return <div className="steps">
@@ -13,25 +14,32 @@ function Assembly({text,code,offset}:{text:string,code:string,offset:number}) {
       <div key={i} aria-current={i===offset?'step':undefined} className={i<offset?'done':''}>
         <small>{['初声','中声','終声・パッチム'][i]}</small>
         <span lang="ko">{shapes[i]}</span>
-        {i<offset?'✓ ':i===offset?'次 ':''}{jamo[key]} · {key}
+        {i<offset?'✓ ':i===offset?'次 ':''}{jamo[key]}{letters && ' · '+key}
       </div>)}
   </div>
 }
 
-function Prompt({s}:{s:State}) {
+function Prompt({s,guide}:{s:State,guide:Hints}) {
   const stage = stages[s.stage]
   const code = s.queue[0]
   const key = code[s.offset]
   const text = stage.targets.find(t=>t.code===code)!.text
   const compare = s.contrast && (key==='H' || key==='J')
   return <article aria-live="polite">
-    <small>{s.retry?'もう一度チャレンジ':stage.hint}</small>
+    <small>{s.retry?'もう一度チャレンジ':guide.breakdown?stage.hint:'ヒントなしで挑戦'}</small>
     <div className="prompt">
       <h1 lang="ko" key={text}>{text}</h1>
-      {code.length>1 && <Assembly text={text} code={code} offset={s.offset}/>}
+      {code.length>1 && guide.breakdown && <Assembly letters={guide.letters} text={text} code={code} offset={s.offset}/>}
     </div>
-    <p>{s.wrong?'おしい！ ':''}{fingers[key]}で <b>{key}</b> を押そう</p>
-    {compare && <aside>ㅓ = J（左に短い線）　ㅗ = H（上に短い線）</aside>}
+    <p>{s.wrong?'おしい！ ':''}
+      {guide.fingers && fingers[key]+'で '}
+      {guide.breakdown
+        ? <><b lang={guide.letters?'en':'ko'}>{guide.letters?key:jamo[key]}</b> を押そう</>
+        : code.length>1 ? `組み立てよう（${s.offset+1}打目 / 全${code.length}打）` : '位置を思い出して押そう'}
+    </p>
+    {compare && guide.breakdown && <aside>
+      ㅓ{guide.letters && ' = J'}（左に短い線）　ㅗ{guide.letters && ' = H'}（上に短い線）
+    </aside>}
   </article>
 }
 
@@ -53,15 +61,25 @@ function App(){
   </main>
 }
 
+function toggleHint(s:State):State {
+  return {...s,temporary:!s.temporary}
+}
+
 function Physical({s,set,finish}:{s:State,set:React.Dispatch<React.SetStateAction<State>>,finish:()=>void}){
 
+  const [level,changeLevel]=useState(1)
+  const guide=hints(level,s.temporary)
   useLayoutEffect(()=>{
     function input(e:KeyboardEvent){
-      if(accept(e)) set(prev=>play(prev,e.code))
+      if(!accept(e)) return
+      if(e.code==='Slash' && level!==1 && s.queue.length){
+        e.preventDefault()
+        set(toggleHint)
+      } else set(prev=>play(prev,e.code))
     }
     window.addEventListener('keydown',input)
     return ()=>window.removeEventListener('keydown',input)
-  },[set])
+  },[set,level,s.queue.length])
   const stage=stages[s.stage]
   const key=s.queue[0]?.[s.offset]
   const total=stage.targets.length+(s.retry?s.missed.length:0)
@@ -73,10 +91,10 @@ function Physical({s,set,finish}:{s:State,set:React.Dispatch<React.SetStateActio
       </div>
       <progress aria-label="クリアした問題" value={s.hits} max={total}/>
       {key ? <>
-        <Prompt s={s}/>
-        <div aria-hidden="true">{rows.map(row=>
-          <div className="keys" key={row}>{[...row].map(k=>
-            <kbd key={k} className={key===k?'on':''}>{k}<em lang="ko">{jamo[k]}</em></kbd>)}</div>)}</div>
+        <HintBar level={level} temporary={s.temporary} toggle={()=>set(toggleHint)}
+          choose={n=>{changeLevel(n);set(prev=>({...prev,temporary:false}))}}/>
+        <Prompt s={s} guide={guide}/>
+        {guide.keyboard && <Keyboard target={key} guide={guide}/>}
       </> : <article className="clear" aria-live="polite">
         <small>STAGE CLEAR</small>
         <h2>{stage.name}をクリア！</h2>
@@ -88,7 +106,9 @@ function Physical({s,set,finish}:{s:State,set:React.Dispatch<React.SetStateActio
         </div>
       </article>}
     </section>
-    <footer>PCのキーボードを半角英数に切り替えてください。時間制限・減点はありません。</footer>
+    <footer>{key && guide.keyboard && !guide.letters
+      ? '半角英数で練習。左右の人差し指を、横線のある ㄹ と ㅓ の位置に置こう。'
+      : 'PCのキーボードを半角英数に切り替えてください。時間制限・減点はありません。'}</footer>
   </>
 }
 createRoot(document.getElementById('root')!).render(<App/>)

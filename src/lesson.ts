@@ -19,7 +19,7 @@ export const stages = [
 }))}))
 
 export function start(stage=0) {
-  return {stage,queue:stages[stage].targets.map(t=>t.code),offset:0,
+  return {stage,queue:stages[stage].targets.map(t=>t.code),offset:0,temporary:false,
     missed:[] as string[],retry:false,wrong:false,hits:0,contrast:false}
 }
 export type State = ReturnType<typeof start>
@@ -38,7 +38,7 @@ export function play(s:State, code:string):State {
   }
   if (s.offset+1 < target.length) return {...s,offset:s.offset+1,wrong:false}
   const review = !rest.length && !s.retry && s.missed.length>0
-  return {...s,queue:review ? [...s.missed] : rest,offset:0,
+  return {...s,queue:review ? [...s.missed] : rest,offset:0,temporary:false,
     hits:s.hits+1,wrong:false,retry:s.retry || review}
 }
 export function accept(e:Partial<Pick<KeyboardEvent,'isComposing'|'keyCode'|'repeat'|'ctrlKey'|'altKey'|'metaKey'|'shiftKey'>>){
