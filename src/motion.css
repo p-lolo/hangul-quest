@@ -60,3 +60,29 @@
  .quest *,.quest *:after{animation:none!important;transition:none!important}
  .quest :is(.breeze,.bolt,.burst,.glow,.ally,.seal,.spell){display:none}
 }
+.flight .combo{position:relative;min-width:11em;text-align:center;font-variant-numeric:tabular-nums}
+.combo span{position:absolute;bottom:0;left:0;height:3px;border-radius:4px;background:#ffe598}
+.sky[data-charge="3"] .combo{background:#533477;color:#fff2a1}
+.spell{position:absolute;inset:0;overflow:hidden;text-align:center;color:#fff6bc}
+.spell b{position:absolute;top:28%;left:50%;transform:translateX(-50%);font-size:clamp(16px,8cqh,36px);background:#342054e8;border:2px solid #ffe494;border-radius:28px;padding:.18em 1em;box-shadow:0 .16em #633873;z-index:1}
+.spell svg{position:absolute;left:50%;top:61%;width:73cqh;translate:-50% -50%;fill:#64257f80;stroke:#fff2a3;stroke-width:1.8;filter:drop-shadow(0 0 5px #f78deb)}
+.spell span,.comet{position:absolute;font-size:8cqh;text-shadow:0 2px #b66529,0 0 6px #ffbd37}
+.comet{font:normal 900 23cqh/1 system-ui;left:47%;top:46%;color:#ffec78;-webkit-text-stroke:.035em #fff}
+.comet:before{content:"";position:absolute;right:70%;width:42cqh;height:40%;top:33%;z-index:-1;background:linear-gradient(90deg,transparent,#f790de,#ffb670,#fff6bd);clip-path:polygon(0 36%,75% 0,100% 40%,85% 100%)}
+.comet.second{top:64%;font-size:14cqh}
+.ribbon{position:absolute;left:calc(26% + 12cqh);top:45%;width:30cqh;height:13cqh;rotate:-22deg;border-radius:50%;border-top:1.6cqh solid #ffdb43;filter:drop-shadow(0 0 3px #ff8b27);opacity:.85}
+[data-charge="3"] .ribbon{border-color:#ff9ae1;box-shadow:0 -1cqh #ffed94}
+@media(prefers-reduced-motion:no-preference){
+ .spell b{animation:banner .88s ease-out both}
+ .spell svg{animation:drawStar .85s ease-out both}
+ .spell span{animation:dust .64s ease-out both}
+ .comet{animation:meteor .52s .14s ease-in both}
+ .comet.second{animation-delay:.25s}
+ .board kbd[data-pressed]{animation:pressKey .14s ease-out}
+ @keyframes banner{0%{opacity:0;translate:0 1cqh}15%,76%{opacity:1}100%{opacity:0;translate:0 -3cqh}}
+ @keyframes drawStar{0%{scale:.3;opacity:0;rotate:-40deg}30%{scale:1;opacity:1}100%{opacity:0;rotate:35deg}}
+ @keyframes meteor{0%{opacity:0;translate:-8vw -5cqh}35%{opacity:1}95%{opacity:1}100%{left:77%;opacity:0}}
+ @keyframes dust{0%{scale:.2;opacity:0}30%{opacity:1}to{translate:0 -13cqh;opacity:0}}
+ @keyframes pressKey{30%{translate:0 2px;box-shadow:none}}
+}
+[data-effects="2"] .ribbon,[data-effects="2"] .board kbd[data-pressed]{animation:none}

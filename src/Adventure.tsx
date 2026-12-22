@@ -106,6 +106,7 @@ export function Adventure({book,setBook,home,direct,hint,saved,airport}:{airport
   function finish(run:Guided){
     const next=update(book,run.course.stage!,grade(run))
     setBook(next,persist(next))
+    if(locationOf(next)>locationOf(book))return 'unlock' as const
   }
   return <main className={game?"journey voyage playing":"journey voyage"} onClickCapture={e=>{
     if(e.detail && !(e.target instanceof Element && e.target.closest('[aria-haspopup]')) && e.target instanceof HTMLElement) e.target.closest('button')?.blur()

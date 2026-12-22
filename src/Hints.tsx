@@ -32,11 +32,11 @@ export function HintBar({level,choose,temporary,toggle}:{
   </div>
 }
 
-export function Keyboard({target,guide,shift=false}:{target:string,guide:Hints,shift?:boolean}) {
+export function Keyboard({target,guide,shift=false,pressed}:{pressed?:string,target:string,guide:Hints,shift?:boolean}) {
   return <div aria-hidden="true" className={guide.letters?'':'hangul-only'}>
     {rows.map(row=>
       <div className="keys" key={row}>{[...row].map(k=>
-        <kbd key={k} data-home={k==='F' || k==='J' || undefined} className={guide.highlight && target===k?'on':''}>
+        <kbd key={k} data-pressed={guide.highlight && pressed===k || undefined} data-home={k==='F' || k==='J' || undefined} className={guide.highlight && target===k?'on':''}>
           {guide.letters && k}<em lang="ko">{shift && shifted[k] || jamo[k]}</em>
         </kbd>)}</div>)}
   </div>

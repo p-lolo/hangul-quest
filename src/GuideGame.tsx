@@ -9,12 +9,13 @@ import {route} from './route.ts'
 import {airport,phrases} from './travel.ts'
 import {glyph} from './questions.ts'
 import {accept,fingers} from './lesson.ts'
+import {feedback} from './magic.ts'
 import {audio} from './sound.ts'
 import {Controls,useOptions} from './Options.tsx'
 import './airport.css'
 
 const label=(key:string)=>key===' '?'空白':glyph(key)
-function Line({run,guide}:{run:Guided,guide:Hints}){
+function Line({run,guide,pressed}:{run:Guided,guide:Hints,pressed?:string}){
   const {prefs}=useOptions()
   const fingersOn=prefs.finger===1 && guide.fingers
   const phrase=useRef<HTMLDivElement>(null)
@@ -69,7 +70,7 @@ function Line({run,guide}:{run:Guided,guide:Hints}){
         {fingersOn && fingers[cap]+'で '}<b>{label(key)}{guide.letters?' · '+cap:''}</b> を押そう
       </>:'位置を思い出そう'}　{run.index+1} / {run.line.code.length}打</div>}
     {guide.keyboard && <div className="board">
-      <Keyboard target={cap} shift={shift && guide.highlight} guide={guide}/>
+      <Keyboard pressed={pressed} target={cap} shift={shift && guide.highlight} guide={guide}/>
       {run.line.code.includes(' ') && <div className={'space '+(key===' ' && guide.highlight?'on':'')}>␣ スペース</div>}
     </div>}
   </>
@@ -91,7 +92,7 @@ function Report({run,start}:{run:Guided,start:(course:Course)=>void}){
 }
 
 export function Play({course,start,level,choose,home,finish,report,city=0,returning=false}:{
-  city?:number,returning?:boolean,finish?:(run:Guided)=>void,report?:(run:Guided)=>React.ReactNode,course:Course,start:(c:Course)=>void,level:number,choose:(n:number)=>void,home:()=>void}){
+  city?:number,returning?:boolean,finish?:(run:Guided)=>void|'unlock',report?:(run:Guided)=>React.ReactNode,course:Course,start:(c:Course)=>void,level:number,choose:(n:number)=>void,home:()=>void}){
   const [run]=useState(()=>{
     const session=new Guided(course)
     session.usedHint=level!==6
@@ -101,19 +102,30 @@ export function Play({course,start,level,choose,home,finish,report,city=0,return
   const [temporary,peek]=useState(false)
   const [effect,show]=useState<Effect|null>(null)
 
+  const [power,cast]=useState(0)
+  const unlocked=useRef(false)
   const {paused,done}=run
+  useLayoutEffect(()=>{
+    if(!power || done)return
+    const id=window.setTimeout(()=>cast(0),power===30?940:620)
+    return ()=>window.clearTimeout(id)
+  },[power,done])
+  useLayoutEffect(()=>{
+    if(!effect || done)return
+    const id=window.setTimeout(()=>show(null),effect.action==='strike'?430:240)
+    return ()=>window.clearTimeout(id)
+  },[effect,done])
   const scene=course.battle?((course.stage??0)%5===4?3:2):4
   useLayoutEffect(()=>{
     audio.change(paused||done?0:scene)
-    if(done && run.hp===0 && course.battle)audio.play('finish')
+    if(done && run.hp===0 && course.battle)audio.play(unlocked.current?'unlock':run.failedPositions?'finish':'perfect')
   },[paused,done,scene,run,course])
   useLayoutEffect(()=>()=>audio.change(1),[])
 
   useLayoutEffect(()=>{
     if(paused||done) return
-    let timer:number
     function input(e:KeyboardEvent){
-      if(document.querySelector('dialog[open]'))return
+      if(document.hidden || document.querySelector('dialog[open]'))return
       if(e.target instanceof HTMLElement && e.target.closest('input,textarea,select,[contenteditable]')) return
       if(e.code==='Space' && e.target instanceof HTMLButtonElement) return
       if(e.code==='Slash' && level>1 && accept(e)){
@@ -128,31 +140,32 @@ export function Play({course,start,level,choose,home,finish,report,city=0,return
       e.preventDefault()
       const action=run.press(key)
       if(!action) return
-      if(action==='finish') finish?.(run)
+      if(action==='finish')unlocked.current=finish?.(run)==='unlock'
       if(action==='strike'||run.done) peek(false)
       refresh()
-      if(action!=='finish')audio.play(course.battle && run.combo===10?'assist':action)
-      if(!course.battle) return
-      window.clearTimeout(timer)
-      show({action,id:run.hits,assist:run.combo>0 && run.combo%10===0})
-      if(action!=='finish') timer=window.setTimeout(()=>show(null),action==='strike'?480:330)
+      const {threshold,cue}=feedback(action,run.combo,course.stage!==undefined)
+      if(action!=='finish')audio.play(course.stage===undefined && course.battle && run.combo===10?'assist':cue)
+      if(!course.battle)return
+      if(threshold || action==='miss' || action==='finish' || course.stage===undefined && run.combo===10)
+        cast(threshold || (run.combo===10 && action!=='finish'?10:0))
+      show({action,id:run.hits,pressed:action==='miss'?'':key.toUpperCase()})
     }
     window.addEventListener('keydown',input)
-    return ()=>{window.removeEventListener('keydown',input);window.clearTimeout(timer)}
+    return ()=>window.removeEventListener('keydown',input)
   },[run,paused,done,course,level,finish])
   return <>
-    {course.battle?<Airport run={run} effect={effect}/>:<Lounge city={city}/>}
+    {course.battle?<Airport run={run} effect={effect} power={power}/>:<Lounge city={city}/>}
     <section className={course.battle?"console battle":"console quiet"}>
       <div className="toolbar">
         <b>{course.stage!==undefined?route[course.stage].name:course.battle?'空港バトル':course.review?'誤答復習':'ガイド練習'}　{run.completed}{course.count?' / '+course.count:''} 問完了</b>
         {!done && <Controls/>}
         {done?<button onClick={home}>{report?'マップへ':'ホームへ戻る'}</button>:<>
-          <button onClick={()=>{show(null);run.paused=!paused;refresh()}}>{paused?'再開':'一時停止'}</button>
-          <button onClick={()=>{if(returning){home();return}show(null);run.done=true;refresh()}}>{returning?'結果へ戻る':'終了'}</button>
+          <button onClick={()=>{show(null);cast(0);run.paused=!paused;refresh()}}>{paused?'再開':'一時停止'}</button>
+          <button onClick={()=>{if(returning){home();return}show(null);cast(0);run.done=true;refresh()}}>{returning?'結果へ戻る':'終了'}</button>
         </>}
       </div>
       {done?report?report(run):<Report run={run} start={start}/>:paused?<article><h2>ひと休み</h2>「再開」で続きから打てます。</article>:<>
-        <Line run={run} guide={hints(level,temporary)}/>
+        <Line pressed={effect?.pressed} run={run} guide={hints(level,temporary)}/>
         <HintBar level={level} choose={n=>{if(n!==6) run.usedHint=true;show(null);choose(n);peek(false)}} temporary={temporary} toggle={()=>{run.usedHint=true;peek(!temporary)}}/>
       </>}
     </section>
