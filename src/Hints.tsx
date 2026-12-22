@@ -1,0 +1,43 @@
+import {jamo,rows} from './lesson.ts'
+
+const levels = ['全部','英字と位置','位置だけ','字母配列','配列なし','自力で']
+
+export function hints(level:number, temporary:boolean) {
+  return {
+    letters:level<=2,
+    fingers:level===1 || temporary,
+    highlight:level<=3 || temporary,
+    keyboard:level<=4 || temporary,
+    breakdown:level<=5 || temporary
+  }
+}
+export type Hints = ReturnType<typeof hints>
+
+export function HintBar({level,choose,temporary,toggle}:{
+  level:number, choose:(level:number)=>void, temporary:boolean, toggle:()=>void
+}) {
+  return <div className="hint-bar">
+    <span className="hint-label">ヒント</span>
+    <div className="levels" role="group" aria-label="ヒントの段階">
+      {levels.map((name,i)=>
+        <button key={name} aria-pressed={level===i+1} onClick={()=>choose(i+1)}>
+          <b>{i+1}</b>{name}
+        </button>)}
+    </div>
+    <button className="peek" disabled={level===1} aria-pressed={temporary}
+      aria-keyshortcuts="/" onClick={toggle}>
+      {level===1?'ヒント全表示':temporary?'ヒントを戻す':'この問だけヒント'}
+      {level!==1 && <span>/</span>}
+    </button>
+  </div>
+}
+
+export function Keyboard({target,guide}:{target:string,guide:Hints}) {
+  return <div aria-hidden="true" className={guide.letters?'':'hangul-only'}>
+    {rows.map(row=>
+      <div className="keys" key={row}>{[...row].map(k=>
+        <kbd key={k} data-home={k==='F' || k==='J' || undefined} className={guide.highlight && target===k?'on':''}>
+          {guide.letters && k}<em lang="ko">{jamo[k]}</em>
+        </kbd>)}</div>)}
+  </div>
+}
