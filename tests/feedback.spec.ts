@@ -137,3 +137,22 @@ test('saved sound needs a gesture, playback denial never prevents typing',async(
   await send(page,'rhdgkd')
   await expect(page.locator('meter')).toHaveAttribute('value','57')
 })
+
+test('one enemy for every frame of a burst, including consecutive syllable hits',async({page})=>{
+  await page.goto('./')
+  await click(page,'アドベンチャー')
+  const frames=await page.evaluate(async keys=>{
+    const seen=[]
+    for(const k of keys){
+      window.dispatchEvent(new KeyboardEvent('keydown',{
+        code:k===' '?'Space':'Key'+k.toUpperCase(),shiftKey:/[A-Z]/.test(k)
+      }))
+      // Flush each key separately. A single batched render can conceal stale sprites.
+      await Promise.resolve()
+      seen.push([document.querySelectorAll('.case').length,document.querySelector('meter')!.value])
+    }
+    return seen
+  },keys)
+  expect(frames).toEqual(Array.from({length:63},(_,i)=>[1,62-i]))
+  await expect(page.locator('.trophy')).toContainText('100.00%')
+})

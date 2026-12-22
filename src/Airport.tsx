@@ -74,8 +74,8 @@ export function Airport({run,effect,power=0}:{run:Guided,effect:Effect|null,powe
         {action && action!=='miss' && <Frame name={'glow '+(fire?'cast':win?'won':'')} src={magic} cols={3} frame={0}/>}
       </div>
       <div className="foe">
-        <div key={fire?effect?.id:"idle"} className={win?"enemy defeated":fire?"enemy hurt":"enemy"}><Frame name="case" src={enemies[city]} frame={foe} feet={feetByCity[city][foe]}/></div>
-        {(fire||win) && <Frame key={effect?.id} name="burst" src={magic} cols={3} frame={win?5:4}/>}
+        <div key={fire?"hurt-"+effect?.id:"idle"} className={win?"enemy defeated":fire?"enemy hurt":"enemy"}><Frame name="case" src={enemies[city]} frame={foe} feet={feetByCity[city][foe]}/></div>
+        {(fire||win) && <Frame key={"burst-"+effect?.id} name="burst" src={magic} cols={3} frame={win?5:4}/>}
       </div>
       {!still && charge>=2 && !win && <i className="ribbon"/>}
       <Spell key={win?'win':'spell-'+power} power={power} win={win} perfect={adventure && win && !run.failedPositions}/>
