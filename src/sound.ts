@@ -65,7 +65,7 @@ class Mixer{
       if(ctx.state!=='running'){
         this.onBlocked(true)
         void ctx.resume().then(()=>{this.onBlocked(ctx.state!=='running');this.sync()}).catch(()=>this.onBlocked(true))
-      }else this.sync()
+      }else {this.onBlocked(false);this.sync()}
     }catch{this.onBlocked(true)}
   }
   apply(p:Options){

@@ -3,12 +3,13 @@ import {choices,defaults,loadOptions,optionsKey,volumes,type Options} from './op
 import {audio} from './sound.ts'
 import license from './fonts/OFL.txt?raw'
 
-const context=createContext({prefs:defaults,update:(patch:Partial<Options>):void=>void patch,open:()=>{}})
+const context=createContext({blocked:false,prefs:defaults,update:(patch:Partial<Options>):void=>void patch,open:()=>{}})
 export const useOptions=()=>useContext(context)
 export function Controls(){
-  const {open,prefs,update}=useOptions()
+  const {open,prefs,update,blocked}=useOptions()
   return <>
-    <button aria-pressed={!prefs.muted} onClick={()=>update({muted:!prefs.muted})}>音 {prefs.muted?'なし':'あり'}</button>
+    {!prefs.muted && blocked?<button className="resumeAudio" onClick={()=>audio.unlock()}>音を開始</button>:
+      <button aria-pressed={!prefs.muted} onClick={()=>update({muted:!prefs.muted})}>音 {prefs.muted?'なし':'あり'}</button>}
     <button onClick={open} aria-haspopup="dialog">⚙ 設定</button>
   </>
 }
@@ -16,12 +17,13 @@ export function OptionsProvider({children}:{children:ReactNode}){
   const [prefs,set]=useState(loadOptions)
   const [saved,save]=useState(true)
   const [visible,display]=useState(false)
-  const [blocked,block]=useState(false)
+  const [blocked,block]=useState(!prefs.muted)
   useLayoutEffect(()=>{
     audio.onBlocked=block
     audio.apply(prefs)
     function gesture(e:Event){
-      if(prefs.muted || (e instanceof KeyboardEvent && e.repeat))return
+      if(prefs.muted || (e instanceof KeyboardEvent && (e.repeat||e.key==='Tab')))return
+      if(e.target instanceof Element && e.target.closest('.resumeAudio'))return
       audio.unlock()
       if(e.type==='click' && e.target instanceof Element && e.target.closest('button') && !e.target.closest('dialog'))audio.play('menu')
     }
@@ -51,10 +53,9 @@ export function OptionsProvider({children}:{children:ReactNode}){
     source.current=document.activeElement as HTMLElement
     display(true)
   }
-  return <context.Provider value={{prefs,update,open}}>
+  return <context.Provider value={{prefs,update,open,blocked}}>
     <div className="quest" data-size={prefs.size} data-motion={prefs.motion} data-effects={prefs.effects} data-shake={prefs.shake}>
       {children}
-      {!prefs.muted && blocked && !visible && <button className="recover" onClick={()=>audio.unlock()}>音を再開</button>}
       {visible && <OptionsPanel saved={saved} close={()=>{audio.stopPreview();display(false);source.current?.focus()}}/>}
     </div>
   </context.Provider>
@@ -62,7 +63,7 @@ export function OptionsProvider({children}:{children:ReactNode}){
 function OptionsPanel({saved,close}:{saved:boolean,close:()=>void}){
   const dialog=useRef<HTMLDialogElement>(null)
   const [sound,tab]=useState(true)
-  const {prefs,update}=useOptions()
+  const {prefs,update,blocked}=useOptions()
   const [error,warn]=useState('')
   useLayoutEffect(()=>{dialog.current?.showModal()},[])
   function select(key:keyof typeof choices,label:string){
@@ -78,6 +79,7 @@ function OptionsPanel({saved,close}:{saved:boolean,close:()=>void}){
       <button key={name} aria-pressed={sound===(i===0)} onClick={()=>tab(i===0)}>{name}</button>)}</div>
     {sound?<>
       {check('muted','全消音')}
+      {!prefs.muted && blocked && <button className="resumeAudio" onClick={()=>audio.unlock()}>音を再試行</button>}
       {prefs.muted && <p>全消音を解除すると試聴できます。</p>}
       {(Object.keys(volumes) as (keyof typeof volumes)[]).map(key=><div key={key} className="mix">
         <label>{volumes[key]}<input type="range" min="0" max="100" value={prefs[key]}

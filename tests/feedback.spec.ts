@@ -102,3 +102,38 @@ test('9 and 10 characters keep the same size and R position at full HD',async({p
   }
   expect(positions[0]).toEqual(positions[1])
 })
+
+test('rapid input creates one assist per streak, reduced motion keeps the sprite anchored',async({page})=>{
+  await page.goto('./')
+  await click(page,'アドベンチャー')
+  const actors=await page.evaluate(async keys=>{
+    const instances=new Set()
+    for(const k of keys){
+      window.dispatchEvent(new KeyboardEvent('keydown',{code:'Key'+k.toUpperCase()}))
+      await Promise.resolve()
+      const ally=document.querySelector('.ally')
+      if(ally)instances.add(ally)
+    }
+    return instances.size
+  },keys.slice(0,19))
+  expect(actors).toBe(1)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await expect(page.locator('.sky')).toHaveAttribute('data-pose','0')
+  await send(page,keys.slice(19,30))
+  await expect(page.locator('.sky')).toHaveAttribute('data-pose','0')
+  await expect(page.locator('.combo')).toContainText('流星')
+  await expect(page.locator('.spell')).not.toBeVisible()
+})
+
+test('saved sound needs a gesture, playback denial never prevents typing',async({page})=>{
+  await page.addInitScript(k=>{
+    localStorage.setItem(k,JSON.stringify({muted:false}))
+    Object.defineProperty(window,'AudioContext',{value:undefined})
+  },optionsKey)
+  await page.goto('./')
+  await click(page,'音を開始')
+  await click(page,'アドベンチャー')
+  await expect(page.locator('.resumeAudio')).toBeVisible()
+  await send(page,'rhdgkd')
+  await expect(page.locator('meter')).toHaveAttribute('value','57')
+})

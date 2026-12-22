@@ -55,7 +55,7 @@
 [data-hidden] .quest *,[data-hidden] .quest *:after,.sky[data-paused=true] *,.sky[data-paused=true] *:after,.quest:has(dialog[open]) .sky *{animation-play-state:paused!important}
 .quest[data-motion=false] *,.quest[data-motion=false] *:after,.quest[data-effects="2"] .arena *,.quest[data-effects="2"] .arena *:after{animation:none!important;transition:none!important}
 .quest:is([data-effects="1"],[data-effects="2"]) :is(.breeze,.bolt,.burst,.glow,.ally,.seal,.spell),[data-motion=false] :is(.bolt,.burst,.glow,.ally,.spell){display:none}
-.quest[data-effects="1"] .arena *{animation:none!important}
+.quest[data-effects="1"] .arena *,.quest[data-effects="1"] .arena *:after,.quest[data-effects="1"] .board kbd{animation:none!important}
 @media(prefers-reduced-motion:reduce){
  .quest *,.quest *:after{animation:none!important;transition:none!important}
  .quest :is(.breeze,.bolt,.burst,.glow,.ally,.seal,.spell){display:none}
@@ -85,4 +85,4 @@
  @keyframes dust{0%{scale:.2;opacity:0}30%{opacity:1}to{translate:0 -13cqh;opacity:0}}
  @keyframes pressKey{30%{translate:0 2px;box-shadow:none}}
 }
-[data-effects="2"] .ribbon,[data-effects="2"] .board kbd[data-pressed]{animation:none}
+[data-effects="2"] .board kbd[data-pressed]{animation:none!important}
