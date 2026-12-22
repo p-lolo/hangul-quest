@@ -26,6 +26,7 @@ const songs=[
 const sounds={
   menu:[72,79],spark:[77],soft:[55],star:[81,88],strike:[72,76,79],
   miss:[48],assist:[76,83,88],gold:[72,76,79,84],meteor:[69,72,76,81,84,88],
+  medalOne:[76],medalTwo:[79],medalThree:[84,91],
   finish:[67,72,76,79,84],perfect:[72,76,79,84,88,91],unlock:[67,72,76,79,84,91,96]
 }
 export type Cue=keyof typeof sounds

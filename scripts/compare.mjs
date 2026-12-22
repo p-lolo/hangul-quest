@@ -32,7 +32,7 @@ async function capture(root,name){
       await page.waitForTimeout(65)
     }
     await page.locator('.trophy').waitFor({timeout:5000})
-    await shot('06-result',550)
+    await shot('06-result',2400)
     await page.close()
   }finally{await server.close()}
 }

@@ -97,8 +97,6 @@
 .console .peek span{background:#302249}
 .console[data-done=true] .toolbar,.console[data-paused=true] .toolbar{position:static;width:min(94%,1000px);margin-top:1dvh;display:flex;justify-content:center}
 .console[data-done=true] .toolbar b,.console[data-paused=true] .toolbar b{position:static;width:auto;border:none;outline:0;padding:0 8px}
-.playing .console .results{background:#fff5dc;border:3px solid #c89043;box-shadow:inset 0 0 0 3px #fff9ef,0 0 0 2px #ffe9a4;
- border-radius:18px;width:min(94%,1000px);padding:1.4dvh 2vw;margin:1.2dvh auto;color:#2d1f47}
 .playing .console.quiet{min-height:87dvh;gap:1dvh;padding-top:1dvh;background:linear-gradient(170deg,#163e50,#151633)}
 .console.quiet .toolbar{width:min(96%,1000px)}
 .console.quiet .reading{width:95%;margin:0}

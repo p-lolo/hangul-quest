@@ -1,3 +1,5 @@
+import {grade,stars} from './progress.ts'
+import {Victory} from './Victory.tsx'
 import './motion.css'
 import './casting.css'
 import {Blast,Compass,Spell,Stars,type Shot} from './Spell.tsx'
@@ -114,7 +116,8 @@ export function Airport({run,effect,power=0}:{run:Guided,effect:Effect|null,powe
       <div className="breeze"><i/><i/><i/><i/></div>
       {still && !effect?.space && (effect?.action==='star'||effect?.action==='strike') &&
         <div className="stillCast">{effect.action==='star'?'一文字完成':'一問完成'}</div>}
-      {!still && run.combo>0 && <Stars count={Math.min(13,Math.ceil(run.combo/2))}/>}
+      {!still && !(adventure && win) && run.combo>0 && <Stars count={Math.min(13,Math.ceil(run.combo/2))}/>}
+      {adventure && win && <Victory count={stars(grade(run))}/>}
       {stage===9 && win && <div className="turnstile"><i/><b>↑</b><i/></div>}
       <div className="team">
         <div className={power===10?"partner help":"partner"}><Frame name="friend" src={companion} frame={pet} feet={[[52,77],[48,74],[45,80],[50,78]][pet]}/></div>

@@ -20,6 +20,7 @@ import {audio} from './sound.ts'
 import {Controls,OptionsProvider,useOptions} from './Options.tsx'
 import './options.css'
 import './book.css'
+import './outcome.css'
 
 function Assembly({text,code,offset,letters}:{letters:boolean,text:string,code:string,offset:number}) {
   const {initial,open} = decompose(text)

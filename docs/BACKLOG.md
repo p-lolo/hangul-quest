@@ -14,6 +14,7 @@
 | HQ-40 | Casting | P1 | In Progress | PO | 魔法書と列車の旅 → 完成を絵と音で祝う | 音節境界、勝利優先、地図・30連続・軽減、同条件の出力比較 | HQ-36, HQ-39 |
 | HQ-41 | Casting | P1 | In Progress | PO | 振り返りと次の10問 → 迷った字母に再会 | 読み直し、分類・局所誤打・支援、範囲内で理由付き選定、判定境界 | HQ-39 |
 | QA-01 | 3-D/E 保守 | P1 | In Progress | 委任・回帰試験 | 保存拒否時の冒険 E2E → 書込失敗時も練習を続けられる | 架空の既存記録で書込だけ失敗させ、完走後の警告・同一ページの進行・再読込後の旧記録保持を Playwright で検証。実データ不要 | HQ-29, HQ-31 |
+| QA-03 | Casting 結果画面 | P1 | In Progress | [試遊報告](https://github.com/p-lolo/hangul-quest/pull/42#issuecomment-7954985497)・PO 追加依頼 | 冒険の達成感ともくもくの振り返り → 次の操作を見つけやすくする | 過大な余白・最終正答の残留を解消。今回の星だけ順に点灯し、実際の解放と連動。復習戻り・動き軽減では再生なし | HQ-40, HQ-41 |
 | MT-01 | 開発基盤保守 | P2 | Ready | 委任・調査 | ESLint 9 のサポート終了警告を調査 → 検査を継続できる | Node 24・typescript-eslint と互換のある候補、移行差分、既存 lint への影響を記録。調査のみ、依存変更は含めない | HQ-1 |
 
 HQ-39〜41 は [PO の指示](https://github.com/p-lolo/hangul-quest/blob/docs/quest-casting-20261222/docs/Hangul-Quest-Casting.md) に基づく同一 PR 内の依存順。Issue の ready は変更していない。QA-01 は新しい記録と既存記録の書き込み拒否を併せて検証。[#42](https://github.com/p-lolo/hangul-quest/pull/42) の受入・統合待ち。

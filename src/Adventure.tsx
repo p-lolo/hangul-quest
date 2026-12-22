@@ -30,10 +30,11 @@ function Outcome({run,before,book,jump,review,map}:{review:()=>void,map:()=>void
     <h2>{finale?'🎉 韓国の旅、クリア！':i===9?'改札を通過！':code(i)+'　'+route[i].name+' クリア！'}</h2>
     {finale && <div className="souvenirs">{cities.map(({name},n)=>
       <span key={name}>✓ {name}　★{earned(book,n)}/15</span>)}</div>}
-    <div className="gold">{rating(stars(score))} {score.crown && '👑'} <b>＋{gain} 星</b></div>
-    <p>初回打鍵正確率　今回 {percent(score)}　自己ベスト {percent(best)} {rating(stars(best))}{best.crown && ' 👑'}</p>
+    <div className="gold">{rating(stars(score))} {score.crown && '👑'} {gain>0 && <b>＋{gain} 星</b>}</div>
+    <p className="accuracy"><span>初回打鍵正確率　今回 {percent(score)}</span>
+      <span>自己ベスト {percent(best)} {rating(stars(best))}{best.crown && ' 👑'}</span></p>
     {complete && <div className="celebrate">✦ {cities[city].name} コンプリート　★15 / 15 ✦</div>}
-    {unlocked>=0?<p className="celebrate">解放！ {cities[Math.floor(unlocked/5)].name}　{code(unlocked)} {route[unlocked].name}</p>:
+    {unlocked>=0?<p className="celebrate destination"><span>解放！</span> {cities[Math.floor(unlocked/5)].name}　{code(unlocked)} {route[unlocked].name}</p>:
       !complete && <p>{next.message}</p>}
     <div className="actions">
       {(target!==i || destination==='旅行マップ') && <button onClick={()=>jump(i)}>もう一度</button>}
@@ -47,12 +48,14 @@ export function Adventure({book,setBook,home,direct,hint,saved,airport}:{airport
   home:()=>void,direct:boolean,hint:number,saved:boolean}){
   const [city,select]=useState(()=>locationOf(book))
   const [review,revisit]=useState<Course|null>(null)
+  const [returned,setReturned]=useState(false)
   const [reviewHint,adjust]=useState(hint)
   const [level,choose]=useState(hint)
   const [game,set]=useState<{course:Course,id:number,before:RecordBook}|null>(()=>direct?
     {course:courseFor(resume(book),!book[0]),id:1,before:book}:null)
   function jump(i:number){
     if(!open(book,i)) return
+    setReturned(false)
     select(Math.floor(i/5))
     set({course:courseFor(i,!book[0],game?.course),id:(game?.id??0)+1,before:book})
   }
@@ -66,9 +69,10 @@ export function Adventure({book,setBook,home,direct,hint,saved,airport}:{airport
   }}>
     {review && <Play key="review" course={review} level={reviewHint} choose={adjust} city={city}
       start={()=>{}} home={()=>revisit(null)} finish={()=>revisit(null)} returning/>}
-    {game?<div hidden={!!review}><Play key={game.id} course={game.course} level={level} choose={choose} start={()=>jump(game.course.stage!)}
+    {game?<div hidden={!!review} data-returned={returned}><Play key={game.id} course={game.course} level={level} choose={choose} start={()=>jump(game.course.stage!)}
       home={()=>set(null)} finish={finish} report={run=><Outcome run={run} before={game.before} book={book} jump={jump}
         map={()=>set(null)} review={()=>{
+          setReturned(true)
           adjust(level)
           revisit({items:[...run.missed.keys()],count:run.missed.size,review:true})
         }}/>}/></div>:

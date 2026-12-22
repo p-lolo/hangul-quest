@@ -202,7 +202,6 @@ export function Play({course,start,level,choose,home,finish,report,city=0,return
     <section className={course.battle?"console battle":"console quiet"} data-done={done} data-paused={paused}>
       <div className="toolbar">
         <b>{course.stage!==undefined?route[course.stage].name:course.battle?'空港バトル':course.review?'誤答復習':course.reasons?'おすすめ練習':'ガイド練習'}　{run.completed}{course.count?' / '+course.count:''} 問完了</b>
-        {done && effect?.action==='finish' && <span lang="ko" className="lastWord">✓ {run.lastWord}</span>}
         {!done && <Controls/>}
         {done?<button onClick={home}>{report?'マップへ':'ホームへ戻る'}</button>:<>
           <button onClick={()=>{show(null);cast(0);run.paused=!paused;refresh()}}>{paused?'再開':'一時停止'}</button>
