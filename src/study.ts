@@ -20,7 +20,7 @@ export function readStudy(last:Settings|null):Study{
     if(!s) return fallback
     const index=Number.isInteger(s.index) && s.index>=0
     if(s.kind==='ime' && index && s.index<sets.length) return s
-    if(![1,2,3,4,5,6].includes(s.hint)) return fallback
+    if(![1,2,3,4,5,6].includes(s.hint) && !(s.hint===7 && ['guide','course'].includes(s.kind))) return fallback
     if(s.kind==='guide' && [0,5,10].includes(s.count) && typeof s.sentences==='boolean' &&
       typeof s.category==='string' && options(s).length) return s
     if(s.kind==='course' && index && s.index<courses.length && typeof s.review==='boolean') return s

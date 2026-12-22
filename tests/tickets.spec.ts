@@ -79,6 +79,8 @@ test('one review per missed question, exact return, no second award or forced re
   await page.keyboard.type('xrhdgkd')
   await expect(page.locator('.trophy')).toBeVisible()
   expect(await page.locator('.trophy').innerText()).toEqual(before)
+  await expect(page.locator('.medal').first()).toHaveCSS('animation-name','none')
+  await expect(page.locator('.spell')).toBeHidden()
   expect(await page.evaluate(k=>localStorage.getItem(k),storage)).toEqual(saved)
   await press(page,'次へ')
   await expect(page.locator('.flight')).toContainText('1-2')

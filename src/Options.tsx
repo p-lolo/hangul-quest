@@ -3,7 +3,7 @@ import {choices,defaults,loadOptions,optionsKey,volumes,type Options} from './op
 import {audio} from './sound.ts'
 import license from './fonts/OFL.txt?raw'
 
-const context=createContext({blocked:false,prefs:defaults,update:(patch:Partial<Options>):void=>void patch,open:()=>{}})
+const context=createContext({visible:false,blocked:false,prefs:defaults,update:(patch:Partial<Options>):void=>void patch,open:()=>{}})
 export const useOptions=()=>useContext(context)
 export function Controls(){
   const {open,prefs,update,blocked}=useOptions()
@@ -53,7 +53,7 @@ export function OptionsProvider({children}:{children:ReactNode}){
     source.current=document.activeElement as HTMLElement
     display(true)
   }
-  return <context.Provider value={{prefs,update,open,blocked}}>
+  return <context.Provider value={{visible,prefs,update,open,blocked}}>
     <div className="quest" data-size={prefs.size} data-motion={prefs.motion} data-effects={prefs.effects} data-shake={prefs.shake}>
       {children}
       {visible && <OptionsPanel saved={saved} close={()=>{audio.stopPreview();display(false);source.current?.focus()}}/>}

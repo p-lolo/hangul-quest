@@ -2,17 +2,14 @@
 
 最終更新 2026-12-22（日本時間） · [開発ルール](../AGENTS.md) → 本書 → [目標](VISION.md) → [計画](ROADMAP.md) → [作業表](BACKLOG.md)
 
-**現在地**　main `9dc62e8` は 3-E。3都市15面、冒険・もくもくの乗車券、誤答一巡まで統合。直近の [main CI](https://github.com/p-lolo/hangul-quest/actions/runs/51043035491) 成功。開発基盤 OPS-01 は同じ起点の `docs/ai-development-foundation` で文書のみ整備。最新の統合状況は再開時に確認する。
+**現在地**　main `3a1b1f0` は 3-F〜I [#37](https://github.com/p-lolo/hangul-quest/pull/37) と開発基盤 [#38](https://github.com/p-lolo/hangul-quest/pull/38) を統合。Casting は別ブランチ。Pages への反映は別途確認する。
 
-| 進行中 | 確認した範囲 | 次の操作 |
-| --- | --- | --- |
-| [PR #37](https://github.com/p-lolo/hangul-quest/pull/37) · 3-F〜I · `feat/quest-3f-3i` | `a7bd7a7` で設定・書体・4曲・モーション・魔法を実装。[CI 成功](https://github.com/p-lolo/hangul-quest/actions/runs/51058352414)、単体55・E2E33。main 未統合 | 本人の試遊とレビュー待ち。全王冠後の最終ボス再戦など修正済みの重複実装を避ける |
-| [Draft #10](https://github.com/p-lolo/hangul-quest/pull/10) · HQ-4 · `research/ankinize-api` | `2f0bb79` は SDK の静的調査。実接続・取り込み・Anki 連動復習は未実装 | read 専用権限、現在の上限・料金、実照合の許可が未確認。HQ-5・6 も保留 |
+**レビュー中**　[PR #42](https://github.com/p-lolo/hangul-quest/pull/42) · `feat/quest-casting` · HQ-39〜41、QA-01・03。想起、夜の3都市と魔法、文字集計、任意の10問を実装。初回後に5周改善。ローカルで check（単体73件）と Chromium 42件成功。旧版からの切替、支援の混入、狭い画面、Shift案内、出力ピーク、保存拒否を再確認。CI は PR 先端で再照合する。
 
-**次の開発依頼**　まず `git fetch origin main`、現ブランチと PR の先端・CI・統合を再照合。統合済みの行だけ更新し、[BACKLOG](BACKLOG.md) の Ready を再選定。現時点は **QA-01**（書込拒否時の継続と旧記録保持をブラウザで試験）→ **MT-01**（ESLint 9 警告の調査）。どちらも既存の委任範囲。#14〜17 は未採用。
+**試遊後の修正**　3-2（2552×1313、最後が 만 원이에요.）で余白と最終正答の残留を再現し、結果欄を上にまとめた。冒険は今回の星と新しい行き先を演出し、もくもくは静かな結果カードを表示。復習から戻っても再演しない。
 
-**仕様の注意**　[初期調査](ankinize.md) の学習済みフラグ・Again は出力案。#10 の最小 JSON 例では後続検討。学習済みの定義とフィールドを確定するまで取込仕様に固定しない。日別履歴やキー別の長期分析も未実装。
+**次の操作**　本人が初回1-1を「思い出す」で試遊し、文字の見やすさ、支援時刻、音量、勝利から次の面・復習への進みやすさを確認。Windows の実 IME、スピーカーの聴感、file 直接起動、長期定着は未確認。単体版は外部通信を遮断して HTML だけを返す Chromium で完走と再読込を確認。統合後に状態と変更履歴を更新する。次の継続開発は独立した Ready の MT-01。QA-02 は提案。
 
-**検証上の注意**　3-E の基準は単体53・E2E26。Windows 韓国語 IME の実機確認、#37 の単体 HTML 直接起動・保存、音の聴感は未確認。Pages とローカルファイルの保存を混同しない。本人の承認と手動マージを経て公開する。
+**保留**　[Draft #10](https://github.com/p-lolo/hangul-quest/pull/10) の HQ-4 は SDK の静的調査。読取権限、料金上限、照合許可は未確認。HQ-5・6 は後続。日別記録 #14、キー混同方向 #15、#16・17 は未採用。D08・D09 は今回の [決定](DECISIONS.md)。
 
-**コードの入口**　Node 24、React 19、TypeScript、Vite 7、Tailwind CSS 4。画面は `src/main.tsx` と `Terminal.tsx`、入力は `hangul.ts`・`guided.ts`・`run.ts`・`session.ts`、冒険は `route.ts`・`Adventure.tsx`・`progress.ts`、練習設定は `questions.ts`・`study.ts`。[試験手順](QUALITY.md)
+**入口**　Node 24、React 19、TypeScript、Vite 7。入力と支援は guided・GuideGame・Practice・useTutor。計測と提案は learning・recommend・Reflection。地図と戦闘は Atlas・Airport・Book・Spell。星と王冠は progress。[試験手順](QUALITY.md) と [試遊方法](../README.md)。

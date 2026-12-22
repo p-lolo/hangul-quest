@@ -1,0 +1,73 @@
+.playing .console[data-done=true]{
+ justify-content:flex-start;gap:clamp(10px,1.8vh,25px);padding:clamp(12px,3.5vh,55px) 0 15px;
+ background:radial-gradient(ellipse at 50% 24%,#503274,transparent 67%),linear-gradient(145deg,#121136,#0e102b);
+}
+.playing .console.quiet[data-done=true]{padding-top:clamp(22px,11vh,165px);background:radial-gradient(ellipse at 50% 30%,#21586a,transparent 66%),linear-gradient(155deg,#11334b,#10112e)}
+.playing .console[data-done=true]>.toolbar{margin:0 auto;display:flex;gap:10px;width:min(94%,1080px);justify-content:space-between;flex-wrap:wrap}
+.playing .console[data-done=true]>.toolbar b{background:transparent;font-size:clamp(14px,1.6vh,22px);padding:0;flex:1;text-align:left}
+.playing .console[data-done=true]>.results{
+ margin:0 auto;padding:clamp(15px,3vh,45px) 2vw;width:min(94%,1080px);font-size:clamp(15px,1.68vh,22px);
+ border-radius:18px;color:#2d1f47;background:radial-gradient(ellipse,#fffdf1,#ffefd0);border:3px solid #dfa64b;
+ box-shadow:0 0 0 3px #613651,0 0 0 5px #ffe19a,inset 0 0 0 5px #fff7da,inset 0 0 0 6px #d99c4e,0 14px 44px #09071b77
+}
+.playing .console[data-done=true]>.results h2{font-size:clamp(22px,3.35vh,46px);margin:0;line-height:1.35}
+.playing .console[data-done=true]>.results .actions{margin:1.6vh auto 0;flex-wrap:wrap}
+.playing .console[data-done=true]>.results .actions button{font-size:clamp(15px,1.8vh,22px);padding:.6em 1em}
+.playing .console[data-done=true]>.reflection{margin:0 auto;max-width:94%}
+.playing .console.quiet[data-done=true]>.results{background:linear-gradient(#f7fff9,#dbf4ec);border-color:#50bfa9;box-shadow:0 0 0 3px #104156,0 0 0 5px #a1f4d8,0 16px 52px #06172c88}
+.playing .console.quiet[data-done=true]>.results h2{color:#135560}
+.playing .console.quiet[data-done=true]>.results p:first-of-type{font-size:clamp(17px,2.2vh,28px)}
+.playing .console.quiet[data-done=true] .reflectionBand{background:#102c40;border-color:#72bfb0;box-shadow:none}
+@media(max-height:850px){
+ .playing .console.battle[data-done=true]{gap:10px;padding-top:10px}
+ .playing .console.battle[data-done=true]>.results{padding-block:12px}
+}
+
+/* The finish spell fades first. The controls remain available throughout. */
+.victory{
+ position:absolute;top:59%;left:50%;translate:-50% -50%;width:min(49cqw,180cqh);
+ overflow:visible;pointer-events:none;filter:drop-shadow(0 3px 1px #612338) drop-shadow(0 0 1.5cqh #ffae49);
+ background:radial-gradient(ellipse,#290d56cc 20%,transparent 71%)
+}
+.sky:has(.turnstile) .victory{top:38%;width:min(48cqw,87cqh)}
+.rays{opacity:0}
+@media(max-width:600px){
+ .playing .console[data-done=true]>.results h2{font-size:clamp(19px,5.6vw,26px)}
+ .victory{top:49%;width:56cqw}
+ .trophy .destination:before,.trophy .destination:after{margin:0 .3em}
+}
+.trophy .gold{font-size:clamp(32px,4.8vh,65px);line-height:1.35;color:#e48916;text-shadow:0 2px 0 #8b441b,0 0 16px #ffd04f}
+.trophy .accuracy{display:flex;justify-content:center;column-gap:1em;flex-wrap:wrap}
+.trophy .gold b{font-size:clamp(16px,1.8vh,24px);color:#85400c;text-shadow:none;vertical-align:middle}
+.trophy .destination{
+ position:relative;overflow:hidden;color:#fff8cf;border:2px solid #e0a33d;
+ background:linear-gradient(110deg,#392154,#643480 50%,#392154);
+ box-shadow:inset 0 0 0 2px #331945
+}
+.destination span{color:#ffdf73}
+.destination:before,.destination:after{content:"✦";color:#ffda69;margin:0 1em}
+.destination span:before{
+ content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,#fffac9a8,transparent 60%);
+ translate:100% 0
+}
+[data-returned=true] .arena :is(.burst,.spell,.starshot){display:none}
+[data-returned=true] :is(.arena,.trophy) *,[data-returned=true] .destination span:before{animation:none!important}
+@media(prefers-reduced-motion:no-preference){
+ .arena:has(.victory) .burst{animation:defeatStars .74s ease-out both}
+ .medal .rays{animation:awardRays .55s ease-out;animation-delay:inherit}
+ @keyframes awardRays{from{scale:.6}35%{opacity:1}to{scale:1.32;opacity:0}}
+ @keyframes defeatStars{0%{opacity:.45;filter:brightness(1.6)}30%,65%{opacity:1}100%{opacity:0;translate:0 -6cqh}}
+ .victory{animation:laurels .36s .57s ease-out both}
+ .medal{animation:awardStar .46s ease-out both}
+ .sky:has(.victory) .caster{animation:joy .59s ease-out 2}
+ .sky:has(.victory) .partner{animation:joy .43s ease-in-out 3}
+ .quest[data-effects="0"][data-motion=true] .destination span:before{animation:unlockLight .85s 1.37s ease-in-out both}
+ @keyframes laurels{from{opacity:0;scale:.78}}
+ @keyframes awardStar{
+   from{opacity:0;scale:2;rotate:-30deg}
+   38%{opacity:1;scale:.86;rotate:4deg;filter:brightness(1.9)}
+   67%{scale:1.13}
+   to{scale:1;filter:brightness(1)}
+ }
+ @keyframes unlockLight{from{translate:-100% 0}}
+}

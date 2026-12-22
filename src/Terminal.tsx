@@ -22,11 +22,16 @@ export function Terminal({book,visit,study,label}:{book:RecordBook,visit:Go,stud
   const subtitle=finished?'旅をクリア！ 街を選んで再訪':!book[0]?'仁川空港から出発':
     book[i]?advice(book,city).message:cities[city].name+' '+code(i)+' '+route[i].name+'から再開'
   return <main className="terminal" data-city={city}>
-    <header className="sign"><b>✦ 한글 Quest</b><Railway city={city}/>
+    <header className="sign"><b>✦　韓国魔法鉄道</b><Railway city={city}/>
       <b>★ {book.reduce((n,b)=>n+stars(b),0)} / 45</b><div className="switches"><Controls/></div></header>
     <div className="platform">
-      <div className="titlemark"><h1>한글 Quest</h1>
+      <div className="titlemark"><h1><span lang="ko">한글</span> <i>Quest</i></h1>
         <div>現在地　{cities[city].name}　·　<span lang="ko">{cities[city].ko}</span></div></div>
+      <div className="platformLights" aria-hidden="true">
+        {Array.from({length:24},(_,n)=><i key={n} style={{
+          left:(n*73%100)+'%',top:12+n*57%69+'%',animationDelay:-n*.43+'s'
+        }}>✦</i>)}
+      </div>
       <div className="waiting" aria-hidden="true"><i className="passenger"/><i className="mascot"/></div>
       <div className="departures">
         <div>

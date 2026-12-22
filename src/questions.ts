@@ -30,7 +30,7 @@ export function restore():Settings|null {
       typeof s.selected==='string' && s.selected.length<=all.length &&
       [...s.selected].every(c=>all.includes(c)) &&
       [1,2,3].includes(s.difficulty) && ['全カテゴリ',...categories].includes(s.category) &&
-      counts.includes(s.count) && times.includes(s.minutes) && [1,2,3,4,5,6].includes(s.hint))
+      counts.includes(s.count) && times.includes(s.minutes) && [1,2,3,4,5,6,7].includes(s.hint))
       return s
   } catch { /* 保存できないブラウザでも練習可能 */ }
   return null

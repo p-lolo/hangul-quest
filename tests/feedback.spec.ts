@@ -156,3 +156,42 @@ test('one enemy for every frame of a burst, including consecutive syllable hits'
   expect(frames).toEqual(Array.from({length:63},(_,i)=>[1,62-i]))
   await expect(page.locator('.trophy')).toContainText('100.00%')
 })
+
+test('clear sequence awards the current two stars and keeps the next stage accessible',async({page})=>{
+  await page.setViewportSize({width:2552,height:1313})
+  await page.goto('./')
+  await click(page,'アドベンチャー')
+  // Three missed positions out of 63 earn two stars.
+  await send(page,' r h d'+keys.slice(3))
+  await expect(page.locator('.medal')).toHaveCount(2)
+  await expect(page.locator('.lastWord')).toHaveCount(0)
+  await expect(page.locator('.destination')).toContainText('1-2')
+  expect((await page.locator('.trophy').boundingBox())!.y).toBeLessThan(1313*.5)
+  const timings=await page.locator('.medal').evaluateAll(nodes=>nodes.map(node=>parseFloat(getComputedStyle(node).animationDelay)))
+  expect(timings[1]).toBeGreaterThan(timings[0])
+  await click(page,'次へ')
+  await expect(page.locator('.victory')).toHaveCount(0)
+  await expect(page.locator('.flight')).toContainText('1-2')
+})
+
+test('reduced motion gives an immediate still result and quiet study ends without a battle',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.setViewportSize({width:2534,height:1319})
+  await page.goto('./')
+  await click(page,'アドベンチャー')
+  await send(page,keys)
+  await expect(page.locator('.medal')).toHaveCount(3)
+  await expect(page.locator('.medal').last()).toHaveCSS('animation-name','none')
+  await click(page,'マップへ')
+  await click(page,'ホームへ戻る')
+  await click(page,'もくもく学習')
+  for(let n=0;n<10;n++){
+    const text=await page.locator('.phrase').getAttribute('aria-label')
+    await send(page,split(text!).code)
+  }
+  await expect(page.locator('.quiet .results')).toContainText('10 / 10問')
+  await expect(page.locator('.victory,.lastWord,.destination')).toHaveCount(0)
+  expect((await page.locator('.results').boundingBox())!.y).toBeLessThan(1319*.35)
+  await click(page,'もう一度')
+  await expect(page.locator('.phrase')).toBeVisible()
+})

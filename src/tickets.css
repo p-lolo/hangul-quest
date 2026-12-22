@@ -1,6 +1,6 @@
-:root{--navy:#17294e;--ink:#172955;--cream:#fffaed;--gold:#ffdb73;--mint:#adf3df;--scene:url(./airport/incheon.png)}
-[data-city="1"]{--scene:url(./airport/seoul-station.png)}
-[data-city="2"]{--scene:url(./airport/myeongdong.png)}
+:root{--navy:#17294e;--ink:#172955;--cream:#fffaed;--gold:#ffdb73;--mint:#adf3df;--scene:0%}
+[data-city="1"]{--scene:50%}
+[data-city="2"]{--scene:100%}
 body{background:var(--cream);color:var(--ink)}
 button:focus-visible,select:focus-visible{outline:4px solid #2841aa;outline-offset:4px;box-shadow:0 0 0 5px white}
 button{font-weight:700}
@@ -12,7 +12,7 @@ button{font-weight:700}
 .railway{gap:clamp(18px,4vw,72px);justify-content:center;font-weight:800}
 .railway span{position:relative}
 .railway span+span:before{content:"";width:clamp(10px,2vw,36px);height:2px;position:absolute;right:100%;margin-right:clamp(4px,1vw,18px);top:50%;background:currentColor;opacity:.55}
-.platform{flex:1;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;min-height:568px;background:linear-gradient(#0e265878,transparent 41%,#10265021 64%,#102243df),var(--scene) center 65%/cover;border-bottom:5px solid var(--gold);text-align:center;overflow-wrap:anywhere}
+.platform{flex:1;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;min-height:568px;background:linear-gradient(#0e265878,transparent 41%,#10265021 64%,#102243df),#151139;border-bottom:5px solid var(--gold);text-align:center;overflow-wrap:anywhere}
 .titlemark{padding-top:clamp(10px,3dvh,48px);z-index:1}
 .titlemark h1{color:#ffef9e;font:1000 clamp(56px,min(10.3dvh,10vw),140px)/1.16 system-ui;letter-spacing:-.055em;-webkit-text-stroke:.031em #192347;text-shadow:0 .062em #bc6629,0 .105em #12204b}
 .titlemark div{display:inline-block;border-radius:30px;background:#14254eee;color:white;padding:7px 22px;margin-top:1.4dvh;font-weight:750;font-size:clamp(14px,1.65dvh,21px)}
@@ -32,7 +32,7 @@ button{font-weight:700}
 .sealMark{display:inline-block;border:2px solid;border-radius:18px;color:#8c351e;font-size:.8em;margin:0 4px;padding:2px 7px;transform:rotate(-4deg)}
 .more,.classic,.school header button,.studyMenu header button,.voyage header button{background:var(--navy);color:white;padding:8px 20px;border:1px solid #fff9}
 .more{font-size:clamp(15px,1.8dvh,21px)}
-.lounge{background:linear-gradient(#104342ab,#0c3941bf),var(--scene) center 54%/cover;color:#f0fffb;padding:0 10vw;font-size:clamp(18px,2.4dvh,32px);position:relative;height:clamp(76px,13dvh,150px);container-type:size}
+.lounge{background:linear-gradient(#104342ab,#0c3941bf),url(./airport/nightStages.png) center var(--scene)/100% 301%;color:#f0fffb;padding:0 10vw;font-size:clamp(18px,2.4dvh,32px);position:relative;height:clamp(76px,13dvh,150px);container-type:size}
 .lounge .mascot{left:83%;height:138cqh;bottom:-28%;clip-path:inset(0 0 21%)}
 .studyMenu>div+div{max-width:980px;padding:12px 3vw 30px;margin:auto}
 .studyMenu h2{margin:12px 0}
