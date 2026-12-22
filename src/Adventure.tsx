@@ -32,7 +32,8 @@ function Outcome({run,before,book,jump,review,map,reviewUnsaved}:{reviewUnsaved:
   const gain=stars(best)-stars(before[i])
   const next=advice(book,city)
   const target=unlocked>=0?unlocked:complete?resume(book,line):next.index
-  const destination=end||complete&&finishedLine(book,line)?'旅行マップ':code(target)+' '+route[target].name
+  const toMap=end||complete&&finishedLine(book,line)
+  const destination=toMap?'旅程図':code(target)+' '+route[target].name
   return <div className="results trophy" aria-live="polite">
     {city<3 && i%5===4 && <Railway city={locationOf(book)} move={unlocked>=0}/>}
     <h2>{whole?'全旅程クリア！':finale?'第1章クリア！ 明洞から3つの旅へ':end?lines[line].name+' 攻略！':i===9?'改札を通過！':code(i)+'　'+route[i].name+' クリア！'}</h2>
@@ -43,13 +44,14 @@ function Outcome({run,before,book,jump,review,map,reviewUnsaved}:{reviewUnsaved:
     <p className="accuracy"><span>初回打鍵正確率　今回 {percent(score)}</span>
       <span>自己ベスト {percent(best)} {rating(stars(best))}{best.crown && ' 👑'}</span></p>
     {complete && <div className="celebrate">✦ {cities[city].name} コンプリート　★15 / 15 ✦</div>}
+    {unlocked>=0&&route[unlocked].intro&&<div className="prologue">次の場面　{route[unlocked].intro}</div>}
     {unlocked>=0?<p className="celebrate destination"><span>解放！</span> {cities[Math.floor(unlocked/5)].name}　{code(unlocked)} {route[unlocked].name}</p>:
       !complete && <p>{next.message}</p>}
     {reviewUnsaved&&<p role="status">直前の復習の履歴は未保存です。</p>}
     <div className="actions">
-      {(target!==i || destination==='旅行マップ') && <button onClick={()=>jump(i)}>もう一度</button>}
+      {(target!==i || toMap) && <button onClick={()=>jump(i)}>もう一度</button>}
       {!!run.missed.size && <button className="mint" onClick={review}>この{run.missed.size}問だけもくもく練習</button>}
-      <button className="onward" onClick={()=>destination==='旅行マップ'?map():jump(target)}>次へ　{destination} →</button>
+      <button className="onward" onClick={()=>toMap?map():jump(target)}>{!toMap&&target===i?'再挑戦':'次へ'}　{destination} →</button>
     </div>
   </div>
 }
@@ -154,7 +156,7 @@ export function Adventure({book,setBook,home,direct,hint,saved,airport}:{airport
     {game?<div hidden={!!review} data-returned={returned}><Play key={game.id} course={game.course} level={level} choose={()=>{}}
       onDifficulty={()=>{setRetry(game.course.stage!);set(null)}} start={()=>jump(game.course.stage!)}
       passport={read} home={returnToMap} finish={finish} report={run=><Outcome reviewUnsaved={reviewUnsaved} run={run} before={game.before} book={book} jump={jump}
-        map={returnToMap} review={()=>{
+        map={()=>{returnToMap();branch(true)}} review={()=>{
           wait(false)
           setReturned(true)
           adjust(hint)

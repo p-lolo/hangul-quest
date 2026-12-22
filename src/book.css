@@ -116,7 +116,7 @@
  .playing .battle .toolbar{min-height:52px;gap:6px}
  .playing .battle .toolbar b{width:auto}
  .playing .battle .reading{width:86%;height:86px}
- .playing .battle .reading .phrase{font-size:calc(36px * var(--fit,1))}
+ .playing .battle .reading[data-short] .phrase{font-size:calc(36px * var(--fit,1))}
  .playing .battle .keyNote{margin-top:12px;min-height:22px}
  .playing .console .board{width:98%;gap:6px}
  .playing .console .board kbd{height:38px;gap:3px}

@@ -119,3 +119,8 @@ main.journey.voyage:has(.junction){padding:0;max-width:none;background:#100f2f}
  .junction .branch span,.junction .branch small{font-size:.9em;grid-column:2}
  .junction .revisit{left:50%;bottom:3%}
 }
+.trophy .prologue{font-size:clamp(13px,1.8dvh,21px);color:#533061}
+@media(max-width:600px){
+ .voyage .atlas .story{line-height:1.28}
+ .quest .sky[data-local=true] .foeCard{max-width:36cqw}
+}

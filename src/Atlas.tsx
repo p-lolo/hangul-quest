@@ -102,7 +102,7 @@ export function MapView({book,city,select,jump,airport,difficulty,choose,retry}:
           <details>
             <summary>星と王冠の条件</summary>
             <div>半角英数で子音→母音の順に入力。<br/>Normal は思い出す時間の後にヒント。<br/>初回打鍵正確率で星を獲得<br/>★ 完走　★★ 90%　★★★ 97%<br/>
-            王冠は Hard で全打鍵を一発正解。<br/>時間とランクは星・王冠に影響しません。</div>
+            王冠は Hard で全打鍵を一発正解。<br/>速さと正確さでランク D〜SSS。<br/>時間とランクは星・王冠に影響しません。</div>
           </details>
           {city===0 && <button className="classic" onClick={airport}>空港バトル</button>}
         </div>
