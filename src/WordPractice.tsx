@@ -1,3 +1,6 @@
+import {HistoryRun} from './history.ts'
+import {useHistory} from './useHistory.ts'
+import {HistoryButton} from './Journal.tsx'
 import {useLayoutEffect,useRef,useState} from 'react'
 import {toKeys} from './hangul.ts'
 import {answer,begin,proceed} from './session.ts'
@@ -28,6 +31,12 @@ function Round({index,choose}:{index:number,choose:(i:number|null)=>void}) {
   const next=useRef<HTMLButtonElement>(null)
   const word=s.queue[0]
   const graded=s.correct!==null
+  const level=hint?1:6
+  function beginRecord(review=false){
+    const pool=(review?s.missed:words).map(w=>w.ko)
+    return new HistoryRun({kind:'単語の冒険',stage:index,pool,goal:pool.length,guide:level,review,ime:true})
+  }
+  const [record,setRecord]=useHistory(()=>beginRecord(),level,graded||!word)
   const total=s.review?s.missed.length:words.length
   const count=total-s.queue.length+Number(graded)
   const last=s.queue.length===1
@@ -43,8 +52,9 @@ function Round({index,choose}:{index:number,choose:(i:number|null)=>void}) {
     <p>初回正解 {words.length-s.missed.length} / {words.length}　復習で正解 {s.missed.length-s.remaining.length} 語</p>
     <div className="badges">{words.map(w=><span key={w.ko} lang="ko">{w.ko}</span>)}</div>
     <p>{s.remaining.length?'次に練習したい単語　'+s.remaining.map(w=>w.ko).join('・'):'全ての単語を打てました！'}</p>
+    <HistoryButton record={record}/>
     <div className="actions">
-      <button ref={next} onClick={()=>{read('');set(begin(words))}}>もう一度遊ぶ</button>
+      <button ref={next} onClick={()=>{read('');setRecord(beginRecord());set(begin(words))}}>もう一度遊ぶ</button>
       <button onClick={()=>choose(null)}>コースを選ぶ</button>
     </div>
   </div>
@@ -82,11 +92,18 @@ function Round({index,choose}:{index:number,choose:(i:number|null)=>void}) {
         ? <button ref={next} onClick={e=>{
             if(e.detail>1) return
             read('')
-            set(proceed)
+            const updated=proceed(s)
+            if(!s.review&&updated.review)setRecord(beginRecord(true))
+            set(updated)
           }}>{!last?'次の単語へ':!s.review && s.missed.length?'復習へ':'結果を見る'} →</button>
         : <button disabled={composing || !value.trim()} onClick={()=>{
             const text=input.current?.value ?? ''
-            set(prev=>answer(prev,text,composing))
+            if(document.hidden)return
+            const result=answer(s,text,composing)
+            if(result===s||result.correct===null)return
+            record.answer(result.correct)
+            if(last)record.finish()
+            set(result)
           }}>回答する</button>}
     </div>
   </>

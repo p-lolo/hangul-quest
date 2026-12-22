@@ -3,7 +3,8 @@ import {Victory} from './Victory.tsx'
 import './motion.css'
 import './casting.css'
 import {Blast,Compass,Spell,Stars,type Shot} from './Spell.tsx'
-import type {Action} from './magic.ts'
+import type {Action,Cut} from './magic.ts'
+import {Cutin,useCardArt} from './Cutin.tsx'
 import {useLayoutEffect,useRef,useState,useSyncExternalStore,type CSSProperties} from 'react'
 import {useOptions} from './Options.tsx'
 
@@ -49,25 +50,19 @@ export type Effect={action:Action,id:number,pressed:string,space?:boolean}
 
 // The following keystroke may arrive before the impact. Keep the projectile
 // independent of the hero pose, bounded even at software key-repeat speed.
-function useShots(effect:Effect|null,combo:number,disabled:boolean,adventure:boolean){
+function useShots(effect:Effect|null,disabled:boolean){
   const [shots,setShots]=useState<Shot[]>([])
-  const armed=useRef(false)
-  const previous=useRef(0)
   const processed=useRef<Effect|null>(null)
   useLayoutEffect(()=>{
-    if(disabled || combo<30)armed.current=false
-    else if(previous.current<30 && adventure)armed.current=true
-    previous.current=combo
-    if(disabled){processed.current=effect;setShots([]);return}
+    if(disabled){processed.current=effect;setShots(old=>old.length?[]:old);return}
     if(!effect||effect.space||effect===processed.current)return
     processed.current=effect
     const {action,id}=effect
     if(action!=='finish' && action!=='star' && action!=='strike')return
-    const kind=action==='finish'?'finish':armed.current?'meteor':action
-    armed.current=false
+    const kind=action
     const shot={id,kind} satisfies Shot
-    setShots(old=>kind==='finish'||kind==='meteor'?[shot]:[...old.slice(-1),shot])
-  },[effect,disabled,combo,adventure])
+    setShots(old=>kind==='finish'?[shot]:[...old.slice(-1),shot])
+  },[effect,disabled])
   useLayoutEffect(()=>{
     if(!shots.length)return
     const strong=shots.some(s=>s.kind==='meteor'||s.kind==='finish')
@@ -77,7 +72,7 @@ function useShots(effect:Effect|null,combo:number,disabled:boolean,adventure:boo
   return shots
 }
 
-export function Airport({run,effect,power=0}:{run:Guided,effect:Effect|null,power?:number}){
+export function Airport({run,effect,power=0,cut}:{run:Guided,effect:Effect|null,power?:number,cut?:Cut|null}){
   const {prefs}=useOptions()
   const reduce=useSyncExternalStore(subscribe,()=>reduced.matches)
   const still=reduce || !prefs.motion || prefs.effects!==0
@@ -87,7 +82,20 @@ export function Airport({run,effect,power=0}:{run:Guided,effect:Effect|null,powe
   const charge=adventure?Math.min(3,Math.floor(run.combo/10)):0
   const action=still||effect?.space?undefined:effect?.action
   const win=run.hp===0
-  const shots=useShots(effect,run.combo,still||run.paused||run.done&&!win,adventure)
+  useCardArt(adventure && !still)
+  // Retire a cut when the CSS animation actually finishes. An adverse frame
+  // rate or paused settings dialog must not consume a separate JS timeout.
+  const [settled,settle]=useState<Cut|null>(null)
+  const presenting=cut && cut!==settled
+  useLayoutEffect(()=>{
+    if(!cut)return
+    if(still){settle(cut);return}
+    if(cut.charging)return
+    const cancel=()=>{if(document.hidden)settle(cut)}
+    document.addEventListener('visibilitychange',cancel)
+    return ()=>document.removeEventListener('visibilitychange',cancel)
+  },[still,cut])
+  const shots=useShots(effect,still||run.paused||run.done&&!win||!!presenting)
   // Keep the caster in sync with the bolt after the brief key flash ends.
   const fire=!win && !run.wrong && (action==='strike'||action==='star'||shots.at(-1)?.id===run.hits)
   const active=run.part
@@ -131,7 +139,8 @@ export function Airport({run,effect,power=0}:{run:Guided,effect:Effect|null,powe
         {win && <Frame name="burst" src={magic} cols={3} frame={5}/>}
       </div>
       {!still && !run.paused && <>
-        <Spell key={win?'win':'spell-'+power} power={power} win={win} perfect={adventure && win && !run.failedPositions}/>
+        {cut?presenting && <Cutin key={run.hits-run.combo+cut.card} cut={cut} win={win} settle={settle}/>:
+          <Spell key={win?'win':'spell-'+power} power={power} win={win} perfect={adventure && win && !run.failedPositions}/>}
         {power===10 && !win && <Frame name="ally" src={magic} cols={3} frame={2}/>}
         {shots.map(s=><Blast key={s.id} kind={s.kind}/>)}
       </>}

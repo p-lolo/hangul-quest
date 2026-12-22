@@ -214,3 +214,27 @@
  .playing .quiet .reading .phrase{font-size:calc(38px * var(--fit,1))}
  .playing .quiet .cue{font-size:13px}
 }
+
+/* Keep the entire keyboard and the two rows of aids in reach on compact screens. */
+@media(max-width:960px){
+ .quest .playing .sky[data-city]{height:clamp(172px,calc(100dvh - 540px),31dvh)}
+ .playing .console.battle{--sky:clamp(172px,calc(100dvh - 540px),31dvh)}
+ .playing .console.battle[data-paused=false][data-done=false]{gap:4px;padding-bottom:4px}
+ .playing .battle[data-done=false] .toolbar{min-height:66px;gap:4px;margin:0 auto}
+ .battle[data-paused=false][data-done=false]:before{top:66px;height:232px}
+ .playing .battle .keyNote{margin-top:22px}
+ .playing .console .hint-bar .levels button{padding:.32em .45em}
+ .playing .console .hint-bar .peek{min-width:auto;padding:.28em .6em}
+ .playing .console .hint-bar{gap:4px}
+}
+@media(min-width:680px) and (max-width:960px){
+ .playing .battle[data-done=false] .toolbar{min-height:42px}
+ .battle[data-paused=false][data-done=false]:before{top:42px}
+ .playing .console.battle .toolbar b{flex:1}
+ .playing .console .hint-bar .recall small{display:none}
+}
+@media(max-width:679px){
+ .quest .playing .sky[data-city]{height:clamp(168px,calc(100dvh - 650px),236px)}
+ .playing .console.battle{--sky:clamp(168px,calc(100dvh - 650px),236px)}
+ .playing .console .hint-bar .levels{width:100%;order:1}
+}

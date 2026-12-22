@@ -104,7 +104,7 @@ Node.js 24 と npm を使用。依存は package-lock.json で固定。開発時
 「ロードマップに従って開発を進めて」で [開発ルール](AGENTS.md) の範囲内の Ready を順に進める。単発依頼は対象を指定する。GitHub 書込不可時はローカル差分と PR 案まで。定期実行やレビューの自動化は手動で2周してから別途検討。プロジェクト全体の OSS ライセンスは未決定。再利用の許可範囲は別途決める。
 
 ## データ境界
-公開物はコード・自作例と再配布可能な素材に限定。現在は内蔵教材と端末内の攻略・練習設定を使用。将来の同期案はローカル専用スクリプト → private/ 内のJSON → ファイル選択 → 検証 → IndexedDB。日別履歴は将来の検討対象。ブラウザ保存はオリジン単位。同じ OWNER.github.io の別プロジェクトを信頼できない場合は個人データの取込を避け、専用オリジンを使う。保存キーの接頭辞は衝突防止用。公開PRで受け取ったコードに本物のデータを渡さない。
+公開物はコード・自作例と再配布可能な素材に限定。現在は内蔵教材と端末内の攻略・練習設定を使用。将来の同期案はローカル専用スクリプト → private/ 内のJSON → ファイル選択 → 検証 → IndexedDB。完了した練習の履歴は端末内。ブラウザ保存はオリジン単位。同じ OWNER.github.io の別プロジェクトを信頼できない場合は個人データの取込を避け、専用オリジンを使う。保存キーの接頭辞は衝突防止用。公開PRで受け取ったコードに本物のデータを渡さない。
 
 参考 [Vite](https://vite.dev/guide/static-deploy) · [GitHub](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) · [Codex](https://developers.openai.com/codex/integrations/github/)
 
@@ -128,11 +128,18 @@ Node.js 24 と npm を使用。依存は package-lock.json で固定。開発時
 - 「サウンド」で4曲から選択するか、場面に合わせた「おまかせ」にできる。音楽だけを消すときは曲を「なし」にする。試聴ボタンも同じ音量設定を使う。
 - 「表示・演出」で問題の大きさ、日本語訳、指の説明、魔法、動き、揺れを変更できる。指は入門で表示し、冒険・ガイドでは初期非表示。ヒントを非表示にすると指の案内も隠す。OSの動き軽減を優先する。
 - 設定は端末内の `quest.options.v1` に保存する。初期値に戻しても攻略や練習設定は残る。
-- 冒険で10打連続正解するとトッケビが援護、20打で黄金の軌跡、30打で星座と流星が出る。ミスの後も再挑戦できる。魔法は見た目と音だけで、打鍵数、星、王冠には影響しない。
+- 冒険で10・20連続正解で各2種類、30連続でレアの虹の列車を含む3種類のカットインがある。音節途中は詠唱し、完成時に発動する。ミスの後も再挑戦できる。魔法は見た目と音だけで、打鍵数、星、王冠には影響しない。
+
+### 学習記録を引き継ぐ
+
+- ホームまたは結果で「学習記録」を開く。通常練習と復習は別集計。「成長」で日付を選ぶと履歴に移る。「分析」の分類はガイド別。キー別の打鍵数は選択範囲の物理入力が対象。おすすめの10問は従来どおり「思い出す」の習熟記録を使う。復習は習熟を変えない。
+- 履歴は完了時の現地日付で、このブラウザの `quest.history.v1.` から始まるキーに保存。生の解答・問題文は含まない。以前の日別履歴は作らない。未保存と出た回は再読み込みすると残らない。
+- 毎日続けるなら Node 24 で `npm ci`、`npm run build` 後、毎回 `npm run preview -- --host 127.0.0.1 --port 4173 --strictPort` で起動。同じブラウザ・プロファイルで http://127.0.0.1:4173/hangul-quest/ を開く。localhost への変更や別ポートでは保存場所が変わる。file 起動は移動・改名でも変わる場合がある。
+- 移動前に「学習記録」→「保存と復元」→「JSONを書き出す」。移動先で同じ画面からファイルを選び、新規・重複件数を確認して新規分を追加する。攻略・設定・習熟は対象外。初期化も練習履歴だけ。JSON は個人の記録なので手元で保管し、GitHub に添付しない。
 
 ### オフライン試遊と受入確認
 
-`npm run build` の後に標準のベースパスで `node scripts/standalone.mjs Casting` を実行すると、親ディレクトリに Hangul-Quest-Casting.html ができる。ビルドに含まれるJS、CSS、PNG、WOFF2のみを取り込む。単体ファイル・Pages・別名のHTML間のセーブ共有は保証されない。
+`npm run build` の後に標準のベースパスで `node scripts/standalone.mjs Encore` を実行すると、親ディレクトリに Hangul-Quest-Encore.html ができる。ビルドに含まれるJS、CSS、PNG、WebP、WOFF2のみを取り込む。単体ファイル・Pages・別名のHTML間のセーブ共有は保証されない。
 
 1. 初回状態で音を有効にして音量を試す。1-1 を半角英数で開始する。
 2. `rhdgkd` → `durnjs` → `dkssudgktpdy` → `rkatkgkqslek` の順で入力。最後の文は `gksrnrdp dugodgkfj dhkTdjdy`。T だけ Shift を使う。句点は自動。
@@ -143,5 +150,5 @@ Node.js 24 と npm を使用。依存は package-lock.json で固定。開発時
 
 - 韓国語とキー表示は [Noto Sans CJK KR Bold](https://github.com/notofonts/noto-cjk)（Adobe）。配布元の Bold TTC の韓国語面から fontTools で U+0020–007E、1100–11FF、3130–318F、AC00–D7A3 を抽出、ヒンティングを除去して Hangul.woff2 に変換。現代ハングル全11,172音節を収録。
 - 日本語は [M PLUS Rounded 1c](https://fontsource.org/fonts/m-plus-rounded-1c)（The Rounded M+ Project Authors）。@fontsource/m-plus-rounded-1c 5.3.1 の m-plus-rounded-1c-japanese-700-normal.woff2 を Rounded.woff2 として同梱。どちらも SIL OFL 1.1。著作権・許諾文は [OFL.txt](src/fonts/OFL.txt) および設定の「表示・演出」→「素材とライセンス」に収録。
-- 4曲「旅立ちのホーム」「空色の切符」「最終列車」「午後のカフェ」と効果音は本作のためのオリジナル。音源の外部取得はない。曲は src/sound.ts の songs（8小節、1小節8ステップ、MIDI音高、0は休符）、効果音は sounds で変更する。曲の順番を変える場合は src/options.ts の表示名と保存済みの選択値を照合する。
+- 4曲「旅立ちのホーム」「空色の切符」「最終列車」「午後のカフェ」と効果音は本作のためのオリジナル。音源の外部取得はない。曲は src/score.ts、楽器は src/instruments.ts、合図は src/signals.ts、ミックスは src/sound.ts。ロゴ・カットインの出典は [Encore](docs/Encore.md) を参照。曲の順番を変える場合は src/options.ts の表示名と保存済みの選択値を照合する。
 - 書体を変更する場合は再配布と変換の権利、字母と複合パッチムの収録を確認し、src/fonts、src/options.css、許諾文、配信物検査の許可リストを合わせて更新する。

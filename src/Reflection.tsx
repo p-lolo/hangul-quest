@@ -1,3 +1,5 @@
+import {HistoryButton,ProgressNote} from './Journal.tsx'
+import type {Receipt} from './history.ts'
 import {useLayoutEffect,useRef,useState} from 'react'
 import type {Prompt} from './guided.ts'
 import {groups,roles,rank,slower,type Stats,type Stat,type Tutor} from './learning.ts'
@@ -112,7 +114,7 @@ function RecordBook({tutor,close,reset}:{tutor:Tutor,close:()=>void,reset:()=>vo
   </dialog>
 }
 
-export function Reflection({tutor,pool,start}:{tutor:Tutor,pool:Prompt[],start:(items:Prompt[],reasons:string[])=>void}){
+export function Reflection({tutor,pool,start,record}:{record:Receipt,tutor:Tutor,pool:Prompt[],start:(items:Prompt[],reasons:string[])=>void}){
   const [open,show]=useState(false)
   const [empty,warn]=useState(false)
   const mode=tutor.session.recall.all.n?'recall':'fixed'
@@ -125,8 +127,9 @@ export function Reflection({tutor,pool,start}:{tutor:Tutor,pool:Prompt[],start:(
   return <div className="reflection">
     <div className="reflectionBand">
       <div>{all.n?<>{mode==='recall'&&tutor.session.fixed.all.n>0&&'「思い出す」で'}
-        {mode==='recall'?'自力で完成':'一度で完成'} <strong>{mode==='recall'?all.solo:all.ok}/{all.n}</strong> 文字</>:'文字の記録　未計測'}</div>
+        {mode==='recall'?'自力で完成':'一度で完成'} <strong>{mode==='recall'?all.solo:all.ok}/{all.n}</strong> 文字</>:'文字の記録　未計測'}<ProgressNote record={record}/></div>
       <button aria-haspopup="dialog" onClick={()=>show(true)}>詳しく</button>
+      <HistoryButton record={record} practice={!tutor.review&&pool.length?practice:undefined}/>
       {!tutor.review&&!!pool.length&&<button className="reflectionGo" onClick={practice}>おすすめ練習　10問 →</button>}
     </div>
     {!tutor.review&&(empty||!pool.length)&&<div role="status">おすすめの候補がありません。通常の練習から選んでください。</div>}

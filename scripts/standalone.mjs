@@ -6,8 +6,8 @@ const dir=readdirSync('dist/assets')
 const asset=ext=>read('assets/'+dir.find(x=>x.endsWith(ext)))
 let css=asset('.css'),js=asset('.js')
 const data={}
-for(const name of dir.filter(x=>/\.(png|woff2)$/.test(x))){
-  const type=name.endsWith('.png')?'image/png':'font/woff2'
+for(const name of dir.filter(x=>/\.(png|webp|woff2)$/.test(x))){
+  const type=name.endsWith('.woff2')?'font/woff2':name.endsWith('.webp')?'image/webp':'image/png'
   const uri='data:'+type+';base64,'+readFileSync('dist/assets/'+name).toString('base64')
   const url='/hangul-quest/assets/'+name
   if(type==='font/woff2'){css=css.replaceAll(url,uri);continue}
@@ -20,10 +20,10 @@ html=html.replace(/<link rel="stylesheet"[^>]+>/,'').replace(/<script [^>]+><\/s
 const pictures=${JSON.stringify(data)}
 for(const key in pictures){
   const bytes=atob(pictures[key].split(",")[1])
-  pictures[key]=URL.createObjectURL(new Blob([Uint8Array.from(bytes,c=>c.charCodeAt(0))],{type:"image/png"}))
+  pictures[key]=URL.createObjectURL(new Blob([Uint8Array.from(bytes,c=>c.charCodeAt(0))],{type:key.endsWith('.webp')?'image/webp':'image/png'}))
 }
 const sheet=document.createElement('style')
-sheet.textContent=${JSON.stringify(css)}.replace(/PICTURE:([\\w-]+\\.png)/g,(_,name)=>pictures[name])
+sheet.textContent=${JSON.stringify(css)}.replace(/PICTURE:([\\w-]+\\.(?:png|webp))/g,(_,name)=>pictures[name])
 document.head.append(sheet);
 ${js.replaceAll('</script','<\\/script')}
 </script>`)

@@ -1,3 +1,6 @@
+import {HistoryRun} from './history.ts'
+import {useHistory} from './useHistory.ts'
+import {HistoryButton} from './Journal.tsx'
 import {useLayoutEffect,useReducer,useState} from 'react'
 import {useTutor} from './useTutor.ts'
 import {Syllable} from './Book.tsx'
@@ -39,7 +42,7 @@ function Results({run,controls,plan}:{run:Run,controls:Controls,plan:Plan}){
   </section>
 }
 
-function Word({run,refresh}:{run:Run,refresh:()=>void}){
+function Word({run,refresh,record}:{run:Run,refresh:()=>void,record:HistoryRun}){
   const [composing,compose]=useState(false)
   const [value,set]=useState('')
   const word=dictionary.get(run.current)!
@@ -52,8 +55,15 @@ function Word({run,refresh}:{run:Run,refresh:()=>void}){
       onInput={e=>set(e.currentTarget.value)} />
     <div role="status">{graded?run.graded?'✓ 正解！':'おしい！ 見本と比べよう':
       composing?'変換中です':/[a-z]/i.test(value)?'ハングル入力に切り替えてください':'入力欄の Enter では採点しません'}</div>
-    {graded?<button key="next" autoFocus onClick={()=>{run.proceed(performance.now());refresh()}}>次の単語へ →</button>:
-      <button key="submit" disabled={composing||!value.trim()} onClick={()=>{run.answer(value,composing,performance.now());refresh()}}>回答する</button>}
+    {graded?<button key="next" autoFocus onClick={()=>{run.proceed(performance.now());if(run.finish)record.finish();refresh()}}>次の単語へ →</button>:
+      <button key="submit" disabled={composing||!value.trim()} onClick={()=>{
+        if(document.hidden||composing||run.graded!==null)return
+        const now=performance.now()
+        run.answer(value,composing,now)
+        if(run.graded!==null)record.answer(run.graded)
+        if(run.finish)record.finish(undefined,now)
+        refresh()
+      }}>回答する</button>}
   </div>
 }
 
@@ -72,6 +82,11 @@ export function Practice({plan,controls,remember}:{plan:Plan,controls:Controls,r
     return ()=>audio.change(1)
   },[paused,finish])
   const {tutor,stage,recall,help,change,guide}=useTutor(syllables?run.current:'',level,temporary,paused||!!finish,plan.review)
+  const hint=ime?6:level
+  const [record]=useHistory(()=>new HistoryRun({
+    kind:plan.course===undefined?'フリープレイ':'全キーレッスン',stage:plan.course,review:plan.review,
+    ime,pool:plan.pool,goal:plan.settings.count,minutes:plan.settings.minutes,guide:hint
+  }),hint,paused||!!finish||run.graded!==null)
   function toggle(){
     if(recall)help()
     else{tutor.setManual(!temporary);peek(!temporary)}
@@ -82,6 +97,7 @@ export function Practice({plan,controls,remember}:{plan:Plan,controls:Controls,r
     const timer=window.setInterval(()=>{
       const second=Math.floor(run.elapsed/1000)
       run.tick(performance.now())
+      if(run.finish)record.finish(tutor)
       if(run.finish || second!==Math.floor(run.elapsed/1000)) refresh()
     },200)
     function input(e:KeyboardEvent){
@@ -96,22 +112,24 @@ export function Practice({plan,controls,remember}:{plan:Plan,controls:Controls,r
       const now=performance.now()
       run.press(e.shiftKey?key:key.toLowerCase(),now)
       if(run.finish!=='時間終了'){
+        record.key(key,!run.wrong,run.completed!==before)
         tutor.attempt(!run.wrong,now)
         if(run.completed!==before&&!run.finish)tutor.begin(run.current,selected,now)
       }
+      if(run.finish)record.finish(tutor,now)
       audio.play(run.wrong?'miss':run.completed!==before?'strike':'spark')
       if(run.completed!==before) peek(false)
       refresh()
     }
     if(!ime) window.addEventListener('keydown',input)
     return ()=>{window.clearInterval(timer);window.removeEventListener('keydown',input)}
-  },[run,level,paused,finish,ime,temporary,tutor,selected])
+  },[run,level,paused,finish,ime,temporary,tutor,selected,record])
   if(extra)return <div className="playing"><Recommended course={extra} home={controls.home}/></div>
   if(finish){
     const pool=!ime?plan.pool.filter(ko=>/^[가-힣]$/.test(ko)).map(ko=>({id:ko,ko,ja:'',category:'音節'})):[]
     return <>
       <Results plan={plan} run={run} controls={controls}/>
-      {!!pool.length&&<Reflection tutor={tutor} pool={pool} start={(items,reasons)=>practice({items,reasons,count:items.length,pool})}/>}
+      {pool.length?<Reflection record={record} tutor={tutor} pool={pool} start={(items,reasons)=>practice({items,reasons,count:items.length,pool})}/>:<HistoryButton record={record}/>}
     </>
   }
   const key=run.code[offset]
@@ -123,8 +141,10 @@ export function Practice({plan,controls,remember}:{plan:Plan,controls:Controls,r
     <section className="round">
       <div className="toolbar">
         <b>{plan.name}</b>{paused && <Controls/>}
-        <button onClick={()=>{run.pause(performance.now());refresh()}}>{paused?'▶ 再開':'Ⅱ 一時停止'}</button>
-        <button onClick={()=>{run.stop(performance.now());refresh()}}>終了</button>
+        <button onClick={()=>{run.pause(performance.now());if(run.finish)record.finish(tutor);refresh()}}>{paused?'▶ 再開':'Ⅱ 一時停止'}</button>
+        <button onClick={()=>{run.stop(performance.now())
+          if(run.finish==='時間終了'||(!run.limit&&!count))record.finish(tutor)
+          refresh()}}>終了</button>
       </div>
       <div className="score">
         <span>完了 <b>{completed}{count?' / '+count:''}問</b></span>
@@ -134,7 +154,7 @@ export function Practice({plan,controls,remember}:{plan:Plan,controls:Controls,r
       </div>
       {paused && <article><h2>ひと休み</h2>再開すると、続きから練習できます。</article>}
       <div hidden={paused}>
-        {ime?<Word key={completed-Number(run.graded!==null)} run={run} refresh={refresh}/>:<>
+        {ime?<Word record={record} key={completed-Number(run.graded!==null)} run={run} refresh={refresh}/>:<>
           <HintBar recall={syllables} level={level} choose={n=>{change(n);choose(n);peek(false);remember(n)}} temporary={recall?tutor.manual:temporary} toggle={toggle}/>
           <article>
             <div className="target">
