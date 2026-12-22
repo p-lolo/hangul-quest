@@ -83,7 +83,7 @@ function Outcome({run,before,book,jump,review,map}:{review:()=>void,map:()=>void
     {unlocked>=0?<p className="celebrate">解放！ {cities[Math.floor(unlocked/5)].name}　{code(unlocked)} {route[unlocked].name}</p>:
       !complete && <p>{next.message}</p>}
     <div className="actions">
-      {target!==i && <button onClick={()=>jump(i)}>もう一度</button>}
+      {(target!==i || destination==='旅行マップ') && <button onClick={()=>jump(i)}>もう一度</button>}
       {!!run.missed.size && <button className="mint" onClick={review}>この{run.missed.size}問だけもくもく練習</button>}
       <button className="onward" onClick={()=>destination==='旅行マップ'?map():jump(target)}>次へ　{destination} →</button>
     </div>
@@ -106,9 +106,10 @@ export function Adventure({book,setBook,home,direct,hint,saved,airport}:{airport
   function finish(run:Guided){
     const next=update(book,run.course.stage!,grade(run))
     setBook(next,persist(next))
+    if(locationOf(next)>locationOf(book))return 'unlock' as const
   }
   return <main className={game?"journey voyage playing":"journey voyage"} onClickCapture={e=>{
-    if(e.detail && e.target instanceof HTMLElement) e.target.closest('button')?.blur()
+    if(e.detail && !(e.target instanceof Element && e.target.closest('[aria-haspopup]')) && e.target instanceof HTMLElement) e.target.closest('button')?.blur()
   }}>
     {review && <Play key="review" course={review} level={reviewHint} choose={adjust} city={city}
       start={()=>{}} home={()=>revisit(null)} finish={()=>revisit(null)} returning/>}

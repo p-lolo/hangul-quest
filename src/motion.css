@@ -1,0 +1,88 @@
+/* The transform origin of each zero-size wrapper is the sprite's ground anchor. */
+.caster,.partner,.enemy{position:absolute;transform-origin:0 0}
+.passenger{transform-origin:50% 87%}
+.passenger:after,.wizard:after{
+ content:"";position:absolute;left:74%;top:51%;width:13%;aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(#fffde2 5%,#ffec67aa 33%,transparent 70%);filter:drop-shadow(0 0 6px #ffe18f)
+}
+.sky:not([data-pose="0"]) .wizard:after{display:none}
+.sky[data-city="1"][data-action=rest] .case:after{
+ content:"";position:absolute;left:42%;top:16%;width:12%;height:4%;transform:skew(-34deg);
+ border-radius:50%;box-shadow:0 0 9px 3px #86ffff;background:#9bffeb88
+}
+.breeze{position:absolute;inset:20% 0 0;overflow:hidden}
+.breeze i{position:absolute;top:65%;left:8%;width:2.7cqh;aspect-ratio:1;background:#fff9b5;clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%)}
+.breeze i:nth-child(2){left:41%;top:39%;animation-delay:-2s}
+.breeze i:nth-child(3){left:62%;top:82%;animation-delay:-3.5s}
+.breeze i:last-child{left:90%;top:44%;animation-delay:-1s}
+[data-city="1"] .breeze i{background:#c0fffa}
+[data-city="2"] .breeze i{background:#ffbad0;clip-path:none;border-radius:90% 10%}
+@media(prefers-reduced-motion:no-preference){
+ .passenger,.sky[data-action=rest] .caster{animation:breathe 3.7s ease-in-out infinite}
+ .passenger:after,.wizard:after{animation:gleam 2.1s ease-in-out infinite}
+ .partner{animation:hoverPet 2.65s ease-in-out infinite}
+ .partner.help{animation:leap .48s ease-out}
+ .sky[data-action=finish] .partner{animation:joy .48s ease-in-out 2}
+ .sky[data-action=finish] .caster{animation:joy .72s ease-out}
+ .sky[data-action=strike] .caster{animation:lunge .32s ease-out}
+ .lounge .mascot{animation:floatPet 3.1s ease-in-out infinite alternate}
+ .sky[data-city="0"][data-action=rest] .enemy{animation:lid 3.2s ease-in-out infinite}
+ .sky[data-city="1"][data-action=rest] .case:after{animation:lamp 2.7s steps(3) infinite}
+ .sky[data-city="2"][data-action=rest] .enemy{animation:squish 1.75s ease-in-out infinite}
+ .enemy.hurt{animation:kick .31s ease-out}
+ .sky[data-city="1"] .enemy.hurt{animation-timing-function:steps(5)}
+ .sky[data-city="2"] .enemy.hurt{animation:splat .33s ease-out}
+ .enemy.defeated{animation:fall .55s ease-out forwards}
+ .breeze i{animation:drift 5.3s ease-in-out infinite}
+ [data-city="2"] .breeze i{animation-name:petal}
+ [data-shake=true] .sky[data-action=strike] .arena{animation:shake .19s ease-out}
+ @keyframes breathe{50%{scale:1.006 .982}}
+ @keyframes gleam{0%,100%{opacity:.14;scale:.75}50%{opacity:1;scale:1.45}}
+ @keyframes hoverPet{50%{translate:0 -6cqh;rotate:2deg}}
+ @keyframes leap{45%{translate:24cqh -13cqh;rotate:6deg}}
+ @keyframes joy{50%{translate:0 -7cqh;rotate:-3deg}}
+ @keyframes lunge{45%{translate:6cqh 0;rotate:3deg}}
+ @keyframes lid{0%,68%,100%{transform:none}75%,88%{transform:rotate(-3deg) scaleY(1.04)}81%{transform:rotate(2deg)}}
+ @keyframes lamp{50%{opacity:.12}}
+ @keyframes squish{50%{transform:scale(1.05,.92)}}
+ @keyframes kick{40%{transform:translateX(7cqh) rotate(8deg)}}
+ @keyframes splat{40%{transform:translateX(5cqh) scale(1.14,.78)}}
+ @keyframes fall{35%{translate:6cqh -4cqh}100%{opacity:.68;translate:4cqh 0}}
+ @keyframes drift{0%,100%{opacity:0}50%{opacity:.9}to{translate:4cqh -25cqh}}
+ @keyframes petal{from{translate:0 -45cqh;opacity:0}50%{opacity:1}to{translate:18cqh 38cqh;rotate:220deg;opacity:0}}
+ @keyframes shake{35%{translate:3px}70%{translate:-2px}}
+}
+[data-hidden] .quest *,[data-hidden] .quest *:after,.sky[data-paused=true] *,.sky[data-paused=true] *:after,.quest:has(dialog[open]) .sky *{animation-play-state:paused!important}
+.quest[data-motion=false] *,.quest[data-motion=false] *:after,.quest[data-effects="2"] .arena *,.quest[data-effects="2"] .arena *:after{animation:none!important;transition:none!important}
+.quest:is([data-effects="1"],[data-effects="2"]) :is(.breeze,.bolt,.burst,.glow,.ally,.seal,.spell),[data-motion=false] :is(.bolt,.burst,.glow,.ally,.spell){display:none}
+.quest[data-effects="1"] .arena *,.quest[data-effects="1"] .arena *:after,.quest[data-effects="1"] .board kbd{animation:none!important}
+@media(prefers-reduced-motion:reduce){
+ .quest *,.quest *:after{animation:none!important;transition:none!important}
+ .quest :is(.breeze,.bolt,.burst,.glow,.ally,.seal,.spell){display:none}
+}
+.flight .combo{position:relative;min-width:11em;text-align:center;font-variant-numeric:tabular-nums}
+.combo span{position:absolute;bottom:0;left:0;height:3px;border-radius:4px;background:#ffe598}
+.sky[data-charge="3"] .combo{background:#533477;color:#fff2a1}
+.spell{position:absolute;inset:0;overflow:hidden;text-align:center;color:#fff6bc}
+.spell b{position:absolute;top:28%;left:50%;transform:translateX(-50%);font-size:clamp(16px,8cqh,36px);background:#342054e8;border:2px solid #ffe494;border-radius:28px;padding:.18em 1em;box-shadow:0 .16em #633873;z-index:1}
+.spell svg{position:absolute;left:50%;top:61%;width:73cqh;translate:-50% -50%;fill:#64257f80;stroke:#fff2a3;stroke-width:1.8;filter:drop-shadow(0 0 5px #f78deb)}
+.spell span,.comet{position:absolute;font-size:8cqh;text-shadow:0 2px #b66529,0 0 6px #ffbd37}
+.comet{font:normal 900 23cqh/1 system-ui;left:47%;top:46%;color:#ffec78;-webkit-text-stroke:.035em #fff}
+.comet:before{content:"";position:absolute;right:70%;width:42cqh;height:40%;top:33%;z-index:-1;background:linear-gradient(90deg,transparent,#f790de,#ffb670,#fff6bd);clip-path:polygon(0 36%,75% 0,100% 40%,85% 100%)}
+.comet.second{top:64%;font-size:14cqh}
+.ribbon{position:absolute;left:calc(26% + 12cqh);top:45%;width:30cqh;height:13cqh;rotate:-22deg;border-radius:50%;border-top:1.6cqh solid #ffdb43;filter:drop-shadow(0 0 3px #ff8b27);opacity:.85}
+[data-charge="3"] .ribbon{border-color:#ff9ae1;box-shadow:0 -1cqh #ffed94}
+@media(prefers-reduced-motion:no-preference){
+ .spell b{animation:banner .88s ease-out both}
+ .spell svg{animation:drawStar .85s ease-out both}
+ .spell span{animation:dust .64s ease-out both}
+ .comet{animation:meteor .52s .14s ease-in both}
+ .comet.second{animation-delay:.25s}
+ .board kbd[data-pressed]{animation:pressKey .14s ease-out}
+ @keyframes banner{0%{opacity:0;translate:0 1cqh}15%,76%{opacity:1}100%{opacity:0;translate:0 -3cqh}}
+ @keyframes drawStar{0%{scale:.3;opacity:0;rotate:-40deg}30%{scale:1;opacity:1}100%{opacity:0;rotate:35deg}}
+ @keyframes meteor{0%{opacity:0;translate:-8vw -5cqh}35%{opacity:1}95%{opacity:1}100%{left:77%;opacity:0}}
+ @keyframes dust{0%{scale:.2;opacity:0}30%{opacity:1}to{translate:0 -13cqh;opacity:0}}
+ @keyframes pressKey{30%{translate:0 2px;box-shadow:none}}
+}
+[data-effects="2"] .board kbd[data-pressed]{animation:none!important}

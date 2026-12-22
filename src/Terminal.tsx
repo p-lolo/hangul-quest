@@ -1,3 +1,4 @@
+import {Controls} from './Options.tsx'
 import {advice,cleared,open,resume,stars,type RecordBook} from './progress.ts'
 import {cities,code,route} from './route.ts'
 
@@ -22,7 +23,7 @@ export function Terminal({book,visit,study,label}:{book:RecordBook,visit:Go,stud
     book[i]?advice(book,city).message:cities[city].name+' '+code(i)+' '+route[i].name+'から再開'
   return <main className="terminal" data-city={city}>
     <header className="sign"><b>✦ 한글 Quest</b><Railway city={city}/>
-      <b>★ {book.reduce((n,b)=>n+stars(b),0)} / 45</b></header>
+      <b>★ {book.reduce((n,b)=>n+stars(b),0)} / 45</b><div className="switches"><Controls/></div></header>
     <div className="platform">
       <div className="titlemark"><h1>한글 Quest</h1>
         <div>現在地　{cities[city].name}　·　<span lang="ko">{cities[city].ko}</span></div></div>
