@@ -39,3 +39,15 @@ it('keeps chronological order within recent group samples',()=>{
   expect(group.last).toBe('0000000111')
   expect(group.recent.length).toBe(20)
 })
+
+it('only compares the same difficulty and score version, including when guides match Encore',()=>{
+  const score={version:1,difficulty:'Hard' as const,points:0,max:1000,rank:'D',timeLoss:1000,mistakeLoss:0,misses:0}
+  const now={...example('2026-02-01',10,9),guide:6,score,fixed:example('2026-02-01',10,9).recall,recall:null}
+  const previous={...now,id:'previous',at:now.at-1,fixed:example('2026-01-31',10,7).recall}
+  const legacy={...previous,score:undefined}
+  const otherVersion={...previous,score:{...score,version:2}}
+  const otherDifficulty={...previous,score:{...score,difficulty:'Normal' as const}}
+  expect(comparison(now,[legacy,otherVersion,otherDifficulty])).toContain('初回')
+  expect(comparison(now,[legacy,previous])).toContain('前回 7/10 → 今回 9/10')
+  expect(comparison({...now,score:undefined},[previous])).toContain('初回')
+})

@@ -1,3 +1,4 @@
+import {rank,scoreVersion,type AdventureScore,type Difficulty} from './adventureScore.ts'
 import {groups,type Stat,type Tutor} from './learning.ts'
 
 export type Counts=Pick<Stat,'n'|'ok'|'solo'|'help'|'time'> // time は初動の合計 ms
@@ -26,8 +27,24 @@ export type Entry={
   correct:number // 初回正解問題数
   fixed:Segment|null
   recall:Segment|null
+  score?:AdventureScore // 旧履歴と冒険以外は項目自体を持たない
 }
-export type Receipt={entry:Entry|null,saved:boolean}
+export type Receipt={entry:Entry|null,saved:boolean,previousBest?:AdventureScore}
+
+// Each completion stores just one score. Derive the best from that same record so
+// removing history, importing a backup and completing in other tabs stay in sync.
+export function bestFor(entries:Entry[],stage:number,difficulty:Difficulty){
+  let best:AdventureScore|undefined
+  for(const e of entries){
+    const score=e.score
+    if(e.kind!=='冒険'||e.stage!==stage||e.review||score?.difficulty!==difficulty||
+      score.version!==scoreVersion||!score.max)continue
+    // The same stage may draw a different number of syllables on replay.
+    if(!best||score.points*best.max>best.points*score.max)best=score
+  }
+  return best
+}
+
 export const historyPrefix='quest.history.v1.'
 const maxRows=20000
 const idPattern=/^[0-9a-f]{32}$/
@@ -73,8 +90,22 @@ function validateSegment(s:Segment){
   }
   requireValid(initial===s.n&&vowels===s.n&&final<=s.n)
 }
+function validateScore(e:Entry,score:AdventureScore,hits:number){
+  requireValid(shape(score,'difficulty version points max rank misses timeLoss mistakeLoss'))
+  const {difficulty,version,points,max,misses,timeLoss,mistakeLoss}=score
+  const segment=e.recall??e.fixed
+  requireValid(e.kind==='冒険'&&!e.review&&!e.ime&&segment!==null&&version===scoreVersion)
+  requireValid((difficulty==='Easy'&&e.guide===1&&segment.help===segment.n)||
+    (difficulty==='Normal'&&e.guide===7)||(difficulty==='Hard'&&e.guide===6&&segment.help===0))
+  requireValid(count(max)&&max===100*segment.n&&count(points,max)&&score.rank===rank(points,max))
+  requireValid(count(timeLoss,max)&&count(mistakeLoss,max)&&points+timeLoss+mistakeLoss===max)
+  const missedLetters=segment.n-segment.ok
+  requireValid(count(misses,hits-2*segment.n)&&misses>=missedLetters&&(misses===0)===(missedLetters===0))
+  requireValid(mistakeLoss<=20*misses&&max-points>=20*missedLetters)
+}
 function validate(e:Entry){
-  requireValid(shape(e,'id at day kind stage scope review ime guide active keys completed correct fixed recall'))
+  const fields='id at day kind stage scope review ime guide active keys completed correct fixed recall'
+  requireValid(shape(e,e?.score===undefined?fields:fields+' score'))
   requireValid(typeof e.id==='string'&&idPattern.test(e.id)&&typeof e.scope==='string'&&/^[a-f0-9]{16}$/.test(e.scope))
   requireValid(count(e.at,253402214399999)&&typeof e.day==='string'&&/^\d{4}-\d\d-\d\d$/.test(e.day))
   const day=Date.parse(e.day+'T00:00:00Z')
@@ -84,7 +115,7 @@ function validate(e:Entry){
   requireValid(typeof e.review==='boolean'&&typeof e.ime==='boolean'&&count(e.guide,7)&&count(e.active,1e12))
   requireValid(count(e.completed)&&e.completed>0&&count(e.correct,e.completed))
   if(e.ime){
-    requireValid((e.kind==='単語の冒険'||e.kind==='フリープレイ')&&e.keys===null&&e.fixed===null&&e.recall===null&&[0,1,6].includes(e.guide))
+    requireValid(e.score===undefined&&(e.kind==='単語の冒険'||e.kind==='フリープレイ')&&e.keys===null&&e.fixed===null&&e.recall===null&&[0,1,6].includes(e.guide))
   }else{
     requireValid(e.kind!=='単語の冒険'&&e.keys!==null&&object(e.keys))
     let hits=0
@@ -96,6 +127,7 @@ function validate(e:Entry){
     if(e.recall!==null)validateSegment(e.recall)
     requireValid(hits>=e.completed&&hits>=2*((e.fixed?.n??0)+(e.recall?.n??0)))
     requireValid(!e.guide||(e.guide===7?e.fixed===null:e.recall===null))
+    if(e.score!==undefined)validateScore(e,e.score,hits)
   }
 }
 function parse(text:string):Entry[]{
@@ -198,6 +230,7 @@ type Setup={
 export class HistoryRun implements Receipt{
   entry:Entry|null=null
   saved=true
+  previousBest?:AdventureScore
   private active=0
   private since:number|null=null
   private base:Pick<Entry,'kind'|'guide'|'review'|'stage'|'scope'|'ime'|'keys'>
@@ -234,7 +267,7 @@ export class HistoryRun implements Receipt{
     this.completed++
     if(ok)this.correct++
   }
-  finish(tutor?:Tutor,now=performance.now(),date=new Date()){
+  finish(tutor?:Tutor,now=performance.now(),date=new Date(),score?:AdventureScore){
     if(this.entry||!this.completed)return
     this.running(false,now)
     const fixed=segment(tutor?.session.fixed)
@@ -245,8 +278,12 @@ export class HistoryRun implements Receipt{
     const keys=this.base.keys&&Object.fromEntries(Object.entries(this.base.keys).sort())
     this.entry={...this.base,keys,id:unique(),at:+date,day,completed:this.completed,correct:this.correct,
       active:Math.round(this.active),fixed,recall}
+    if(score?.max)this.entry.score={...score}
     try{
       validate(this.entry)
+      if(this.entry.score&&this.entry.stage!==null){
+        this.previousBest=bestFor(readHistory(),this.entry.stage,this.entry.score.difficulty)
+      }
       // Unique immutable keys, so completing another tab never overwrites this one.
       localStorage.setItem(historyPrefix+this.entry.id,envelope([this.entry]))
     }catch{this.saved=false}

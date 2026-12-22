@@ -146,7 +146,7 @@ export class Tutor {
       if(level!==6)this.reveal()
     }
   }
-  private reveal(){
+  reveal(){
     for(const part of this.elements)if(part.end>this.offset)this.assisted.add(part.role)
   }
   setManual(open:boolean){
@@ -156,10 +156,10 @@ export class Tutor {
   wait(now:number){
     return this.stage>=3 || this.stopped!==null || !this.elements.length?Infinity:this.hintAt+2000*(this.stage+1)-now
   }
-  tick(now:number){
+  tick(now:number,mark=true){
     if(this.stopped!==null || !this.elements.length)return
     this.stage=stageAt(now-this.hintAt)
-    if(this.stage)this.reveal()
+    if(this.stage&&mark)this.reveal()
   }
   pause(state:boolean,now:number){
     if(state && this.stopped===null)this.stopped=now
@@ -169,10 +169,10 @@ export class Tutor {
       this.stopped=null
     }
   }
-  attempt(ok:boolean,now:number){
+  attempt(ok:boolean,now:number,checkClock=true){
     const part=this.elements.find(p=>this.offset<p.end)
     if(!part || this.stopped!==null)return
-    if(this.mode==='recall')this.tick(now)
+    if(this.mode==='recall'&&checkClock)this.tick(now)
     if(this.tries)this.gap+=now-this.last
     this.last=now
     this.tries++

@@ -1,0 +1,91 @@
+/* Railway tickets below the map. All three remain in reach before boarding. */
+.voyage .atlas{overflow-x:clip} /* The spinning boss halo can extend past a narrow viewport. */
+.atlas .stop small span{white-space:nowrap}
+.stationMap{
+  display:flex;
+  min-width:0;
+  flex-direction:column;
+}
+.stationMap .mapArt{flex:1;margin:0;overflow:clip}
+.stationMap .mapKey{bottom:4%}
+.stationMap .mapKey>*{z-index:2}
+.voyage .atlas .stationMap .tripOptions{
+  position:static;
+  display:grid;
+  padding:8px 1.6vw clamp(13px,1.9dvh,24px);
+  gap:clamp(10px,1.5dvh,24px);
+  background:linear-gradient(#151136,#14102c);
+  font-size:clamp(13px,min(1.94dvh,1.23vw),21px);
+  justify-content:stretch;
+}
+.ticketModes,.boarding{display:flex;align-items:center;gap:clamp(8px,1vw,20px)}
+.ticketModes{align-items:stretch}
+#timingNote{color:#fff3cf;text-wrap:balance}
+.stationMap .tripOptions .ticketModes label{
+  --trim:#98eedf;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  text-align:center;
+  position:relative;
+  cursor:pointer;
+  font-weight:700;
+  background:linear-gradient(120deg,#292349,#181134);
+  border-radius:8px 18px;
+  border:1px solid #8d7791;
+  padding:.43em .25em;
+  line-height:1.48;
+  color:#fff4d6;
+  box-shadow:inset 0 0 0 3px #1c1131,inset 0 0 0 4px #655573;
+}
+.stationMap .tripOptions .ticketModes [data-mode=Normal]{--trim:#ffda7e}
+.stationMap .tripOptions .ticketModes [data-mode=Hard]{--trim:#ffabd4}
+.stationMap .ticketModes input{
+  appearance:none;
+  font-size:.7em;
+  width:.94em;
+  height:.94em;
+  border-radius:100%;
+  outline:1px solid var(--trim);
+  border:2px solid #271537;
+  margin-right:.6em;
+  vertical-align:.04em;
+}
+.stationMap .ticketModes label>span:first-of-type{
+  color:var(--trim);
+  font:700 1.42em/1.2 QuestKR,Round,sans-serif;
+}
+.ticketGuide{display:flex;flex:1;flex-direction:column;text-wrap:balance}
+.ticketGuide>span:first-child{display:grid;place-items:center;flex:1}
+.ticketModes .stageBest{
+  border-top:1px dashed #b88d61;
+  margin:.3em .48em 0;
+  padding-top:.16em;
+  color:#e9dff8;
+}
+.ticketModes .stageBest b{color:var(--trim);white-space:nowrap}
+.stationMap .tripOptions .ticketModes label:has(input:checked){
+  border-color:var(--trim);
+  background:radial-gradient(ellipse at 50% -40%,color-mix(in srgb,var(--trim) 30%,transparent),transparent 86%),#2a1634;
+  box-shadow:0 0 0 1px var(--trim),inset 0 0 0 3px #221131,inset 0 0 0 4px var(--trim),0 0 14px #ffbd5e52;
+}
+.stationMap .ticketModes input:checked{background:var(--trim)}
+.stationMap .ticketModes label:hover{filter:brightness(1.2)}
+.stationMap .ticketModes label:has(input:focus-visible){outline:3px solid white;outline-offset:3px}
+.voyage .stationMap .ticketModes input:focus-visible{outline:1px solid white;box-shadow:none}
+.boarding{justify-content:space-between;line-height:1.55}
+.boarding button{white-space:nowrap}
+@media(max-width:950px){
+  .voyage .stationMap .mapArt{flex:none;height:clamp(380px,min(71vw,66dvh),600px)}
+  .voyage .atlas .stationMap .tripOptions{font-size:clamp(12px,2vw,16px)}
+}
+@media(max-width:700px){
+  .voyage .atlas .stationMap .tripOptions{padding:12px}
+  .ticketModes{gap:10px}
+  .stationMap .tripOptions .ticketModes label{padding:.7em .35em}
+  .stationMap .ticketModes input{font-size:.81em;margin-right:.36em}
+  .stationMap .ticketModes label>span:first-of-type{font-size:1.23em}
+  .ticketModes .stageBest b{display:block}
+  .ticketModes .stageBest{margin:.4em .1em 0}
+  .boarding{flex-direction:column;text-align:center}
+}

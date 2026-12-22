@@ -35,6 +35,7 @@ async function firstStage(page:Page,roll:number){
   // Hold the artwork for assertions without depending on the compositor's clock.
   await page.addStyleTag({content:'.cutin,.cutin *{animation-play-state:paused!important}'})
   await page.getByRole('button',{name:'アドベンチャー'}).click()
+  await page.getByRole('button',{name:'冒険を続ける'}).click()
   await expect(page.locator('.flight')).toContainText('1-1')
 }
 

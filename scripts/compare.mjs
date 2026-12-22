@@ -23,6 +23,7 @@ async function capture(root,name){
     await shot('01-map',500)
     await page.reload()
     await button('アドベンチャー')
+    if(await page.locator('.ticketModes').count())await button('冒険を続ける')
     await shot('02-word',500)
     for(const [i,key] of [...keys].entries()){
       await page.keyboard.press(key===' '?'Space':/[A-Z]/.test(key)?'Shift+Key'+key:key)

@@ -21,6 +21,7 @@ test('settings preserve pause, position, focus and a corrupt options record cann
   },{storage,optionsKey,save})
   await page.reload()
   await click(page,'アドベンチャー')
+  await page.getByRole('button',{name:'冒険を続ける'}).click()
   const hp=await page.locator('meter').getAttribute('value')
   await click(page,'一時停止')
   const button=page.locator('[aria-haspopup]')
@@ -45,6 +46,7 @@ test('finish on the 30th hit after a miss, without duplicate effects on resume',
   await page.setViewportSize({width:1280,height:720})
   await page.goto('./')
   await click(page,'アドベンチャー')
+  await page.getByRole('button',{name:'冒険を続ける'}).click()
   await page.evaluate(()=>document.fonts.ready)
   const y=(await page.locator('kbd').first().boundingBox())!.y
   await send(page,keys.slice(0,30))
@@ -106,6 +108,7 @@ test('9 and 10 characters keep the same size and R position at full HD',async({p
 test('rapid input creates one assist per streak, reduced motion keeps the sprite anchored',async({page})=>{
   await page.goto('./')
   await click(page,'アドベンチャー')
+  await page.getByRole('button',{name:'冒険を続ける'}).click()
   const actors=await page.evaluate(async keys=>{
     const instances=new Set()
     for(const k of keys){
@@ -133,6 +136,7 @@ test('saved sound needs a gesture, playback denial never prevents typing',async(
   await page.goto('./')
   await click(page,'音を開始')
   await click(page,'アドベンチャー')
+  await page.getByRole('button',{name:'冒険を続ける'}).click()
   await expect(page.locator('.resumeAudio')).toBeVisible()
   await send(page,'rhdgkd')
   await expect(page.locator('meter')).toHaveAttribute('value','57')
@@ -141,6 +145,7 @@ test('saved sound needs a gesture, playback denial never prevents typing',async(
 test('one enemy for every frame of a burst, including consecutive syllable hits',async({page})=>{
   await page.goto('./')
   await click(page,'アドベンチャー')
+  await page.getByRole('button',{name:'冒険を続ける'}).click()
   const frames=await page.evaluate(async keys=>{
     const seen=[]
     for(const k of keys){
@@ -161,6 +166,7 @@ test('clear sequence awards the current two stars and keeps the next stage acces
   await page.setViewportSize({width:2552,height:1313})
   await page.goto('./')
   await click(page,'アドベンチャー')
+  await page.getByRole('button',{name:'冒険を続ける'}).click()
   // Three missed positions out of 63 earn two stars.
   await send(page,' r h d'+keys.slice(3))
   await expect(page.locator('.medal')).toHaveCount(2)
@@ -179,6 +185,7 @@ test('reduced motion gives an immediate still result and quiet study ends withou
   await page.setViewportSize({width:2534,height:1319})
   await page.goto('./')
   await click(page,'アドベンチャー')
+  await page.getByRole('button',{name:'冒険を続ける'}).click()
   await send(page,keys)
   await expect(page.locator('.medal')).toHaveCount(3)
   await expect(page.locator('.medal').last()).toHaveCSS('animation-name','none')

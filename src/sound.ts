@@ -153,7 +153,7 @@ class Mixer{
     const note=this.instruments.instrument('card',this.out.effectsVolume,now,1,this.keyShift)
     flourish(note,card,win)
   }
-  play(cue:Cue){
+  play(cue:Cue,points?:number){
     if(!this.ctx||!this.instruments||!this.out||this.prefs.muted||document.hidden)return
     const key=cue==='spark'||cue==='soft'
     if(!this.prefs.master || (key ? !this.prefs.keys || this.prefs.key===2 : !this.prefs.effectsVolume))return
@@ -167,7 +167,8 @@ class Mixer{
     const rapid=at-this.last<.08
     this.last=at
     this.priority=priority
-    const note=this.instruments.instrument(key?'key':'event',key?this.out.keys:this.out.effectsVolume,at,this.scene===4?.57:1,this.keyShift)
+    const strength=points===undefined?1:.52+.48*points/100
+    const note=this.instruments.instrument(key?'key':'event',key?this.out.keys:this.out.effectsVolume,at,this.scene===4?.57:strength,this.keyShift)
     signal(note,cue,rapid)
   }
   preview(bus:Bus){

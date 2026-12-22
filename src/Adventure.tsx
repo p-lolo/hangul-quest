@@ -1,7 +1,7 @@
 import {useState} from 'react'
 import {Railway,locationOf} from './Terminal.tsx'
 import {Play} from './GuideGame.tsx'
-import {levels} from './Hints.tsx'
+import type {Difficulty} from './adventureScore.ts'
 import {cities,code,courseFor,route} from './route.ts'
 import {advice,cleared,earned,grade,open,percent,persist,resume,stars,update,type RecordBook} from './progress.ts'
 import type {Course,Guided} from './guided.ts'
@@ -45,18 +45,33 @@ function Outcome({run,before,book,jump,review,map,reviewUnsaved}:{reviewUnsaved:
   </div>
 }
 
+const difficultyKey='quest.difficulty.v1'
+function preferredDifficulty():Difficulty{
+  try{
+    const value=localStorage.getItem(difficultyKey)
+    if(value==='Easy'||value==='Hard')return value
+  }catch{ /* Private storage can be unavailable. */ }
+  return 'Normal'
+}
+
 export function Adventure({book,setBook,home,direct,hint,saved,airport}:{airport:()=>void,book:RecordBook,setBook:(b:RecordBook,ok:boolean)=>void,
   home:()=>void,direct:boolean,hint:number,saved:boolean}){
-  const [city,select]=useState(()=>locationOf(book))
+  const [city,select]=useState(()=>direct?Math.floor(resume(book)/5):locationOf(book))
   const [review,revisit]=useState<Course|null>(null)
   const [returned,setReturned]=useState(false)
   const [reviewUnsaved,warn]=useState(false)
   const [reviewHint,adjust]=useState(hint)
-  const [level,choose]=useState(hint)
-  const [game,set]=useState<{course:Course,id:number,before:RecordBook}|null>(()=>direct?
-    {course:courseFor(resume(book),!book[0]),id:1,before:book}:null)
+  const [difficulty,setDifficulty]=useState(preferredDifficulty)
+  const level={Easy:1,Normal:7,Hard:6}[difficulty]
+  const [game,set]=useState<{course:Course,id:number,before:RecordBook}|null>(null)
+  const [retry,setRetry]=useState<number|null>(null)
+  function choose(value:Difficulty){
+    setDifficulty(value)
+    try{localStorage.setItem(difficultyKey,value)}catch{ /* Keep the selection for this visit. */ }
+  }
   function jump(i:number){
     if(!open(book,i)) return
+    setRetry(null)
     setReturned(false)
     warn(false)
     select(Math.floor(i/5))
@@ -67,26 +82,27 @@ export function Adventure({book,setBook,home,direct,hint,saved,airport}:{airport
     setBook(next,persist(next))
     if(locationOf(next)>locationOf(book))return 'unlock' as const
   }
+  function returnToMap(){
+    if(game&&locationOf(book)>locationOf(game.before))select(locationOf(book))
+    set(null)
+  }
   return <main className={game?"journey voyage playing":"journey voyage"} onClickCapture={e=>{
     if(e.detail && !(e.target instanceof Element && e.target.closest('[aria-haspopup]')) && e.target instanceof HTMLElement) e.target.closest('button')?.blur()
   }}>
     {review && <Play key="review" course={review} level={reviewHint} choose={adjust} city={city}
       start={()=>{}} home={()=>revisit(null)} finish={(_run,ok)=>{warn(!ok);revisit(null)}} returning/>}
-    {game?<div hidden={!!review} data-returned={returned}><Play key={game.id} course={game.course} level={level} choose={choose} start={()=>jump(game.course.stage!)}
-      home={()=>set(null)} finish={finish} report={run=><Outcome reviewUnsaved={reviewUnsaved} run={run} before={game.before} book={book} jump={jump}
-        map={()=>set(null)} review={()=>{
+    {game?<div hidden={!!review} data-returned={returned}><Play key={game.id} course={game.course} level={level} choose={()=>{}}
+      onDifficulty={()=>{setRetry(game.course.stage!);set(null)}} start={()=>jump(game.course.stage!)}
+      home={returnToMap} finish={finish} report={run=><Outcome reviewUnsaved={reviewUnsaved} run={run} before={game.before} book={book} jump={jump}
+        map={returnToMap} review={()=>{
           setReturned(true)
-          adjust(level)
+          adjust(hint)
           revisit({items:[...run.missed.keys()],count:run.missed.size,review:true})
         }}/>}/></div>:
       <>
         <header><strong>한글 Quest　旅行マップ</strong><button onClick={home}>ホームへ戻る</button></header>
-        <MapView book={book} city={city} select={select} jump={jump} airport={airport}/>
-        <div className="tripOptions">
-          <label>開始時のヒント　<select value={level} onChange={e=>choose(Number(e.target.value))}>
-            {[...levels,"思い出す（時間でヒント）"].map((name,i)=><option key={name} value={i+1}>{i+1} {name}</option>)}</select></label>
-          <button onClick={()=>jump(resume(book))}>冒険を続ける　{code(resume(book))} →</button>
-        </div>
+        <MapView book={book} city={city} select={value=>{setRetry(null);select(value)}} jump={jump} airport={airport}
+          retry={retry} difficulty={difficulty} choose={choose}/>
       </>}
     {!saved && <footer role="status">このブラウザでは記録を保存できません。ページを閉じるまで遊べます。</footer>}
   </main>

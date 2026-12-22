@@ -52,6 +52,7 @@ test('shortage links directly to the suggested stage',async({page})=>{
   await legacy(page,[100,90,70,70])
   await expect(page.locator('.pass').first()).toContainText('あと★1。1-3で90%')
   await press(page,'アドベンチャー')
+  await page.getByRole('button',{name:'冒険を続ける'}).click()
   await expect(page.locator('.flight')).toContainText('1-3')
 })
 test('completed itinerary keeps last city and lets you revisit any city',async({page})=>{
@@ -65,6 +66,7 @@ test('completed itinerary keeps last city and lets you revisit any city',async({
 test('one review per missed question, exact return, no second award or forced review',async({page})=>{
   await page.goto('./')
   await press(page,'アドベンチャー')
+  await page.getByRole('button',{name:'冒険を続ける'}).click()
   const first=await page.locator('.phrase').getAttribute('aria-label')
   for(let n=0;n<5;n++){
     const ko=await page.locator('.phrase').getAttribute('aria-label')
@@ -92,6 +94,7 @@ for(const [width,height] of [[1280,720],[1366,768],[1920,1080],[2560,1080]]){
     await page.goto('./')
     await expect(page.locator('.more').last()).toBeInViewport({ratio:1})
     await press(page,'アドベンチャー')
+    await page.getByRole('button',{name:'冒険を続ける'}).click()
     await expect(page.locator('.battle .cue')).toHaveCount(0)
     for(const ko of ['공항','여권','안녕하세요','감사합니다','한국에 여행하러 왔어요.']){
       await expect(page.locator('.phrase')).toHaveAttribute('aria-label',ko)

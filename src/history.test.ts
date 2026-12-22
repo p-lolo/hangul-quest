@@ -1,5 +1,6 @@
 import {afterEach,beforeEach,expect,it,vi} from 'vitest'
-import {HistoryRun,clearHistory,exportHistory,historyPrefix,importHistory,previewHistory,readHistory} from './history.ts'
+import {ScoreRun,type Difficulty} from './adventureScore.ts'
+import {HistoryRun,bestFor,clearHistory,exportHistory,historyPrefix,importHistory,previewHistory,readHistory} from './history.ts'
 import {Tutor} from './learning.ts'
 import {toKeys} from './hangul.ts'
 
@@ -171,4 +172,86 @@ it('isolates a local corrupt batch without hiding good rounds, but rejects damag
   expect(store.get(broken)).toBe('{')
   clearHistory()
   expect(store.size).toBe(0)
+})
+
+
+function adventure(difficulty:Difficulty,delay=0,errors=0,stage=0){
+  const guide={Easy:1,Normal:7,Hard:6}[difficulty]
+  const run=new HistoryRun({...setup,guide,stage,goal:1})
+  const tutor=new Tutor(true)
+  const score=new ScoreRun(difficulty)
+  run.running(true,0)
+  score.running(true,0)
+  score.begin(3,0)
+  tutor.begin('한',guide,0)
+  for(let i=0;i<errors;i++){
+    run.key('x',false,false)
+    tutor.attempt(false,i)
+    score.miss()
+  }
+  for(const k of 'gks'){
+    run.key(k,true,k==='s')
+    tutor.attempt(true,delay+100)
+  }
+  score.complete(delay+100)
+  run.finish(tutor,delay+100,new Date(),score.result())
+  return run
+}
+
+it('keeps zero point self-recall and assisted full marks independent of difficulty and rank',()=>{
+  const zero=adventure('Hard',6500)
+  expect(zero.saved).toBe(true)
+  expect(zero.previousBest).toBeUndefined()
+  expect(zero.entry).toMatchObject({score:{rank:'D',points:0,max:100,timeLoss:100},fixed:{solo:1,ok:1,help:0},recall:null})
+  expect(adventure('Easy').entry).toMatchObject({score:{rank:'SSS'},fixed:{solo:0,ok:1,help:1}})
+  expect(adventure('Normal',2400).entry).toMatchObject({score:{points:100},recall:{solo:0,ok:1,help:1}})
+  expect(adventure('Normal',0,5).entry).toMatchObject({score:{points:0,misses:5,mistakeLoss:100},recall:{n:1,ok:0,solo:0}})
+  const rows=readHistory()
+  expect(rows).toHaveLength(4)
+  expect(bestFor(rows,0,'Hard')).toEqual(zero.entry!.score)
+  expect(bestFor(rows,1,'Hard')).toBeUndefined()
+  expect(adventure('Hard',0,1,1).previousBest).toBeUndefined()
+  const better=adventure('Hard',0,1)
+  expect(better.previousBest).toEqual(zero.entry!.score)
+  expect(adventure('Hard',0,1).previousBest).toEqual(better.entry!.score)
+  expect(adventure('Hard',0,2).previousBest).toEqual(better.entry!.score)
+  expect(bestFor(readHistory(),0,'Hard')).toMatchObject({rank:'A',points:80})
+  const e=better.entry!
+  const more={...e,score:{...e.score!,points:150,max:200,rank:'B'}}
+  const otherVersion={...e,score:{...e.score!,version:2,points:100,rank:'SSS'}}
+  expect(bestFor([more,otherVersion,e],0,'Hard')).toEqual(e.score)
+})
+
+it('round trips Encore and scored JSON together, rejecting malformed or conflicting scores',()=>{
+  const old=complete()
+  const legacyJSON=exportHistory()
+  const round=adventure('Hard',0,2)
+  const row=round.entry!
+  const score=row.score!
+  const mixed=exportHistory()
+  clearHistory()
+  expect(importHistory(legacyJSON)).toBe(1)
+  expect(readHistory()[0]).toEqual(old.entry)
+  expect(readHistory()[0].score).toBeUndefined()
+  expect(previewHistory(mixed)).toEqual({add:1,duplicates:1})
+  expect(importHistory(mixed)).toBe(1)
+  expect(importHistory(mixed)).toBe(0)
+  expect(bestFor(readHistory(),0,'Hard')).toEqual(score)
+  expect(exportHistory()).toEqual(mixed)
+  clearHistory()
+  expect(bestFor(readHistory(),0,'Hard')).toBeUndefined()
+  const broken=[{version:99},{difficulty:'easy'},{difficulty:'Normal'},{difficulty:'Easy'},
+    {points:-1},{points:60.5},{max:300},{timeLoss:1},{mistakeLoss:-1},{misses:1},
+    {rank:'SSS'},{misses:5},{points:100,rank:'SSS',mistakeLoss:0},{answer:'sensitive'}]
+  for(const bad of [...broken.map(part=>({...row,score:{...score,...part}})),{...row,review:true},
+    {...row,score:null},{...row,kind:'基礎レッスン'}]){
+    expect(()=>importHistory(JSON.stringify({version:1,count:2,entries:[old.entry,bad]}))).toThrow()
+    expect(readHistory()).toEqual([])
+  }
+  importHistory(mixed)
+  vi.spyOn(localStorage,'setItem').mockImplementation(()=>{throw Error('quota')})
+  const unsaved=adventure('Hard')
+  expect(unsaved.saved).toBe(false)
+  expect(unsaved.previousBest).toEqual(score)
+  expect(exportHistory()).toEqual(mixed)
 })
