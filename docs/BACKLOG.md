@@ -1,6 +1,6 @@
 # 開発バックログ
 
-タスク状態・優先度・依存の正本。HQ-番号は同番号の [GitHub Issue](https://github.com/p-lolo/hangul-quest/issues) に対応。横断作業は QA・MT・OPS・EN で連番を取り、ID は再利用しない。新規行にも目的、受入条件、根拠を残す。依存欄のカンマはすべて必要。提案同士の依存は採用を意味しない。
+タスク状態・優先度・依存の正本。HQ-番号は同番号の [GitHub Issue](https://github.com/p-lolo/hangul-quest/issues) に対応。横断作業は QA・MT・OPS・EN・AS で連番を取り、ID は再利用しない。新規行にも目的、受入条件、根拠を残す。依存欄のカンマはすべて必要。提案同士の依存は採用を意味しない。
 
 - **優先度**　P0 は情報漏えい・記録破損・進行不能などの最優先、P1 は主要な学習体験・回帰防止、P2 は改善、P3 は将来候補。完了分の P は当時の Issue 表記があれば維持し、それ以外は整理時の目安。
 - **状態**　Idea（未採用の着想）、Proposed（検討中）、Ready（着手可能）、In Progress（開発・レビュー中）、Blocked（阻害要因あり）、Done（受入と統合を確認）、Deferred（保留）、Rejected（不採用）。保留・不採用にも理由を残す。
@@ -10,14 +10,18 @@
 
 | ID | 段階 | P | 状態 | 根拠 | タイトル・概要 → 利用者への価値 | 受入条件・残件 | 依存 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| HQ-14 | Encore | P1 | In Progress | PO | 完了記録と分析 → 同条件の成長を見返す | 日別・面別と復習の分離、未計測、JSON復元・破損保護、1,000回、次の10問 | HQ-2, HQ-3, HQ-41 |
-| EN-01 | Encore | P1 | In Progress | PO | ロゴと7枚のカットイン → もう一度コンボを楽しむ | 顔・杖・問題を保ち30連続は音節で解放。抽選による成績差なし | HQ-40 |
-| EN-02 | Encore | P1 | In Progress | PO | 戦闘曲と7つの合図 → 音だけでも達成が伝わる | 拍同期と即時打鍵、最大音量・消音、通常とレアの比較試聴 | HQ-34, HQ-40 |
+| AS-01 | Adventure Score | P1 | In Progress | PO | 出発前の難易度選択 → 支援量を選ぶ | 初回 Normal、復元、選び直し、練習設定保持 | HQ-14 |
+| AS-02 | Adventure Score | P1 | In Progress | PO | 音節採点 → 速さと正確さを両立 | 全受入例、誤打ごとに20%、停止時間除外、0点続行 | AS-01 |
+| AS-03 | Adventure Score | P1 | In Progress | PO | 判定・ランク → 次の挑戦を決める | 残点、全境界、失点内訳、同率・別条件、星・王冠と必殺維持 | AS-02, EN-01, EN-02 |
+| AS-04 | Adventure Score | P1 | In Progress | PO | 学習評価の分離 → 自力の成長を守る | 条件別の比較、旧版・復元、0点自力、履歴初期化と攻略の分離 | AS-02, HQ-14 |
+| AS-05 | Adventure Score | P1 | In Progress | PO | 試遊と調整 → 再挑戦の手応えを確認 | 3〜5周、採点比較、回帰、単体版、CI、本人試遊 | AS-03, AS-04 |
 | MT-01 | 開発基盤保守 | P2 | Ready | 委任・調査 | ESLint 9 のサポート終了警告を調査 → 検査を継続できる | Node 24・typescript-eslint と互換のある候補、移行差分、既存 lint への影響を記録。調査のみ、依存変更は含めない | HQ-1 |
 
 HQ-39〜41 は [PO の指示](https://github.com/p-lolo/hangul-quest/blob/docs/quest-casting-20261222/docs/Hangul-Quest-Casting.md) に基づく同一 PR 内の依存順。Issue の ready は変更していない。QA-01 は新しい記録と既存記録の書き込み拒否を併せて検証。[#42](https://github.com/p-lolo/hangul-quest/pull/42) で統合。
 
-[Encore 指示書](Hangul-Quest-Encore.md) で #14 の範囲を採用。#15 のうちキーごとの打鍵数のみ HQ-14 に含め、混同方向の収集は未承認。EN-01・02 は同時に依頼された原画・音響の作業。本人試遊と統合まで In Progress。
+[Encore 指示書](Hangul-Quest-Encore.md) で #14 の範囲を採用。#15 のうちキーごとの打鍵数のみ HQ-14 に含め、混同方向の収集は未承認。EN-01・02 は同時に依頼された原画・音響の作業。[#43](https://github.com/p-lolo/hangul-quest/pull/43) で統合。
+
+[Adventure Score 指示書](Hangul-Quest-Adventure-Score.md) で AS-01〜05 を承認。同一 PR 内の依存順。本人試遊と統合まで In Progress。
 
 ## 既存計画と候補
 
@@ -39,6 +43,9 @@ HQ-39〜41 は [PO の指示](https://github.com/p-lolo/hangul-quest/blob/docs/q
 | HQ-40 | Casting | P1 | Done | #42 | 魔法書と列車の旅 → 完成を絵と音で祝う | 音節境界、勝利優先、地図・30連続・軽減、同条件の出力比較 | HQ-36, HQ-39 |
 | HQ-41 | Casting | P1 | Done | #42 | 振り返りと次の10問 → 迷った字母に再会 | 読み直し、分類・局所誤打・支援、範囲内で理由付き選定、判定境界 | HQ-39 |
 | QA-01 | 3-D/E 保守 | P1 | Done | #42 | 保存拒否時の冒険 E2E → 書込失敗時も練習を続けられる | 架空の既存記録で書込だけ失敗させ、完走後の警告・同一ページの進行・再読込後の旧記録保持を Playwright で検証。実データ不要 | HQ-29, HQ-31 |
+| HQ-14 | Encore | P1 | Done | #43 | 完了記録と分析 → 同条件の成長を見返す | 日別・面別と復習の分離、未計測、JSON復元・破損保護、1,000回、次の10問 | HQ-2, HQ-3, HQ-41 |
+| EN-01 | Encore | P1 | Done | #43 | ロゴと7枚のカットイン → もう一度コンボを楽しむ | 顔・杖・問題を保ち30連続は音節で解放。抽選による成績差なし | HQ-40 |
+| EN-02 | Encore | P1 | Done | #43 | 戦闘曲と7つの合図 → 音だけでも達成が伝わる | 拍同期と即時打鍵、最大音量・消音、通常とレアの比較試聴 | HQ-34, HQ-40 |
 | QA-03 | Casting 結果画面 | P1 | Done | #42 | 冒険の達成感ともくもくの振り返り → 次の操作を見つけやすくする | 過大な余白・最終正答の残留を解消。今回の星だけ順に点灯し、実際の解放と連動。復習戻り・動き軽減では再生なし | HQ-40, HQ-41 |
 | HQ-1 | 初期A | P1 | Done | #7 | 母音と配信基盤 → すぐ練習 | 6母音と誤打一巡、サブパス検証 | — |
 | HQ-2 | 初期B | P1 | Done | #8 | 子音・音節 → 한 を組み立てる | パッチム、J/H 比較、Shift と複合の変換試験 | HQ-1 |

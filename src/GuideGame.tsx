@@ -1,3 +1,5 @@
+import {useScore,ScoreBar,ResultScore} from './ScorePanel.tsx'
+import type {Verdict} from './adventureScore.ts'
 import {HistoryRun} from './history.ts'
 import {useHistory} from './useHistory.ts'
 import {useLayoutEffect,useReducer,useRef,useState} from 'react'
@@ -116,7 +118,8 @@ function poolFor(course:Course):Prompt[]{
   return [...words,...lines]
 }
 
-export function Play({course,start,level,choose,home,finish,report,city=0,returning=false}:{
+export function Play({course,start,level,choose,home,finish,report,city=0,returning=false,onDifficulty}:{
+  onDifficulty?:()=>void,
   city?:number,returning?:boolean,finish?:(run:Guided,historySaved:boolean)=>void|'unlock',report?:(run:Guided)=>React.ReactNode,course:Course,start:(c:Course)=>void,level:number,choose:(n:number)=>void,home:()=>void}){
   const [run]=useState(()=>{
     const session=new Guided(course)
@@ -136,7 +139,16 @@ export function Play({course,start,level,choose,home,finish,report,city=0,return
   // A fixed breakdown exposes the entire prompt, even after switching to recall.
   const exposed=useRef(level<=5)
   const {paused,done}=run
-  const {tutor,stage,recall,guide,help,change}=useTutor(run.part?.char??'',level,temporary,paused||done,course.review)
+  const adventure=course.stage!==undefined
+  const score=useScore(adventure,level,run.part?.keys.trim().length??0,paused||done)
+  const [hit,judge]=useState<(Verdict&{id:number})|null>(null)
+  const {visible}=useOptions()
+  useLayoutEffect(()=>{
+    if(!hit)return
+    const id=window.setTimeout(()=>judge(null),700)
+    return ()=>clearTimeout(id)
+  },[hit])
+  const {tutor,stage,recall,guide,help,change}=useTutor(run.part?.char??'',level,temporary,paused||done,course.review,adventure)
   const [record]=useHistory(()=>new HistoryRun({
     kind:course.stage!==undefined?'冒険':course.battle?'空港バトル':course.reasons?'おすすめ練習':'ガイド練習',
     stage:course.stage,review:course.review,pool:poolFor(course).map(p=>p.ko),guide:level,goal:course.count
@@ -172,12 +184,12 @@ export function Play({course,start,level,choose,home,finish,report,city=0,return
   useLayoutEffect(()=>()=>audio.change(1),[])
 
   useLayoutEffect(()=>{
-    if(paused||done) return
+    if(paused||done||visible) return
     function input(e:KeyboardEvent){
       if(document.hidden || document.querySelector('dialog[open]'))return
       if(e.target instanceof HTMLElement && e.target.closest('input,textarea,select,[contenteditable]')) return
       if(e.code==='Space' && e.target instanceof HTMLButtonElement) return
-      if(e.code==='Slash' && level>1 && accept(e)){
+      if(e.code==='Slash' && level>1 && (!score||recall) && accept(e)){
         e.preventDefault()
         toggle()
         return
@@ -191,8 +203,13 @@ export function Play({course,start,level,choose,home,finish,report,city=0,return
       const action=run.press(key)
       if(!action) return
       record.key(key,action!=='miss',action==='strike'||action==='finish')
-      tutor.attempt(action!=='miss',now)
-      if(action==='finish')record.finish(tutor,now)
+      const completed=action==='star'||action==='strike'||action==='finish'
+      if(action==='miss')score?.miss()
+      const verdict=score&&completed&&!space?score.complete(now):null
+      if(verdict)judge({...verdict,id:run.hits})
+      if(score&&!run.done&&(completed||(space&&action==='spark')))score.begin(run.part?.keys.trim().length??0,now)
+      tutor.attempt(action!=='miss',now,!adventure)
+      if(action==='finish')record.finish(tutor,now,undefined,score?.result())
       if(!run.done && (action==='star'||action==='strike'||(space && action==='spark'))){
         if(action==='strike')exposed.current=level<=5
         tutor.begin(run.part?.char??'',exposed.current && level>=6?5:level,now)
@@ -208,7 +225,7 @@ export function Play({course,start,level,choose,home,finish,report,city=0,return
         if(action==='finish')finale.current=event
         else if(event?.charging)audio.play('charge')
         else if(event)audio.combo(event.card)
-        else if(!space)audio.play(action)
+        else if(!space)audio.play(action,verdict?.points)
       }else{
         const assist=course.battle && run.combo===10 && action!=='finish'
         if(!space && (action!=='finish'||!course.battle))audio.play(assist?'assist':action==='finish'?'strike':action)
@@ -218,20 +235,20 @@ export function Play({course,start,level,choose,home,finish,report,city=0,return
     }
     window.addEventListener('keydown',input)
     return ()=>window.removeEventListener('keydown',input)
-  },[run,paused,done,course,level,finish,temporary,tutor,record])
+  },[run,paused,done,course,level,finish,temporary,tutor,record,score,visible,adventure,recall])
   if(extra)return <Recommended course={extra} home={home}/>
   return <>
-    {course.battle?<Airport run={run} effect={effect} power={power} cut={cut}/>:<Lounge city={city}/>}
-    <section className={course.battle?"console battle":"console quiet"} data-done={done} data-paused={paused}>
+    {course.battle?<Airport run={run} effect={effect} power={power} cut={cut} hit={hit}/>:<Lounge city={city}/>}
+    <section className={course.battle?"console battle":"console quiet"} data-done={done} data-paused={paused} data-difficulty={score?.result().difficulty}>
       <div className="toolbar">
         <b>{course.stage!==undefined?route[course.stage].name:course.battle?'空港バトル':course.review?'誤答復習':course.reasons?'おすすめ練習':'ガイド練習'}　{run.completed}{course.count?' / '+course.count:''} 問完了</b>
         {!done && <Controls/>}
         {done?<button onClick={home}>{report?'マップへ':'ホームへ戻る'}</button>:<>
-          <button onClick={()=>{show(null);cast(0);setCut(value=>value?.charging?value:null);run.paused=!paused;refresh()}}>{paused?'再開':'一時停止'}</button>
-          <button onClick={()=>{if(returning){home();return}if(!course.count)record.finish(tutor);show(null);cast(0);setCut(null);run.done=true;refresh()}}>{returning?'結果へ戻る':'終了'}</button>
+          <button onClick={()=>{judge(null);show(null);cast(0);setCut(value=>value?.charging?value:null);run.paused=!paused;refresh()}}>{paused?'再開':'一時停止'}</button>
+          <button onClick={()=>{if(returning){home();return}if(!course.count)record.finish(tutor);judge(null);show(null);cast(0);setCut(null);run.done=true;refresh()}}>{returning?'結果へ戻る':'終了'}</button>
         </>}
       </div>
-      {done?<>{report?report(run):<Report run={run} start={start}/>}
+      {done?<>{score&&<ResultScore record={record}/>}{report?report(run):<Report run={run} start={start}/>}
         {!returning && <Reflection record={record} tutor={tutor} pool={poolFor(course)} start={(items,reasons)=>{
           const next={items,reasons,count:items.length,pool:poolFor(course)}
           if(course.reasons){choose(7);start(next)}
@@ -239,14 +256,17 @@ export function Play({course,start,level,choose,home,finish,report,city=0,return
         }}/>}
         {course.reasons && <details className="reasons"><summary>この10問を選んだ理由</summary>
           {course.items.map((p,i)=><p key={i}>{p.ko}　{course.reasons![i]}</p>)}</details>}
-        </>:paused?<article><h2>ひと休み</h2>「再開」で続きから打てます。</article>:<>
+        </>:paused?<article><h2>ひと休み</h2>「再開」で続きから打てます。
+          {onDifficulty&&<div className="actions"><button onClick={onDifficulty}>難易度を変えて再挑戦</button><p>この回のスコアは記録されません。</p></div>}
+        </article>:<>
         {effect?.action==='strike' && <span className="lastWord" lang="ko">✓ {run.lastWord}</span>}
         <Line pressed={effect?.pressed} run={run} guide={guide} recall={recall} stage={stage}/>
+        {score?<ScoreBar score={score} space={run.expected===' '} manual={tutor.manual} toggle={toggle}/>:
         <HintBar recall level={level} choose={n=>{
           if(n!==6)run.usedHint=true
           if(n<=5)exposed.current=true
           change(n);show(null);choose(n);peek(false)
-        }} temporary={recall?tutor.manual:temporary} toggle={toggle}/>
+        }} temporary={recall?tutor.manual:temporary} toggle={toggle}/>}
       </>}
     </section>
   </>

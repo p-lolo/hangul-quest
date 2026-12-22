@@ -1,6 +1,10 @@
 import {advice,earned,open,percent,resume,stars,type RecordBook} from './progress.ts'
 import {cities,code,route} from './route.ts'
+import {useEffect,useState} from 'react'
+import {bestFor,historyPrefix,readHistory} from './history.ts'
+import {rate,timing,type Difficulty} from './adventureScore.ts'
 import './atlas.css'
+import './boarding.css'
 
 // Anchor points on the night illustration, in the railway SVG's coordinate system.
 const points=[[167,395],[507,316],[803,515]]
@@ -36,40 +40,91 @@ function Scrollwork(){
   </svg>
 }
 
-export function MapView({book,city,select,jump,airport}:{airport:()=>void,book:RecordBook,city:number,select:Jump,jump:Jump}){
+const guides={
+  Easy:'字母・英字と位置を常に表示',
+  Normal:'2秒で字母、4秒で位置、6秒で英字',
+  Hard:'キーボードもヒントもなし'
+}
+const modes=['Easy','Normal','Hard'] as const
+
+function scores(){
+  try{return readHistory()}catch{return null}
+}
+
+export function MapView({book,city,select,jump,airport,difficulty,choose,retry}:{
+  airport:()=>void,book:RecordBook,city:number,select:Jump,jump:Jump,
+  difficulty:Difficulty,choose:(value:Difficulty)=>void,retry:number|null
+}){
+  const [history,refresh]=useState(scores)
+  useEffect(()=>{
+    function sync(e:StorageEvent){
+      if(!e.key||e.key.startsWith(historyPrefix))refresh(scores())
+    }
+    window.addEventListener('storage',sync)
+    return ()=>window.removeEventListener('storage',sync)
+  },[])
+  const [preview,peek]=useState<number|null>(null)
   const current=resume(book)
   const total=earned(book,city)
   const first=city*5
   const boss=first+4
   const next=advice(book,city)
   const unlocked=open(book,first)
+  const target=retry??(Math.floor(current/5)===city||!unlocked?current:next.index)
+  const highlighted=preview??target
   const message=!unlocked?'前の街でボス撃破 ＋ ★10 で解放':
     !open(book,boss)?'ボス解放　4面クリア ＋ ★8':
     total===15?'全5面で星3つ！':book[boss]&&total>=10?'街をクリア！':
       (city===2?'旅のクリア':'次の街')+'　ボス撃破 ＋ ★10'
   return <div className="atlas">
-    <div className="mapArt">
-      <LineArt/>
-      {cities.map(({name},i)=>{
-        const here=i===Math.floor(current/5)
-        const count=earned(book,i)
-        const status=!open(book,i*5)?'未解放':count===15?'完全攻略':book[i*5+4]&&count>=10?'クリア':'挑戦中'
-        const [x,y]=points[i]
-        return <button key={i} className="port" style={{left:x/10+'%',top:y/7.2+'%'}}
-          aria-pressed={i===city} onClick={()=>select(i)}>
-          {here && <span className="traveler"><span>現在地</span></span>}
-          <i aria-hidden="true"/>
-          <b>{name}</b>
-          <span>{status}　★ {count}/15</span>
-        </button>
-      })}
-      <div className="mapKey">
-        <details>
-          <summary>星と王冠の条件</summary>
-          <div>初回打鍵正確率で星を獲得<br/>★ 完走　★★ 90%　★★★ 97%<br/>
-          王冠は最初から「6 自力で」で、一時ヒントを使わず全打鍵を一発正解。</div>
-        </details>
-        {city===0 && <button className="classic" onClick={airport}>空港バトル</button>}
+    <div className="stationMap">
+      <div className="mapArt">
+        <LineArt/>
+        {cities.map(({name},i)=>{
+          const here=i===Math.floor(current/5)
+          const count=earned(book,i)
+          const status=!open(book,i*5)?'未解放':count===15?'完全攻略':book[i*5+4]&&count>=10?'クリア':'挑戦中'
+          const [x,y]=points[i]
+          return <button key={i} className="port" style={{left:x/10+'%',top:y/7.2+'%'}}
+            aria-pressed={i===city} onClick={()=>select(i)}>
+            {here && <span className="traveler"><span>現在地</span></span>}
+            <i aria-hidden="true"/>
+            <b>{name}</b>
+            <span>{status}　★ {count}/15</span>
+          </button>
+        })}
+        <div className="mapKey">
+          <details>
+            <summary>星と王冠の条件</summary>
+            <div>初回打鍵正確率で星を獲得<br/>★ 完走　★★ 90%　★★★ 97%<br/>
+            王冠は Hard で全打鍵を一発正解。<br/>時間とランクは星・王冠に影響しません。</div>
+          </details>
+          {city===0 && <button className="classic" onClick={airport}>空港バトル</button>}
+        </div>
+      </div>
+      <div className="tripOptions">
+        <div className="ticketModes" role="radiogroup" aria-label="冒険の難易度" aria-describedby="timingNote">
+          {modes.map(mode=>{
+            const best=history&&bestFor(history,highlighted,mode)
+            const {grace}=timing(mode,2)
+            return <label key={mode} data-mode={mode}>
+              <span>
+                <input type="radio" name="difficulty" value={mode} aria-label={mode} aria-describedby={'guide'+mode}
+                  checked={difficulty===mode} autoFocus={difficulty===mode} onChange={()=>choose(mode)}/>
+                {mode}
+              </span>
+              <span className="ticketGuide" id={'guide'+mode}>
+                <span>{guides[mode]}</span>
+                <span>2打は{grace/1000}秒まで満点</span>
+                <span className="stageBest">{code(highlighted)} ベスト <b>{best?best.rank+' '+rate(best.points,best.max):history?'未挑戦':'読込不可'}</b></span>
+              </span>
+            </label>
+          })}
+        </div>
+        <div className="boarding">
+          <div id="timingNote">時間でスコアは下がります。0点でも最後まで打てます。<br/>1ミスごとにその文字の時間点から20%引きます。</div>
+          <button onClick={()=>jump(target)}>冒険を続ける　{code(target)} →</button>
+        </div>
       </div>
     </div>
     <section className="dest" data-guardian={enemyArt[city]} aria-label="ステージ選択">
@@ -89,13 +144,16 @@ export function MapView({book,city,select,jump,airport}:{airport:()=>void,book:R
         const best=book[i]
         const available=open(book,i)
         const score=stars(best)
-        return <button className="stop" key={i} disabled={!available} onClick={()=>jump(i)} aria-current={current===i?'step':undefined}>
+        const record=history&&bestFor(history,i,difficulty)
+        return <button className="stop" key={i} disabled={!available} onClick={()=>jump(i)}
+          onMouseEnter={()=>peek(i)} onMouseLeave={()=>peek(null)} onFocus={()=>peek(i)} onBlur={()=>peek(null)}
+          aria-current={target===i?'step':undefined}>
           <b>{code(i)}</b>
           <span>{stage.name}{best?.crown?' 👑':''}
-            <small>{stage.count}問 · 難度 {stage.difficulty}　{best?'最高 '+percent(best):available?'挑戦する →':'未解放'}</small>
+            <small>{stage.count}問・教材Lv.{stage.difficulty} <span>{best?'最高正確率 '+percent(best):available?'挑戦する →':'未解放'}</span></small>
           </span>
-          <span className="gold" aria-label={score+'つ星'}>{'★'.repeat(score)}<i>{'☆'.repeat(3-score)}</i>
-            {best&&<small>再戦 →</small>}</span>
+          <span className="gold"><span aria-label={score+'つ星'}>{'★'.repeat(score)}<i>{'☆'.repeat(3-score)}</i></span>
+            {record?<small>{difficulty} {record.rank}</small>:best&&<small>再戦 →</small>}</span>
         </button>
       })}
       <div className="condition">{message}

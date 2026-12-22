@@ -21,7 +21,7 @@ test.beforeEach(async({page})=>{
   await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'))
   await page.goto('./')
   await button(page,'旅行マップ').click()
-  await page.locator('.tripOptions select').selectOption('7')
+  await page.getByRole('radio',{name:'Normal'}).check()
   await page.locator('.stop').first().click()
   await expect(page.locator('.phrase')).toHaveAttribute('aria-label','공항')
 })
@@ -144,6 +144,7 @@ test('mastery survives reload, and confirmed reset clears only learning history'
   expect(journey).toBeTruthy()
   await page.reload()
   await button(page,'アドベンチャー').click()
+  await page.getByRole('button',{name:'冒険を続ける'}).click()
   await button(page,'終了').click()
   await button(page,'詳しく').click()
   const dialog=page.getByRole('dialog')
@@ -160,18 +161,27 @@ test('mastery survives reload, and confirmed reset clears only learning history'
   expect(await page.evaluate(k=>localStorage.getItem(k),storage)).toBe(journey)
   await page.reload()
   await button(page,'アドベンチャー').click()
+  await page.getByRole('button',{name:'冒険を続ける'}).click()
   await expect(page.locator('.flight')).toContainText('1-2')
 })
 
 test('showing the full word first never awards unaided recall for its second syllable',async({page})=>{
+  // Adventure difficulty is locked. Exercise the original mixed guide flow in quiet practice.
+  await page.reload()
+  await button(page,'もくもく学習').click()
   await page.locator('.levels button').first().click()
   await page.locator('.recall').click()
-  await send(page,'rhdgkddurnjs')
+  const lengths=[]
+  for(let i=0;i<2;i++){
+    const ko=(await page.locator('.phrase').getAttribute('aria-label'))!
+    lengths.push([...ko].filter(c=>/[가-힣]/.test(c)).length)
+    await send(page,split(ko).code)
+  }
   await button(page,'終了').click()
   await button(page,'詳しく').click()
   const sessions=page.locator('.reflectionSession')
-  await expect(sessions.first()).toContainText('思い出す　2文字')
-  await expect(sessions.last()).toContainText('固定ヒント　2文字')
+  await expect(sessions.first()).toContainText('思い出す　'+lengths[1]+'文字')
+  await expect(sessions.last()).toContainText('固定ヒント　'+lengths[0]+'文字')
 })
 
 test('storage refusal preserves prior records and lets the player continue on this page',async({page})=>{
@@ -192,5 +202,6 @@ test('storage refusal preserves prior records and lets the player continue on th
   await page.reload()
   expect(await snapshot()).toEqual(previous)
   await button(page,'アドベンチャー').click()
+  await page.getByRole('button',{name:'冒険を続ける'}).click()
   await expect(page.locator('.flight')).toContainText('1-2')
 })

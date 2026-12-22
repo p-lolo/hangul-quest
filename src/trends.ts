@@ -56,15 +56,18 @@ export function category(segments:Segment[],name:string){
   return {...stat,state:rank(stat).state,last:last.slice(-10)}
 }
 
+export const selfRecall=(e:Entry)=>!!e.recall||e.score?.difficulty==='Hard'
+
 export function comparison(e:Entry,entries:Entry[]){
   if(!e.guide||e.review)return ''
   const now=e.recall??e.fixed
   if(!now?.n)return ''
   const older=entries.find(p=>p.at<e.at&&p.id!==e.id&&p.kind===e.kind&&p.stage===e.stage&&
-    !p.review&&p.scope===e.scope&&p.guide===e.guide&&p.ime===e.ime)
+    !p.review&&p.scope===e.scope&&p.guide===e.guide&&p.ime===e.ime&&
+    p.score?.difficulty===e.score?.difficulty&&p.score?.version===e.score?.version)
   const prev=older?.recall??older?.fixed
   if(!prev?.n)return 'この条件では初回です'
-  const k=e.recall?'solo':'ok'
+  const k=selfRecall(e)?'solo':'ok'
   const diff=Math.round((now[k]/now.n-prev[k]/prev.n)*100)
   return '前回 '+prev[k]+'/'+prev.n+' → 今回 '+now[k]+'/'+now.n+'（'+(diff>0?'+':'')+diff+'ポイント）'
 }

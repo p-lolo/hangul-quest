@@ -9,6 +9,8 @@ import {useLayoutEffect,useRef,useState,useSyncExternalStore,type CSSProperties}
 import {useOptions} from './Options.tsx'
 
 import {cities,code} from './route.ts'
+import {Judgment} from './ScorePanel.tsx'
+import type {Verdict} from './adventureScore.ts'
 import type {Guided} from './guided.ts'
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -72,7 +74,7 @@ function useShots(effect:Effect|null,disabled:boolean){
   return shots
 }
 
-export function Airport({run,effect,power=0,cut}:{run:Guided,effect:Effect|null,power?:number,cut?:Cut|null}){
+export function Airport({run,effect,power=0,cut,hit}:{hit?:(Verdict&{id:number})|null,run:Guided,effect:Effect|null,power?:number,cut?:Cut|null}){
   const {prefs}=useOptions()
   const reduce=useSyncExternalStore(subscribe,()=>reduced.matches)
   const still=reduce || !prefs.motion || prefs.effects!==0
@@ -103,7 +105,8 @@ export function Airport({run,effect,power=0,cut}:{run:Guided,effect:Effect|null,
   const pose=win?5:still||run.paused?0:action==='miss'?4:fire?3:step?1:0
   const foe=win?3:fire?2:0
   const pet=run.paused?3:still?Number(win):power===10?2:fire||win?1:0
-  return <div className="sky" data-charge={charge} data-action={action??'rest'} data-pose={pose} data-paused={run.paused} data-city={city} data-boss={stage%5===4}>
+  return <div className="sky" data-quality={hit&&(hit.points===100?'perfect':hit.points<50?'soft':'normal')} data-charge={charge} data-action={action??'rest'} data-pose={pose} data-paused={run.paused} data-city={city} data-boss={stage%5===4}>
+    {hit&&<Judgment key={hit.id} hit={hit}/>}
     <div className="flight">
       <div className="passCard">
         <i className="medallion" style={{backgroundImage:'url("'+hero+'")'}}/>
@@ -122,7 +125,7 @@ export function Airport({run,effect,power=0,cut}:{run:Guided,effect:Effect|null,
     </div>
     <div aria-hidden="true" className="arena">
       <div className="breeze"><i/><i/><i/><i/></div>
-      {still && !effect?.space && (effect?.action==='star'||effect?.action==='strike') &&
+      {still && !adventure && !effect?.space && (effect?.action==='star'||effect?.action==='strike') &&
         <div className="stillCast">{effect.action==='star'?'一文字完成':'一問完成'}</div>}
       {!still && !(adventure && win) && run.combo>0 && <Stars count={Math.min(13,Math.ceil(run.combo/2))}/>}
       {adventure && win && <Victory count={stars(grade(run))}/>}

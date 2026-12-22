@@ -3,7 +3,7 @@ import {Tutor} from './learning.ts'
 import {hints} from './Hints.tsx'
 import {useOptions} from './Options.tsx'
 
-export function useTutor(char:string,level:number,temporary:boolean,inactive:boolean,review=false){
+export function useTutor(char:string,level:number,temporary:boolean,inactive:boolean,review=false,displayOnly=false){
   const [tutor]=useState(()=>{
     const t=new Tutor(review)
     // The first syllable becomes actionable when the input listeners mount.
@@ -16,6 +16,10 @@ export function useTutor(char:string,level:number,temporary:boolean,inactive:boo
   const [,refresh]=useReducer(n=>n+1,0)
   const recall=level===7
   const stage=recall?(tutor.manual?3:tutor.stage):0
+  // A delayed hint timer must not count as assistance before React shows it.
+  useLayoutEffect(()=>{
+    if(displayOnly&&stage&&!inactive&&!visible&&!document.hidden)tutor.reveal()
+  })
   useLayoutEffect(()=>{
     let id:number
     function sync(){
@@ -24,7 +28,7 @@ export function useTutor(char:string,level:number,temporary:boolean,inactive:boo
       tutor.pause(inactive||visible||document.hidden,now)
       if(!recall || tutor.manual)return
       const before=tutor.stage
-      tutor.tick(now)
+      tutor.tick(now,!displayOnly)
       if(tutor.stage!==before)refresh()
       const delay=tutor.wait(now)
       if(isFinite(delay))id=window.setTimeout(sync,Math.max(1,delay))

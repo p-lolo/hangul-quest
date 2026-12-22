@@ -1,3 +1,4 @@
+import {ScoreDetails} from './ScorePanel.tsx'
 import {HistoryButton,ProgressNote} from './Journal.tsx'
 import type {Receipt} from './history.ts'
 import {useLayoutEffect,useRef,useState} from 'react'
@@ -21,11 +22,11 @@ function verdict(a:Stat){
   return r.n<5?'あと'+(5-r.n)+'回で仮判定':r.state
 }
 
-function Session({tutor,mode}:{tutor:Tutor,mode:Mode}){
+function Session({tutor,mode,hard}:{tutor:Tutor,mode:Mode,hard?:boolean}){
   const {all,duration,intervals,gaps,stats}=tutor.session[mode]
   if(!all.n)return null
   return <div className="reflectionSession">
-    <h3>{label[mode]}　{all.n}文字</h3>
+    <h3>{hard?'Hard・自力':label[mode]}　{all.n}文字</h3>
     <div className="reflectionScores">
       {([['初回正答率',all.ok],['ヒント使用率',all.help],['自力正答率',all.solo]] as const).map(([name,n])=>
         <div key={name}>{name}<b>{percentage(n,all.n)}</b> {n}/{all.n}</div>)}
@@ -73,7 +74,7 @@ function Table({stats,mode,ids}:{stats:Stats,mode:Mode,ids:string[]}){
   </div>
 }
 
-function RecordBook({tutor,close,reset}:{tutor:Tutor,close:()=>void,reset:()=>void}){
+function RecordBook({tutor,close,reset,record}:{record:Receipt,tutor:Tutor,close:()=>void,reset:()=>void}){
   const ref=useRef<HTMLDialogElement>(null)
   const [mode,select]=useState<Mode>(tutor.session.recall.all.n?'recall':'fixed')
   const [confirm,ask]=useState(false)
@@ -85,15 +86,16 @@ function RecordBook({tutor,close,reset}:{tutor:Tutor,close:()=>void,reset:()=>vo
   return <dialog className="reflectionBook" ref={ref} aria-label="練習の振り返り" onClose={close}>
     <div className="reflectionHead"><h2>✦ 練習の振り返り</h2><button onClick={()=>ref.current?.close()}>閉じる</button></div>
     <div className="reflectionPage">
+      <ScoreDetails score={record.entry?.score}/>
       <h3>今回の記録</h3>
-      <Session tutor={tutor} mode="recall"/><Session tutor={tutor} mode="fixed"/>
+      <Session tutor={tutor} mode="recall"/><Session tutor={tutor} mode="fixed" hard={record.entry?.score?.difficulty==='Hard'}/>
       {!tutor.session.recall.all.n&&!tutor.session.fixed.all.n&&<div>未計測　完成したハングルが記録されます。</div>}
       <div>初回正答は打ち直しなし、自力正答はさらにヒントなしで完成した文字です。ヒントは自動・手動の両方を含みます。</div>
       <h3>これまでの練習</h3>
       <div className="reflectionTabs">{(['recall','fixed'] as const).map(m=>
-        <button key={m} aria-pressed={m===mode} onClick={()=>select(m)}>{label[m]}</button>)}</div>
+        <button key={m} aria-pressed={m===mode} onClick={()=>select(m)}>{m==='fixed'?'固定（自力を含む）':label[m]}</button>)}</div>
       {mode==='recall'?<div>おすすめ練習には「思い出す」の記録だけを使います。直近20回を上限に、5回から仮判定、15回から詳しく判定します。</div>:
-        <div>固定ヒントは6段階をまとめて記録。おすすめの判定には使いません。</div>}
+        <div>固定6段階とHardの自力入力を集計します。おすすめの判定には使いません。</div>}
       <Table stats={stats} mode={mode} ids={categories}/>
       <div className="reflectionFoot">出現率は初声・中声・終声の各役割内での割合。パッチムなしは除き、Shift は別に数えます。</div>
       {letters.length>0&&<details><summary>字母別に見る　{letters.length}種類</summary>
@@ -119,6 +121,7 @@ export function Reflection({tutor,pool,start,record}:{record:Receipt,tutor:Tutor
   const [empty,warn]=useState(false)
   const mode=tutor.session.recall.all.n?'recall':'fixed'
   const {all}=tutor.session[mode]
+  const independent=mode==='recall'||record.entry?.score?.difficulty==='Hard'
   function practice(){
     const picks=recommend(pool,tutor.profile.recall)
     if(!picks.length){warn(true);return}
@@ -127,13 +130,13 @@ export function Reflection({tutor,pool,start,record}:{record:Receipt,tutor:Tutor
   return <div className="reflection">
     <div className="reflectionBand">
       <div>{all.n?<>{mode==='recall'&&tutor.session.fixed.all.n>0&&'「思い出す」で'}
-        {mode==='recall'?'自力で完成':'一度で完成'} <strong>{mode==='recall'?all.solo:all.ok}/{all.n}</strong> 文字</>:'文字の記録　未計測'}<ProgressNote record={record}/></div>
+        {independent?'自力で完成':'一度で完成'} <strong>{independent?all.solo:all.ok}/{all.n}</strong> 文字</>:'文字の記録　未計測'}<ProgressNote record={record}/></div>
       <button aria-haspopup="dialog" onClick={()=>show(true)}>詳しく</button>
       <HistoryButton record={record} practice={!tutor.review&&pool.length?practice:undefined}/>
       {!tutor.review&&!!pool.length&&<button className="reflectionGo" onClick={practice}>おすすめ練習　10問 →</button>}
     </div>
     {!tutor.review&&(empty||!pool.length)&&<div role="status">おすすめの候補がありません。通常の練習から選んでください。</div>}
     {!tutor.saved&&<div role="status">この端末では文字の記録を保存できません。</div>}
-    {open&&<RecordBook tutor={tutor} close={()=>show(false)} reset={()=>tutor.reset()}/>}
+    {open&&<RecordBook record={record} tutor={tutor} close={()=>show(false)} reset={()=>tutor.reset()}/>}
   </div>
 }

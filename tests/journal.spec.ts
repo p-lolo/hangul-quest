@@ -14,7 +14,7 @@ const send=(page:Page,text:string)=>page.evaluate(text=>{
 async function start(p:Page){
   await p.goto('./')
   await click(p,'旅行マップ')
-  await p.locator('.tripOptions select').selectOption('7')
+  await p.getByRole('radio',{name:'Normal'}).check()
   await p.locator('.stop').first().click()
 }
 
@@ -87,13 +87,14 @@ for(const [width,height] of [[390,844],[820,720]]){
     await page.setViewportSize({width,height})
     await page.goto('./')
     await click(page,'アドベンチャー')
+    await page.getByRole('button',{name:'冒険を続ける'}).click()
     await page.evaluate(()=>document.fonts.ready)
     await expect(page.locator('.hint-bar')).toBeInViewport({ratio:1})
     await expect(page.locator('.board')).toBeInViewport({ratio:1})
     const y=(await page.locator('.reading').boundingBox())!.y
-    await click(page,'自力で')
+    await click(page,'今すぐヒント')
     expect((await page.locator('.reading').boundingBox())!.y).toBe(y)
-    await click(page,'思い出す')
+    await click(page,'ヒントを戻す')
     await expect(page.locator('.board')).toBeInViewport({ratio:1})
   })
 }

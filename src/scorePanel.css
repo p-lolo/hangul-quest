@@ -1,0 +1,115 @@
+.playing .console .scoreBar{
+ display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;width:min(94%,150dvh);gap:2vw;
+ font-size:clamp(14px,2.1dvh,23px);font-variant-numeric:tabular-nums;color:#fff0ce
+}
+.scoreTotal{text-align:left;white-space:nowrap}
+.playing .console .scoreTotal strong{color:#8dffe9;font-size:1.14em}
+.scoreBar .peek,.guideMode{justify-self:end}
+.scoreBar .peek{min-width:10em}
+.scoreGauge{display:grid;grid-template-columns:6em 1fr 4em;gap:.6em;align-items:center;white-space:nowrap}
+.scoreGauge>div{border:1px solid #f9c85e;background:#0f0929;box-shadow:0 1px #7c3931,inset 0 1px 3px #050820;border-radius:1em;height:.92em;overflow:hidden}
+.scoreGauge i{display:block;height:100%;border-radius:inherit;background:linear-gradient(#c4fff1,#1fe4b8 65%,#168c89)}
+.scoreGauge b{color:#98ffe2;text-align:right}
+[data-phase=falling] .scoreGauge i{background:linear-gradient(#fff2bc,#ffbe47 65%,#e18040)}
+[data-phase=falling] .scoreGauge b{color:#ffdf8a}
+.quest .sky .judgment{
+ position:absolute;bottom:6%;left:50%;transform:translateX(-50%);z-index:5;pointer-events:none;
+ white-space:nowrap;font:italic 900 clamp(17px,min(9cqh,4.8cqw),46px)/1.15 Georgia,serif;
+ color:#ffefce;filter:drop-shadow(0 2px 1px #220d31) drop-shadow(0 0 5px #230f38);
+ background:linear-gradient(#53305cdc,#1d0f36ee 68%,#291c4e);padding:.12em .8em;border-radius:2em;
+ border:1px solid #ffda97;box-shadow:inset 0 0 0 2px #230f38,inset 0 0 0 3px #fad89666
+}
+.judgment[data-label=PERFECT]:before,.judgment[data-label=PERFECT]:after{content:"✦";color:#ffde8c;font-size:.72em;margin-inline:.24em}
+.judgment span{font-size:.8em;color:white}
+.judgment[data-label=PERFECT] b{color:transparent;background:linear-gradient(105deg,#ffb8ed,#fefba7 35%,#77ffd3 65%,#cea4ff);background-clip:text}
+.judgment[data-label=GREAT] b{color:#ffda70}
+.judgment[data-label=GOOD] b{color:#8ffff5}
+.sky:has(.cutin) .judgment{left:65%;bottom:4%;font-size:clamp(14px,min(7cqh,3.8cqw),34px)}
+.sky[data-quality=soft] .starshot{opacity:.65}
+.sky[data-quality=perfect] .starshot{filter:drop-shadow(0 0 8px #ffd459)}
+.quest .playing .battle[data-done=true][data-difficulty]{padding-block:1dvh;gap:1.25dvh}
+.resultScore{
+ width:min(94%,1080px);margin:0 auto;display:flex;justify-content:center;align-items:center;gap:3vw;
+ background:linear-gradient(100deg,#24173e,#413068 35%,#243164 75%,#201539);
+ border-block:1px solid #ebbd70;color:#fff2d3;line-height:1.24;
+ font-size:clamp(14px,2.15dvh,25px);padding:.4em 1em;font-variant-numeric:tabular-nums
+}
+.rankMedal{font:bold italic 2.3em Georgia;color:#ffe184;text-shadow:0 2px #a6491d,0 4px #260b25,0 0 14px #ff9b5d;font-variant-numeric:normal}
+.rankMedal:before,.rankMedal:after{content:'✦';font-size:.48em;margin:.36em;color:#ffea98}
+.totalPoints,.bestDelta{text-align:left}
+.totalPoints b{font-size:1.55em;color:white}
+.resultScore small{display:block;font-size:.9em;color:#ffefcf;letter-spacing:.02em}
+.bestDelta strong{display:block;color:#a0ffe6;margin-bottom:.2em}
+.bestDelta{padding-left:3vw;border-left:1px solid #bc94b4}
+.scoreDetails{padding:.7em 1em;border:1px solid #ce9856;border-radius:14px;background:#fff5db;color:#31203c}
+.scoreDetails p{margin:4px auto}
+.scoreDetails b{color:#116657}
+.quest:has(.options) .battle[data-difficulty] :is(.reading,.building,.meaning,.board,.keyNote),
+html[data-hidden] .battle[data-difficulty] :is(.reading,.building,.meaning,.board,.keyNote){visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+ .quest[data-motion=true][data-effects="0"] .judgment{animation:rewardAppear .24s ease-out}
+ .quest[data-motion=true][data-effects="0"] .resultScore[data-new=true] .rankMedal{animation:rewardSeal .5s ease-out}
+}
+@keyframes rewardAppear{from{scale:.86;opacity:.6}60%{scale:1.06}}
+@keyframes rewardSeal{from{transform:scale(1.45) rotate(-9deg);opacity:.1}}
+@media(min-width:961px) and (min-height:600px){
+ .quest .playing .sky[data-city]:has(+ .battle[data-difficulty=Hard][data-done=false]){height:53dvh}
+ .quest .playing .console.battle[data-difficulty=Hard][data-done=false][data-paused=false]{--sky:53dvh;grid-template-rows:14.7dvh 3.5dvh 5.6dvh 8dvh 0 13dvh}
+ .quest .playing .battle[data-difficulty=Hard] .corners{top:30dvh}
+ .battle[data-difficulty=Hard] .gems svg{display:none}
+ .playing .battle[data-difficulty=Hard] .scoreBar{background:radial-gradient(ellipse,#3a2861,transparent 70%);padding:2dvh 3vw;border-block:1px solid #dcb37187}
+}
+@media(max-width:960px){
+ .playing .console .scoreBar{gap:6px;width:95%;grid-template-columns:1fr 1fr;font-size:14px}
+ .scoreGauge{grid-column:1/-1;grid-row:1}
+ .scoreBar .peek{min-width:0}
+ .resultScore{font-size:14px;gap:2vw;padding:.6em}
+ .rankMedal{font-size:1.8em}
+ .rankMedal:before,.rankMedal:after{display:none}
+ .bestDelta{font-size:12px;max-width:48%;padding-left:1.5vw}
+}
+
+@media(min-width:961px) and (max-height:850px){
+ .quest .playing .battle[data-done=true][data-difficulty]:has(.railway){--sky:29dvh}
+ .quest .playing .sky[data-city]:has(+ .battle[data-done=true][data-difficulty] .railway){height:29dvh}
+ .quest .playing .console.battle[data-done=true][data-difficulty]>.trophy{padding-block:7px}
+ .quest .playing .console.battle[data-done=true][data-difficulty]>.trophy .actions{margin-top:6px}
+ .quest .playing .console.battle[data-done=true][data-difficulty]>.trophy .gold{line-height:1.08}
+ .quest .playing .console.battle[data-done=true][data-difficulty]>.trophy h2{font-size:21px}
+ .quest .playing .console.battle[data-done=true][data-difficulty] .reflectionBand{padding-block:5px}
+ .quest .playing .console.battle[data-done=true][data-difficulty] .resultScore{padding-block:4px}
+}
+@media(min-width:961px) and (min-height:851px){
+ .quest .playing .console.battle[data-done=true][data-difficulty]{gap:1dvh;padding-top:.5dvh}
+ .quest .resultScore{padding-block:.22em;font-size:clamp(16px,1.9dvh,21px)}
+}
+
+@media(max-width:600px){
+ .quest .playing .sky[data-city]:has(+ .battle[data-difficulty=Hard][data-done=false]){height:clamp(170px,calc(100dvh - 470px),32dvh)}
+ .quest .playing .battle[data-difficulty=Hard][data-paused=false][data-done=false]{--sky:clamp(170px,calc(100dvh - 470px),32dvh)}
+ .quest .playing .battle[data-difficulty=Hard] .scoreBar{background:linear-gradient(100deg,#2a174c,#2c2961,#1a163d);padding:14px 10px;gap:16px;border-block:1px solid #dcb37187}
+ .playing .console .scoreBar{grid-template-columns:auto auto}
+ .resultScore{display:grid;grid-template-columns:auto auto;column-gap:1.2em}
+ .totalPoints div{white-space:nowrap}
+ .bestDelta{grid-column:1/-1;border:0;max-width:none;text-align:center;padding:0}
+ .bestDelta small{font-size:1em}
+}
+
+/* Keep the rank, comparison and replay actions together on narrow screens. */
+@media(max-width:600px){
+ .quest .playing .battle[data-done=true][data-difficulty] .toolbar{min-height:40px;margin:0}
+ .quest .playing .battle[data-done=true][data-difficulty] .trophy{padding:10px}
+ .quest .playing .battle[data-done=true][data-difficulty] .trophy .actions{gap:9px;margin-top:8px}
+ .quest .playing .battle[data-done=true][data-difficulty] .trophy .actions button{padding:9px}
+ .quest .playing .resultScore .bestDelta strong{font-size:clamp(14px,4.5vw,20px);letter-spacing:0}
+ .quest .playing .resultScore{row-gap:4px}
+ .quest .playing .sky[data-city] .flight .combo{left:52%;font-size:3.5cqw}
+ .quest .playing .sky[data-city] .combo em{display:none}
+ .quest .playing .sky[data-city] .flight .passCard small{max-width:29cqw;white-space:normal}
+ .quest .playing .sky[data-city] .judgment{left:50%;bottom:4%;font-size:4cqw}
+}
+@media(max-width:360px){
+ .quest .playing .sky[data-city]:has(+ .battle[data-difficulty]:not([data-difficulty=Hard])[data-done=false]){height:146px}
+ .quest .playing .battle[data-difficulty]:not([data-difficulty=Hard])[data-done=false]{--sky:146px}
+ .quest .playing .battle[data-difficulty] .destination:before,.quest .playing .battle[data-difficulty] .destination:after{content:none}
+}

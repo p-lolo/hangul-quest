@@ -1,7 +1,8 @@
 import {useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {createPortal} from 'react-dom'
 import {clearHistory,exportHistory,importHistory,previewHistory,readHistory,type Entry,type Receipt} from './history.ts'
-import {average,category,comparison,duration,localDay,percent,shiftDay,streak,summary} from './trends.ts'
+import {average,category,comparison,duration,localDay,percent,selfRecall,shiftDay,streak,summary} from './trends.ts'
+import {rate} from './adventureScore.ts'
 import {groups} from './learning.ts'
 import {rows,jamo} from './hangul.ts'
 import {code,route} from './route.ts'
@@ -11,7 +12,10 @@ function title(e:Entry){
   const stage=e.stage===null?'':e.kind==='冒険'?code(e.stage)+' '+route[e.stage].name:'コース '+(e.stage+1)
   return (e.review?'復習 · ':'')+e.kind+' '+stage
 }
-const method=(e:Entry)=>(e.ime?'IME':'物理')+' · '+(e.guide===7?'思い出す':e.guide===0?'切替あり':e.ime?e.guide===6?'ガイドなし':'ガイドあり':'固定 '+e.guide)
+function method(e:Entry){
+  if(e.score)return e.score.difficulty+' · '+e.score.rank+'　'+rate(e.score.points,e.score.max)
+  return (e.ime?'IME':'物理')+' · '+(e.guide===7?'思い出す':e.guide===0?'切替あり':e.ime?e.guide===6?'ガイドなし':'ガイドあり':'固定 '+e.guide)
+}
 
 function Metrics({entries}:{entries:Entry[]}){
   const s=summary(entries)
@@ -86,7 +90,10 @@ function Calendar({entries,today,choose}:{entries:Entry[],today:string,choose:(d
 }
 
 function Analysis({entries}:{entries:Entry[]}){
-  const [mode,set]=useState<'fixed'|'recall'>(()=>entries.some(e=>e.recall)?'recall':'fixed')
+  const [preferred,set]=useState<'fixed'|'recall'>('recall')
+  const mode=entries.some(e=>e[preferred])?preferred:preferred==='fixed'?'recall':'fixed'
+  const onlyHard=entries.every(e=>e.score?.difficulty==='Hard')
+  const fixedName=entries.some(e=>e.score?.difficulty==='Hard')?'固定・自力':'固定ヒント'
   const segments=entries.flatMap(e=>e[mode]?[e[mode]!]:[])
   const data=groups.map(name=>({name,...category(segments,name)}))
   const tip=data.filter(a=>a.n).sort((a,b)=>Number(b.n>=5)-Number(a.n>=5)||a.solo/a.n-b.solo/b.n||b.n-a.n)[0]
@@ -100,15 +107,15 @@ function Analysis({entries}:{entries:Entry[]}){
   return <>
     <div className="logPanel">
       <div className="logTools"><h3>文字の組み立て</h3>
-        <button aria-pressed={mode==='recall'} onClick={()=>set('recall')}>思い出す</button>
-        <button aria-pressed={mode==='fixed'} onClick={()=>set('fixed')}>固定ヒント</button>
+        {entries.some(e=>e.recall)&&<button aria-pressed={mode==='recall'} onClick={()=>set('recall')}>思い出す</button>}
+        {entries.some(e=>e.fixed)&&<button aria-pressed={mode==='fixed'} onClick={()=>set('fixed')}>{onlyHard?'Hard · 自力':fixedName}</button>}
       </div>
-      {tip&&<p className="logTip">✦ {tip.name}は直近{tip.last.length}回のうち{[...tip.last].filter(x=>x==='1'||(mode==='fixed'&&x==='3')).length}回を{mode==='fixed'?'一度で':'自力で'}完成</p>}
+      {tip&&<p className="logTip">✦ {tip.name}は直近{tip.last.length}回のうち{[...tip.last].filter(x=>x==='1'||(mode==='fixed'&&!onlyHard&&x==='3')).length}回を{mode==='fixed'&&!onlyHard?'一度で':'自力で'}完成</p>}
       <div className="logScroll" tabIndex={0} role="region" aria-label="分類ごとの内訳">
         <table><thead><tr>{['分類','回数','自力','初回正答','支援','初動','状態'].map(k=><th key={k}>{k}</th>)}</tr></thead>
           <tbody>{data.map(a=><tr key={a.name}><th scope="row">{a.name}</th><td>{a.n}</td>
             {a.n?<><td>{percent(a.solo,a.n)}</td><td>{percent(a.ok,a.n)}</td><td>{percent(a.help,a.n)}</td>
-              <td>{average(a.time,a.n)}</td><td>{mode==='recall'?a.state:'固定'}</td></>:<td colSpan={5}>未計測</td>}</tr>)}</tbody>
+              <td>{average(a.time,a.n)}</td><td>{mode==='recall'?a.state:onlyHard?'自力':'固定'}</td></>:<td colSpan={5}>未計測</td>}</tr>)}</tbody>
         </table>
       </div>
       <p>状態は表示範囲の「思い出す」直近20回までの目安です。復習はおすすめ用の習熟に加算されません。「自力」は全試行のうち、ヒントなしで初回正答した割合です。</p>
@@ -157,12 +164,12 @@ function Backup({refresh,count,damaged}:{refresh:()=>void,count:number,damaged:n
     refresh();ask(false);set(null)
   }
   return <div className="logPanel"><h3>このブラウザの練習履歴　{count}件</h3>
-    <p>端末を移る前に履歴を保存できます。対象は完了した練習の統計です。冒険の進行・設定・おすすめ用の習熟記録は含みません。</p>
+    <p>端末を移る前に履歴を保存できます。練習履歴と冒険スコアを保存し、自己ベストも復元できます。星・王冠・進行・設定・習熟記録は含みません。</p>
     <div className="logTools"><button onClick={download}>JSONを書き出す</button>
       <label>復元するJSONを選択 <input type="file" accept=".json,application/json" onChange={e=>{void preview(e.target.files?.[0]);e.target.value=''}}/></label></div>
     {pending&&<p>新規 {pending.add}件　重複 {pending.duplicates}件（既存の履歴は保持）</p>}
     {!pending&&!reset&&<button className="logDanger" disabled={!count&&!damaged} onClick={()=>{cancel();ask(true)}}>練習履歴の初期化</button>}
-    {reset&&<p>この端末の練習履歴{count}件{damaged>0&&'と読み込めなかったデータ'}をすべて削除しますか？　元には戻せません。</p>}
+    {reset&&<p>この端末の練習履歴{count}件{damaged>0&&'と読み込めなかったデータ'}をすべて削除しますか？　冒険スコアと難易度別の自己ベストも消えます。星・王冠・進行・設定・習熟記録は残ります。元には戻せません。</p>}
     {(pending||reset)&&<div className="logTools"><button onClick={cancel}>キャンセル</button>
       <button disabled={pending?.add===0} onClick={apply}>{reset?'練習履歴だけ削除する':'新規分を追加する'}</button></div>}
     <p role="status">{notice}</p>
@@ -180,13 +187,20 @@ function read(){
 function Session({entry:e,all}:{entry:Entry,all:Entry[]}){
   const [expanded,set]=useState(false)
   const s=summary([e])
+  const {score}=e
   return <details onToggle={event=>set(event.currentTarget.open)}><summary>
     <span>{e.day}　{new Date(e.at).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})}</span>
     <b>{title(e)}</b><span>{method(e)}</span>
-    <span>{s.n?e.recall?'自力 '+s.solo+'/'+s.n+'文字':'一度で '+s.ok+'/'+s.n+'文字':'初回 '+s.correct+'/'+s.completed+'問'}</span>
+    <span>{s.n?selfRecall(e)?'自力 '+s.solo+'/'+s.n+'文字':'一度で '+s.ok+'/'+s.n+'文字':'初回 '+s.correct+'/'+s.completed+'問'}</span>
   </summary>
   {expanded&&<>
-    <p>{e.guide&&!e.review&&s.n?(e.recall?'自力で完成　':'一度で完成　')+comparison(e,all):''}　初回正解 {s.correct}/{s.completed}問</p>
+    <p>{e.guide&&!e.review&&s.n?(selfRecall(e)?'自力で完成　':'一度で完成　')+comparison(e,all):''}　初回正解 {s.correct}/{s.completed}問</p>
+    {score&&<div className="logScore">
+      <b>{score.difficulty}　{score.rank}　{score.points} / {score.max} pt</b>
+      <span>時間 −{score.timeLoss} pt</span>
+      <span>誤打 {score.misses}回　−{score.mistakeLoss} pt</span>
+      <small>採点 v{score.version}</small>
+    </div>}
     <Metrics entries={[e]}/>
     {e.keys&&<Analysis entries={[e]}/>}
   </>}
@@ -211,7 +225,12 @@ function Journal({close,practice,range}:Practice&{close:()=>void}){
   const [tab,choose]=useState('成長')
   const [period,change]=useState(7)
   const [day,pick]=useState('')
-  const [filter,select]=useState('通常練習')
+  const [filter,setFilter]=useState('通常練習')
+  const [difficulty,setDifficulty]=useState('')
+  function select(value:string){
+    setDifficulty('')
+    setFilter(value)
+  }
   const today=localDay()
   useLayoutEffect(()=>{ref.current?.showModal()},[])
   useEffect(()=>{
@@ -219,13 +238,13 @@ function Journal({close,practice,range}:Practice&{close:()=>void}){
     window.addEventListener('storage',listener)
     return ()=>window.removeEventListener('storage',listener)
   },[])
-  const filtered=entries.filter(e=>filter==='すべて'||(filter==='復習'?e.review:!e.review&&(
+  const filtered=entries.filter(e=>difficulty?e.score?.difficulty===difficulty:filter==='すべて'||(filter==='復習'?e.review:!e.review&&(
     filter==='通常練習'?true:filter==='冒険'?e.kind==='冒険':filter==='もくもく'?e.kind!=='冒険'&&e.kind!=='空港バトル':filter==='IME'?e.ime:
-      filter==='思い出す'?e.guide===7:!e.ime&&e.guide>0&&e.guide<7)))
+      filter==='思い出す'?e.guide===7:!e.ime&&e.guide>0&&e.guide<7&&e.score?.difficulty!=='Hard')))
   const current=filtered.filter(e=>day?e.day===day:!period||e.day>=shiftDay(today,1-period)&&e.day<=today)
   const daily=filtered.filter(e=>e.day===today)
   const s=summary(daily)
-  const guided=s.n>0&&s.help===s.n
+  const guided=s.n>0&&s.help===s.n&&!daily.some(e=>e.recall)
   const latest=daily.find(e=>!e.review&&e.guide&&(e.fixed||e.recall))
   const previous=latest?comparison(latest,entries):''
   function go(name:string,date=''){
@@ -247,7 +266,7 @@ function Journal({close,practice,range}:Practice&{close:()=>void}){
           <div><b>今日の成果　{today.replaceAll('-',' / ')}</b>
             <h3>{daily.length?s.n?<>{guided?'一度で完成':'自力で完成'}　<strong>{guided?s.ok:s.solo}</strong> / {s.n} 文字</>:<>練習完了　<strong>{daily.length}</strong> 回</>:'今日の一歩を記録しよう'}</h3>
             <div>{daily.length?daily.length+'回　'+duration(s.active)+'　'+(s.physical?s.presses+'打鍵':'IME'):'練習を完了すると、ここに成果が残ります。'}</div>
-            {previous&&latest&&<div className="logPrevious">{title(latest)} · {latest.recall?'自力':'初回正答'}　{previous}</div>}
+            {previous&&latest&&<div className="logPrevious">{title(latest)} {latest.score?.difficulty} · {selfRecall(latest)?'自力':'初回正答'}　{previous}</div>}
           </div>
           <div className="logSeal">連続練習<div><strong>{streak(filtered,today)}</strong> 日</div></div>
         </div>}
@@ -256,6 +275,13 @@ function Journal({close,practice,range}:Practice&{close:()=>void}){
             <button key={n} aria-pressed={n===period} onClick={()=>change(n)}>{n?'直近'+n+'日':'全期間'}</button>)}
           <select aria-label="練習の種類" value={filter} onChange={e=>select(e.target.value)}>
             {['通常練習','冒険','もくもく','思い出す','固定ヒント','IME','復習','すべて'].map(v=><option key={v}>{v}</option>)}
+          </select>
+          <select aria-label="冒険の難易度" value={difficulty} onChange={e=>{
+            setDifficulty(e.target.value)
+            if(e.target.value)setFilter('冒険')
+          }}>
+            <option value="">冒険の難易度</option>
+            {['Easy','Normal','Hard'].map(d=><option key={d}>{d}</option>)}
           </select>
           <span>{current.length}回</span>
           {filter==='通常練習'&&entries.some(e=>e.review)&&<button onClick={()=>select('復習')}>復習を見る</button>}
@@ -267,11 +293,11 @@ function Journal({close,practice,range}:Practice&{close:()=>void}){
             <Chart entries={current} period={period} today={today}/>
             <Calendar entries={filtered} today={today} choose={d=>go('履歴',d)}/>
           </div>
-          <h3>{period?'直近'+period+'日':'全期間の累計'}　·　{filter}</h3>
+          <h3>{period?'直近'+period+'日':'全期間の累計'}　·　{filter} {difficulty}</h3>
           <Metrics entries={current}/>
           <p>累計　{filtered.length}回　{duration(summary(filtered).active)}　／　文字の率と時間は、音節ごとの計測がある練習のみ集計します。</p>
-        </>:!current.length?<p>この範囲の記録はまだありません。</p>:tab==='分析'?<Analysis key={filter+period} entries={current}/>:
-          <Sessions key={day+period+filter} entries={current} all={entries}/>}
+        </>:!current.length?<p>この範囲の記録はまだありません。</p>:tab==='分析'?<Analysis key={filter+difficulty+period} entries={current}/>:
+          <Sessions key={day+period+filter+difficulty} entries={current} all={entries}/>}
       </>}
     </div>
   </dialog>,document.body)
