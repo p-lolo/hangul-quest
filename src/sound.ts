@@ -24,7 +24,7 @@ const songs=[
     [64,0,0,0,0,0,0,0],[0,0,0,0,60,0,64,0]]}
 ]
 const sounds={
-  menu:[72,79],spark:[77],soft:[55],star:[81],strike:[72,76,79],
+  menu:[72,79],spark:[77],soft:[55],star:[81,88],strike:[72,76,79],
   miss:[48],assist:[76,83,88],gold:[72,76,79,84],meteor:[69,72,76,81,84,88],
   finish:[67,72,76,79,84],perfect:[72,76,79,84,88,91],unlock:[67,72,76,79,84,91,96]
 }
@@ -53,8 +53,18 @@ class Mixer{
         master.gain.value=0
         const limiter=c.createDynamicsCompressor()
         limiter.threshold.value=-8
+        limiter.attack.value=.002
+        limiter.release.value=.125
         limiter.ratio.value=8
-        master.connect(limiter).connect(c.destination)
+        // Compressor makeup gain can overshoot on simultaneous boss and hit notes.
+        // Unity to ±0.84, then a continuous knee with zero slope at ±0.92 output.
+        const guard=c.createWaveShaper()
+        guard.curve=Float32Array.from({length:4097},(_,i)=>{
+          const x=i/2048-1
+          const excess=Math.max(0,Math.abs(x)-.84)
+          return x-Math.sign(x)*excess**2/.32
+        })
+        master.connect(limiter).connect(guard).connect(c.destination)
         const bus=()=>{const b=c.createGain();b.connect(master);return b}
         this.out={master,music:bus(),effectsVolume:bus(),keys:bus()}
         this.ctx=c
@@ -116,7 +126,8 @@ class Mixer{
     tone.frequency.value=440*2**((pitch-69)/12)
     env.gain.value=0
     env.gain.setValueAtTime(0,at)
-    env.gain.linearRampToValueAtTime(amp,at+.009)
+    // Boost the source mix before the shared compressor, keeping saved faders intact.
+    env.gain.linearRampToValueAtTime(amp*(bus==='keys'?1.6:1.9),at+.009)
     env.gain.exponentialRampToValueAtTime(.0001,at+time)
     tone.connect(env).connect(this.out![bus])
     tone.start(at)
@@ -170,7 +181,7 @@ class Mixer{
     sounds[cue].forEach((n,i)=>{
       const duration=cue==='soft'?.045:key?.088:cue==='miss'?.12:priority>=4?.34:.2
       this.note(n,at+i*(cue==='strike'?.012:priority>=5?.085:.055),duration,
-        key?.15:cue==='miss'?.12:.18,key?'keys':'effectsVolume',cue==='soft'?'triangle':'sine')
+        key?.15:cue==='miss'?.12:cue==='star'&&i===1?.095:.18,key?'keys':'effectsVolume',cue==='soft'?'triangle':'sine')
     })
   }
   preview(bus:Bus){

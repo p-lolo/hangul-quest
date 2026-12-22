@@ -1,7 +1,7 @@
 import {useLayoutEffect,useReducer,useRef,useState} from 'react'
 import {Airport,type Effect} from './Airport.tsx'
-import {HintBar,Keyboard,hints,type Hints} from './Hints.tsx'
-import {Guided,physical,split,partial,type Course} from './guided.ts'
+import {HintBar,Keyboard,type Hints} from './Hints.tsx'
+import {Guided,physical,split,partial,type Prompt,type Course} from './guided.ts'
 import {Lounge} from './Terminal.tsx'
 import type {GuideChoice} from './study.ts'
 import {vocabulary} from './vocabulary.ts'
@@ -13,9 +13,14 @@ import {feedback} from './magic.ts'
 import {audio} from './sound.ts'
 import {Controls,useOptions} from './Options.tsx'
 import './airport.css'
+import {Reflection} from './Reflection.tsx'
+import {useTutor} from './useTutor.ts'
+import {Engravings,Corners} from './Illumination.tsx'
+import {Book,Constellations} from './Book.tsx'
+
 
 const label=(key:string)=>key===' '?'空白':glyph(key)
-function Line({run,guide,pressed}:{run:Guided,guide:Hints,pressed?:string}){
+function Line({run,guide,pressed,recall,stage}:{run:Guided,guide:Hints,pressed?:string,recall:boolean,stage:number}){
   const {prefs}=useOptions()
   const fingersOn=prefs.finger===1 && guide.fingers
   const phrase=useRef<HTMLDivElement>(null)
@@ -24,10 +29,12 @@ function Line({run,guide,pressed}:{run:Guided,guide:Hints,pressed?:string}){
     function fit(){
       el.style.removeProperty('--fit')
       el.removeAttribute('data-wrap')
-      for(const scale of [1,.92,.84,.76,.68]){
+      const narrow=run.course.battle && el.clientWidth<530
+      if(narrow)el.dataset.wrap='true'
+      for(const scale of [1,.94,.88,.82,.76,.7,.64,.58,.52,.46,.4]){
         el.style.setProperty('--fit',String(scale))
         const rows=new Set(Array.from(el.children,word=>word.getBoundingClientRect().top))
-        if(rows.size<=2 && el.scrollWidth<=el.clientWidth+1)return
+        if(rows.size<=(run.course.battle&&!narrow?1:2) && el.scrollWidth<=el.clientWidth+1 && (!narrow||el.scrollHeight<=112))return
       }
       el.dataset.wrap='true'
     }
@@ -41,35 +48,37 @@ function Line({run,guide,pressed}:{run:Guided,guide:Hints,pressed?:string}){
       window.removeEventListener('resize',fit)
       document.fonts.removeEventListener('loadingdone',fit)
     }
-  },[run.line,prefs.size,guide.breakdown])
-  const active=run.line.words.flat().find(p=>run.index>=p.start && run.index<p.end)!
+  },[run.line,prefs.size,guide.breakdown,recall])
+  const active=run.part!
   const built=partial(active.char,run.index-active.start)
   const key=run.expected
   const cap=key.toUpperCase()
   const shift=key!==' ' && cap===key
   return <>
-    <div className="reading"><div className="phrase" ref={phrase} lang="ko" aria-label={run.current.ko}>
+    {run.course.battle && <><Corners/>{run.current.ko.length<=5 && <Engravings/>}</>}
+    <div className="reading" data-short={run.current.ko.length<=5}><div className="phrase" ref={phrase} lang="ko" aria-label={run.current.ko}>
       {run.line.words.map((word,i)=><div key={i}>
         {word.map(({char,keys,start,end},j)=>{
           const current=start<=run.index && run.index<end
           return <div key={j} className={end<=run.index && keys?'typed':''} aria-current={current?'step':undefined}>
             <span>{char===' '?'␣':char}</span>
-            {guide.breakdown && <div>{[...keys].map((k,n)=>
+            {(guide.breakdown || recall) && <div className={recall?'reserved':''}>{guide.breakdown && (!recall||current) && [...keys].map((k,n)=>
               <b key={n} aria-current={start+n===run.index?'step':undefined}>{label(k)}</b>)}</div>}
           </div>
         })}
       </div>)}
     </div></div>
     <div className="meaning" data-error={run.wrong}>{prefs.translation && run.current.ja}</div>
-    {run.course.battle && <div className="keyNote">{run.wrong && 'もう一度　'}
-      {fingersOn && key!==' ' && fingers[cap]+'　'}{guide.breakdown && (shift?'シフトを押しながら':key===' '?'␣ スペース':'')}</div>}
-    {!run.course.battle && <div className="cue">{run.wrong && <strong>もう一度　</strong>}
-      {key===' ' && guide.breakdown?'スペースを押そう':guide.breakdown?<>
-        {built && <span lang="ko">{built} → </span>}
+    <Book run={run} recall={recall} stage={stage} built={built}
+      note={guide.highlight && shift?'シフトを押しながら':fingersOn && key!==' '?fingers[cap]:''}/>
+    {!run.course.battle && <div className="cue">
+      {recall && stage===0 && key!==' '?'2秒で字母 → 4秒で位置 → 6秒で英字':
+      key===' ' && guide.breakdown?'スペースを押そう':guide.breakdown?<>
         {shift && (fingersOn?('OP'.includes(cap)?'左':'右')+'手の小指で':'')}{shift && 'シフト ＋ '}
         {fingersOn && fingers[cap]+'で '}<b>{label(key)}{guide.letters?' · '+cap:''}</b> を押そう
       </>:'位置を思い出そう'}　{run.index+1} / {run.line.code.length}打</div>}
-    {guide.keyboard && <div className="board">
+    {run.course.battle && <Constellations combo={run.combo}/>}
+    {guide.keyboard && <div className="board" data-veiled={recall && stage<2}>
       <Keyboard pressed={pressed} target={cap} shift={shift && guide.highlight} guide={guide}/>
       <div className={'space '+(key===' ' && guide.highlight?'on':'')}>␣ スペース</div>
     </div>}
@@ -91,6 +100,20 @@ function Report({run,start}:{run:Guided,start:(course:Course)=>void}){
   </div>
 }
 
+export function Recommended({course,home}:{course:Course,home:()=>void}){
+  const [level,choose]=useState(7)
+  const [game,play]=useState({course,id:0})
+  return <Play key={game.id} course={game.course} start={next=>play({course:next,id:game.id+1})}
+    level={level} choose={choose} home={home}/>
+}
+
+function poolFor(course:Course):Prompt[]{
+  if(course.pool)return course.pool
+  if(course.stage===undefined)return course.items
+  const {words,lines}=route[course.stage]
+  return [...words,...lines]
+}
+
 export function Play({course,start,level,choose,home,finish,report,city=0,returning=false}:{
   city?:number,returning?:boolean,finish?:(run:Guided)=>void|'unlock',report?:(run:Guided)=>React.ReactNode,course:Course,start:(c:Course)=>void,level:number,choose:(n:number)=>void,home:()=>void}){
   const [run]=useState(()=>{
@@ -102,9 +125,19 @@ export function Play({course,start,level,choose,home,finish,report,city=0,return
   const [temporary,peek]=useState(false)
   const [effect,show]=useState<Effect|null>(null)
 
+  const [extra,practice]=useState<Course|null>(null)
   const [power,cast]=useState(0)
   const unlocked=useRef(false)
+  // A fixed breakdown exposes the entire prompt, even after switching to recall.
+  const exposed=useRef(level<=5)
   const {paused,done}=run
+  const {tutor,stage,recall,guide,help,change}=useTutor(run.part?.char??'',level,temporary,paused||done,course.review)
+  function toggle(){
+    if(!recall)exposed.current=true
+    run.usedHint=true
+    if(recall)help()
+    else {tutor.setManual(!temporary);peek(!temporary)}
+  }
   useLayoutEffect(()=>{
     if(!power || done)return
     const id=window.setTimeout(()=>cast(0),power===30?940:620)
@@ -112,7 +145,7 @@ export function Play({course,start,level,choose,home,finish,report,city=0,return
   },[power,done])
   useLayoutEffect(()=>{
     if(!effect || done)return
-    const id=window.setTimeout(()=>show(null),effect.action==='strike'?430:240)
+    const id=window.setTimeout(()=>show(null),effect.action==='strike'?600:240)
     return ()=>window.clearTimeout(id)
   },[effect,done])
   const scene=course.battle?((course.stage??0)%5===4?3:2):4
@@ -130,43 +163,68 @@ export function Play({course,start,level,choose,home,finish,report,city=0,return
       if(e.code==='Space' && e.target instanceof HTMLButtonElement) return
       if(e.code==='Slash' && level>1 && accept(e)){
         e.preventDefault()
-        run.usedHint=true
-        peek(v=>!v)
+        toggle()
         return
       }
       const key=physical(e)
       if(!key) return
       if(e.target instanceof HTMLButtonElement) e.target.blur()
       e.preventDefault()
+      const space=run.expected===' '
+      const now=performance.now()
       const action=run.press(key)
       if(!action) return
+      tutor.attempt(action!=='miss',now)
+      if(!run.done && (action==='star'||action==='strike'||(space && action==='spark'))){
+        if(action==='strike')exposed.current=level<=5
+        tutor.begin(run.part?.char??'',exposed.current && level>=6?5:level,now)
+        if(temporary&&action!=='strike')tutor.setManual(true)
+      }
       if(action==='finish')unlocked.current=finish?.(run)==='unlock'
       if(action==='strike'||run.done) peek(false)
       refresh()
       const {threshold,cue}=feedback(action,run.combo,course.stage!==undefined)
-      if(action!=='finish')audio.play(course.stage===undefined && course.battle && run.combo===10?'assist':cue)
-      if(!course.battle)return
-      if(threshold || action==='miss' || action==='finish' || course.stage===undefined && run.combo===10)
+      if(!space && (action!=='finish'||!course.battle)){
+        const assist=course.stage===undefined && course.battle && run.combo===10
+        audio.play(assist?'assist':action==='finish'?'strike':cue)
+      }
+      if(!course.battle){show({action,id:run.hits,pressed:action==='miss'?'':key.toUpperCase()});return}
+      if(!space && (threshold || action==='miss' || action==='finish' || course.stage===undefined && run.combo===10))
         cast(threshold || (run.combo===10 && action!=='finish'?10:0))
-      show({action,id:run.hits,pressed:action==='miss'?'':key.toUpperCase()})
+      show({action,id:run.hits,space,pressed:action==='miss'?'':key.toUpperCase()})
     }
     window.addEventListener('keydown',input)
     return ()=>window.removeEventListener('keydown',input)
-  },[run,paused,done,course,level,finish])
+  },[run,paused,done,course,level,finish,temporary,tutor])
+  if(extra)return <Recommended course={extra} home={home}/>
   return <>
     {course.battle?<Airport run={run} effect={effect} power={power}/>:<Lounge city={city}/>}
-    <section className={course.battle?"console battle":"console quiet"}>
+    <section className={course.battle?"console battle":"console quiet"} data-done={done} data-paused={paused}>
       <div className="toolbar">
-        <b>{course.stage!==undefined?route[course.stage].name:course.battle?'空港バトル':course.review?'誤答復習':'ガイド練習'}　{run.completed}{course.count?' / '+course.count:''} 問完了</b>
+        <b>{course.stage!==undefined?route[course.stage].name:course.battle?'空港バトル':course.review?'誤答復習':course.reasons?'おすすめ練習':'ガイド練習'}　{run.completed}{course.count?' / '+course.count:''} 問完了</b>
+        {done && effect?.action==='finish' && <span lang="ko" className="lastWord">✓ {run.lastWord}</span>}
         {!done && <Controls/>}
         {done?<button onClick={home}>{report?'マップへ':'ホームへ戻る'}</button>:<>
           <button onClick={()=>{show(null);cast(0);run.paused=!paused;refresh()}}>{paused?'再開':'一時停止'}</button>
           <button onClick={()=>{if(returning){home();return}show(null);cast(0);run.done=true;refresh()}}>{returning?'結果へ戻る':'終了'}</button>
         </>}
       </div>
-      {done?report?report(run):<Report run={run} start={start}/>:paused?<article><h2>ひと休み</h2>「再開」で続きから打てます。</article>:<>
-        <Line pressed={effect?.pressed} run={run} guide={hints(level,temporary)}/>
-        <HintBar level={level} choose={n=>{if(n!==6) run.usedHint=true;show(null);choose(n);peek(false)}} temporary={temporary} toggle={()=>{run.usedHint=true;peek(!temporary)}}/>
+      {done?<>{report?report(run):<Report run={run} start={start}/>}
+        {!returning && <Reflection tutor={tutor} pool={poolFor(course)} start={(items,reasons)=>{
+          const next={items,reasons,count:items.length,pool:poolFor(course)}
+          if(course.reasons){choose(7);start(next)}
+          else practice(next)
+        }}/>}
+        {course.reasons && <details className="reasons"><summary>この10問を選んだ理由</summary>
+          {course.items.map((p,i)=><p key={i}>{p.ko}　{course.reasons![i]}</p>)}</details>}
+        </>:paused?<article><h2>ひと休み</h2>「再開」で続きから打てます。</article>:<>
+        {effect?.action==='strike' && <span className="lastWord" lang="ko">✓ {run.lastWord}</span>}
+        <Line pressed={effect?.pressed} run={run} guide={guide} recall={recall} stage={stage}/>
+        <HintBar recall level={level} choose={n=>{
+          if(n!==6)run.usedHint=true
+          if(n<=5)exposed.current=true
+          change(n);show(null);choose(n);peek(false)
+        }} temporary={recall?tutor.manual:temporary} toggle={toggle}/>
       </>}
     </section>
   </>
@@ -197,8 +255,12 @@ export function GuideGame({battle,home,hint,quick,track,city}:{battle:boolean,ho
       {battle?<Airport run={new Guided(airport)} effect={null}/>:<small>한글 Quest　/　旅のことば</small>}
       <h2>{battle?'仁川空港のスーツケースミミック':'ガイド練習'}</h2>
       <p>入力モードを「あ」や「가」から半角英数に切り替えよう。</p>
-      <p>金色の字母を順に入力。␣ はスペース、句読点は自動で進みます。</p>
+      <p>字母を順に入力。␣ はスペース、句読点は自動で進みます。</p>
       {battle?<p>全5問。10連続でトッケビが加勢！</p>:<>
+        <div className="choices">
+          <button className="chooseRecall" aria-pressed={level===7} onClick={()=>choose(level===7?1:7)}>✦ 思い出す</button>
+          <span>{level===7?'2秒で字母、4秒で位置、6秒で英字。/ ですぐヒント。':'固定ヒントで練習。自分で考えたいときは「思い出す」へ。'}</span>
+        </div>
         <div className="choices">
           <button aria-pressed={!sentences} onClick={()=>{change(false);filter('')}}>単語 250語</button>
           <button aria-pressed={sentences} onClick={()=>{change(true);filter('')}}>旅行短文 100文</button>

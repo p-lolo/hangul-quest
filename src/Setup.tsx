@@ -26,7 +26,7 @@ export function Setup({last,start}:{last:Settings|null,start:(settings:Settings)
   function options<T extends keyof Settings>(label:string,key:T,values:readonly Settings[T][],names?:string[]){
     return <div className="choices" role="group" aria-label={label}><b>{label}</b>
       {values.map((v,i)=><button key={v} aria-pressed={s[key]===v}
-        onClick={()=>set({...s,[key]:v})}>{names?.[i]??v}</button>)}</div>
+        onClick={()=>set({...s,...(key==='target' && s.hint===7 && v!=='音節' && v!=='パッチム'?{hint:1}:{}),[key]:v})}>{names?.[i]??v}</button>)}</div>
   }
   function row(chars:string[]){
     return <div key={chars.join('')}>{chars.map(char=>{
@@ -59,7 +59,7 @@ export function Setup({last,start}:{last:Settings|null,start:(settings:Settings)
       syllable?['初級・基本','中級・シフト含む','上級・複合含む']:['初級・単体','中級・2連','上級・3連'])}
     {options('問題数','count',counts,['10問','30問','50問','100問','無制限'])}
     {options('制限時間','minutes',times,['なし','1分','3分','5分'])}
-    {!words && options('ヒント','hint',[1,2,3,4,5,6],levels)}
+    {!words && options('ヒント','hint',syllable?[1,2,3,4,5,6,7]:[1,2,3,4,5,6],[...levels,'思い出す'])}
     <div className="launch">
       <div role="status">{pool.length?<><b>ランダム · {pool.length.toLocaleString()}候補</b><br/>
         {s.minutes && s.count?'問題数か制限時間に達したら終了':s.minutes?'時間切れで終了':s.count?'指定の問題数で終了':'自分で終了するまで続きます'}</>:

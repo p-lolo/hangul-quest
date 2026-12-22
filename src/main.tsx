@@ -19,6 +19,7 @@ import './tickets.css'
 import {audio} from './sound.ts'
 import {Controls,OptionsProvider,useOptions} from './Options.tsx'
 import './options.css'
+import './book.css'
 
 function Assembly({text,code,offset,letters}:{letters:boolean,text:string,code:string,offset:number}) {
   const {initial,open} = decompose(text)
@@ -86,6 +87,8 @@ function App(){
       settings:{...defaults,hint:level,count:pool.length}})
   }
   function startFree(settings:Settings){
+    if(settings.hint===7 && !['音節','パッチム'].includes(settings.target))
+      settings={...settings,hint:1}
     const pool=candidates(settings)
     if(!pool.length){visit('フリープレイ');return}
     save(settings)

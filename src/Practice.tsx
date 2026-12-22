@@ -1,5 +1,10 @@
 import {useLayoutEffect,useReducer,useState} from 'react'
-import {HintBar,hints,Keyboard} from './Hints.tsx'
+import {useTutor} from './useTutor.ts'
+import {Syllable} from './Book.tsx'
+import {Recommended} from './GuideGame.tsx'
+import {Reflection} from './Reflection.tsx'
+import type {Course} from './guided.ts'
+import {HintBar,Keyboard} from './Hints.tsx'
 import {accept,fingers} from './lesson.ts'
 import {courses,glyph} from './questions.ts'
 import {audio} from './sound.ts'
@@ -55,7 +60,10 @@ function Word({run,refresh}:{run:Run,refresh:()=>void}){
 export function Practice({plan,controls,remember}:{plan:Plan,controls:Controls,remember:(n:number)=>void}){
   const [run]=useState(()=>new Run(plan,performance.now()))
   const [,refresh]=useReducer(n=>n+1,0)
-  const [level,choose]=useState(plan.settings.hint)
+  const syllables=!run.ime && /^[가-힣]$/.test(run.current)
+  const [extra,practice]=useState<Course|null>(null)
+  const [selected,choose]=useState(plan.settings.hint)
+  const level=!syllables&&selected===7?1:selected
   const [temporary,peek]=useState(false)
   const {paused,finish,ime,completed,offset}=run
   const {prefs}=useOptions()
@@ -63,7 +71,11 @@ export function Practice({plan,controls,remember}:{plan:Plan,controls:Controls,r
     audio.change(paused||finish?0:4)
     return ()=>audio.change(1)
   },[paused,finish])
-  const guide=hints(level,temporary)
+  const {tutor,stage,recall,help,change,guide}=useTutor(syllables?run.current:'',level,temporary,paused||!!finish,plan.review)
+  function toggle(){
+    if(recall)help()
+    else{tutor.setManual(!temporary);peek(!temporary)}
+  }
   if(prefs.finger===2)guide.fingers=false
   useLayoutEffect(()=>{
     if(paused||finish) return
@@ -73,23 +85,35 @@ export function Practice({plan,controls,remember}:{plan:Plan,controls:Controls,r
       if(run.finish || second!==Math.floor(run.elapsed/1000)) refresh()
     },200)
     function input(e:KeyboardEvent){
-      if(!accept(e,true)) return
+      if(document.hidden || document.querySelector('dialog[open]') || !accept(e,true)) return
       if(e.code==='Slash' && level>1 && !e.shiftKey){
         e.preventDefault()
-        peek(v=>!v)
+        toggle()
       }
       if(!/^Key[A-Z]$/.test(e.code)) return
       const key=e.code.slice(3)
       const before=run.completed
-      run.press(e.shiftKey?key:key.toLowerCase(),performance.now())
+      const now=performance.now()
+      run.press(e.shiftKey?key:key.toLowerCase(),now)
+      if(run.finish!=='時間終了'){
+        tutor.attempt(!run.wrong,now)
+        if(run.completed!==before&&!run.finish)tutor.begin(run.current,selected,now)
+      }
       audio.play(run.wrong?'miss':run.completed!==before?'strike':'spark')
       if(run.completed!==before) peek(false)
       refresh()
     }
     if(!ime) window.addEventListener('keydown',input)
     return ()=>{window.clearInterval(timer);window.removeEventListener('keydown',input)}
-  },[run,level,paused,finish,ime])
-  if(finish) return <Results plan={plan} run={run} controls={controls}/>
+  },[run,level,paused,finish,ime,temporary,tutor,selected])
+  if(extra)return <div className="playing"><Recommended course={extra} home={controls.home}/></div>
+  if(finish){
+    const pool=!ime?plan.pool.filter(ko=>/^[가-힣]$/.test(ko)).map(ko=>({id:ko,ko,ja:'',category:'音節'})):[]
+    return <>
+      <Results plan={plan} run={run} controls={controls}/>
+      {!!pool.length&&<Reflection tutor={tutor} pool={pool} start={(items,reasons)=>practice({items,reasons,count:items.length,pool})}/>}
+    </>
+  }
   const key=run.code[offset]
   const cap=key.toUpperCase()
   const shift=key===cap
@@ -111,21 +135,22 @@ export function Practice({plan,controls,remember}:{plan:Plan,controls:Controls,r
       {paused && <article><h2>ひと休み</h2>再開すると、続きから練習できます。</article>}
       <div hidden={paused}>
         {ime?<Word key={completed-Number(run.graded!==null)} run={run} refresh={refresh}/>:<>
-          <HintBar level={level} choose={n=>{choose(n);peek(false);remember(n)}} temporary={temporary} toggle={()=>peek(!temporary)}/>
+          <HintBar recall={syllables} level={level} choose={n=>{change(n);choose(n);peek(false);remember(n)}} temporary={recall?tutor.manual:temporary} toggle={toggle}/>
           <article>
             <div className="target">
               <h1 lang="ko" key={completed}>{run.current}</h1>
-              {(!count || completed+1<count) && <div>次 <span lang="ko">{run.next}</span></div>}
+              {syllables&&<Syllable value={run.current} offset={offset}/>}
+              {!recall && (!count || completed+1<count) && <div>次 <span lang="ko">{run.next}</span></div>}
             </div>
             {guide.breakdown && run.code.length>1 && <div className="sequence">
               {[...run.code].map((k,i)=><span key={i} aria-current={i===offset?'step':undefined}>{i<offset?'✓ ':''}{glyph(k)}</span>)}
             </div>}
             <p>{run.wrong?'おしい！ ':''}
-              {guide.breakdown?<>{shift && (guide.fingers?pinky+'手の小指で':'')}{shift && 'シフト ＋ '}
+              {recall&&stage<2?(stage?'字母を順番に':'自分の力で思い出そう。2秒で字母、4秒で位置、6秒で英字') :guide.breakdown?<>{shift && (guide.fingers?pinky+'手の小指で':'')}{shift && 'シフト ＋ '}
                 {guide.fingers && fingers[cap]+'で '}<b>{glyph(key)}{guide.letters?' · '+cap:''}</b> を押そう</>:
                 `位置を思い出そう（${offset+1} / ${run.code.length}打）`}</p>
           </article>
-          {guide.keyboard && <Keyboard target={cap} guide={guide} shift={shift && guide.highlight}/>}
+          {guide.keyboard && <div data-veiled={recall&&stage<2}><Keyboard target={cap} guide={guide} shift={shift && guide.highlight}/></div>}
         </>}
       </div>
     </section>

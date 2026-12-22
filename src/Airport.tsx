@@ -1,7 +1,8 @@
 import './motion.css'
-import {Spell} from './Spell.tsx'
+import './casting.css'
+import {Blast,Compass,Spell,Stars,type Shot} from './Spell.tsx'
 import type {Action} from './magic.ts'
-import {useSyncExternalStore,type CSSProperties} from 'react'
+import {useLayoutEffect,useRef,useState,useSyncExternalStore,type CSSProperties} from 'react'
 import {useOptions} from './Options.tsx'
 
 import {cities,code} from './route.ts'
@@ -42,7 +43,38 @@ function Wizard({pose}:{pose:number}){
     feet={[[52,87],[41,87],[46,86],[42,86],[52,85],[47,80]][pose]}/>
 }
 
-export type Effect={action:Action,id:number,pressed:string}
+export type Effect={action:Action,id:number,pressed:string,space?:boolean}
+
+// The following keystroke may arrive before the impact. Keep the projectile
+// independent of the hero pose, bounded even at software key-repeat speed.
+function useShots(effect:Effect|null,combo:number,disabled:boolean,adventure:boolean){
+  const [shots,setShots]=useState<Shot[]>([])
+  const armed=useRef(false)
+  const previous=useRef(0)
+  const processed=useRef<Effect|null>(null)
+  useLayoutEffect(()=>{
+    if(disabled || combo<30)armed.current=false
+    else if(previous.current<30 && adventure)armed.current=true
+    previous.current=combo
+    if(disabled){processed.current=effect;setShots([]);return}
+    if(!effect||effect.space||effect===processed.current)return
+    processed.current=effect
+    const {action,id}=effect
+    if(action!=='finish' && action!=='star' && action!=='strike')return
+    const kind=action==='finish'?'finish':armed.current?'meteor':action
+    armed.current=false
+    const shot={id,kind} satisfies Shot
+    setShots(old=>kind==='finish'||kind==='meteor'?[shot]:[...old.slice(-1),shot])
+  },[effect,disabled,combo,adventure])
+  useLayoutEffect(()=>{
+    if(!shots.length)return
+    const strong=shots.some(s=>s.kind==='meteor'||s.kind==='finish')
+    const timer=window.setTimeout(()=>setShots([]),strong?720:440)
+    return ()=>window.clearTimeout(timer)
+  },[shots])
+  return shots
+}
+
 export function Airport({run,effect,power=0}:{run:Guided,effect:Effect|null,power?:number}){
   const {prefs}=useOptions()
   const reduce=useSyncExternalStore(subscribe,()=>reduced.matches)
@@ -51,38 +83,55 @@ export function Airport({run,effect,power=0}:{run:Guided,effect:Effect|null,powe
   const city=Math.floor(stage/5)
   const adventure=run.course.stage!==undefined
   const charge=adventure?Math.min(3,Math.floor(run.combo/10)):0
-  const action=still?undefined:effect?.action
+  const action=still||effect?.space?undefined:effect?.action
   const win=run.hp===0
-  const fire=action==='strike'||action==='star'
-  const pose=win?5:still||run.paused?0:action==='miss'?4:fire?3:action==='spark'?2:run.index?1:0
-  const foe=win?3:fire?2:action==='spark'?1:0
+  const shots=useShots(effect,run.combo,still||run.paused||run.done&&!win,adventure)
+  // Keep the caster in sync with the bolt after the brief key flash ends.
+  const fire=!win && !run.wrong && (action==='strike'||action==='star'||shots.at(-1)?.id===run.hits)
+  const active=run.part
+  const step=active?run.index-active.start:0
+  const pose=win?5:still||run.paused?0:action==='miss'?4:fire?3:step?1:0
+  const foe=win?3:fire?2:0
   const pet=run.paused?3:still?Number(win):power===10?2:fire||win?1:0
   return <div className="sky" data-charge={charge} data-action={action??'rest'} data-pose={pose} data-paused={run.paused} data-city={city} data-boss={stage%5===4}>
     <div className="flight">
-      <b>한글 Quest　·　{code(stage)} {cities[city].ko}</b>
-      {run.combo>0 && <b className="combo">★ {run.combo} 連続 {['','· 援護','· 黄金','· 流星'][charge]}
-        {adventure && <span style={{width:Math.min(100,100*run.combo/30)+'%'}}/>}</b>}
-      <b>{stage%5===4 && 'BOSS · '}{cities[city].enemy} <meter aria-label="敵の体力" value={run.hp} max={run.total}/> {run.hp} / {run.total}</b>
+      <div className="passCard">
+        <i className="medallion" style={{backgroundImage:'url("'+hero+'")'}}/>
+        <span><b>한글 Quest</b><small>{code(stage)}　{cities[city].name} · {cities[city].ko}</small></span>
+      </div>
+      {run.combo>0 && <div className="combo">
+        <span>Combo </span><strong>{String(run.combo).padStart(2,'0')}</strong>
+        {charge>0 && <em>{['','援護','黄金','流星'][charge]}</em>}
+      </div>}
+      <div className="foeCard">
+        <span><b>{stage%5===4 && 'BOSS · '}{cities[city].enemy}</b>　{run.hp} / {run.total}
+          <meter aria-label="敵の体力" value={run.hp} max={run.total}/>
+        </span>
+        <i className="medallion" style={{backgroundImage:'url("'+enemies[city]+'")'}}/>
+      </div>
     </div>
     <div aria-hidden="true" className="arena">
       <div className="breeze"><i/><i/><i/><i/></div>
+      {still && !effect?.space && (effect?.action==='star'||effect?.action==='strike') &&
+        <div className="stillCast">{effect.action==='star'?'一文字完成':'一問完成'}</div>}
+      {!still && run.combo>0 && <Stars count={Math.min(13,Math.ceil(run.combo/2))}/>}
       {stage===9 && win && <div className="turnstile"><i/><b>↑</b><i/></div>}
       <div className="team">
         <div className={power===10?"partner help":"partner"}><Frame name="friend" src={companion} frame={pet} feet={[[52,77],[48,74],[45,80],[50,78]][pet]}/></div>
-        {run.completed>=run.course.count-1 && <Frame name="seal" src={magic} cols={3} frame={3}/>}
         <div className="caster"><Wizard pose={pose}/></div>
-        {action && action!=='miss' && <Frame name={'glow '+(fire?'cast':win?'won':'')} src={magic} cols={3} frame={0}/>}
+        {!still && (step>0||fire) && !run.paused && <div className="ritual" data-step={step}>
+          <Compass/><i key={effect?.id}/>
+        </div>}
       </div>
       <div className="foe">
-        <div key={fire?"hurt-"+effect?.id:"idle"} className={win?"enemy defeated":fire?"enemy hurt":"enemy"}><Frame name="case" src={enemies[city]} frame={foe} feet={feetByCity[city][foe]}/></div>
-        {(fire||win) && <Frame key={"burst-"+effect?.id} name="burst" src={magic} cols={3} frame={win?5:4}/>}
+        <div key={fire?"hurt-"+run.hits:"idle"} className={win?"enemy defeated":fire?"enemy hurt":"enemy"}><Frame name="case" src={enemies[city]} frame={foe} feet={feetByCity[city][foe]}/></div>
+        {win && <Frame name="burst" src={magic} cols={3} frame={5}/>}
       </div>
-      {!still && charge>=2 && !win && <i className="ribbon"/>}
-      <Spell key={win?'win':'spell-'+power} power={power} win={win} perfect={adventure && win && !run.failedPositions}/>
-      {!still && power===10 && <Frame name="ally" src={magic} cols={3} frame={2}/>}
-      {effect && <div key={effect.id}>
-        {fire && <Frame name={'bolt '+action} src={magic} cols={3} frame={1}/>}
-      </div>}
+      {!still && !run.paused && <>
+        <Spell key={win?'win':'spell-'+power} power={power} win={win} perfect={adventure && win && !run.failedPositions}/>
+        {power===10 && !win && <Frame name="ally" src={magic} cols={3} frame={2}/>}
+        {shots.map(s=><Blast key={s.id} kind={s.kind}/>)}
+      </>}
     </div>
   </div>
 }

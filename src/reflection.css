@@ -1,0 +1,39 @@
+.reflection{margin:1.4dvh auto;max-width:850px;font-variant-numeric:tabular-nums}
+.reflectionBand,.reflectionHead,.reflectionTabs,.reflectionTags,.reflectionScores{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.reflectionBand,.reflectionHead{padding:8px 16px;color:#fff5d9;background:radial-gradient(ellipse at 10% 15%,#493475,transparent 70%),linear-gradient(100deg,#211748,#0d193c);border:2px solid #e2b66b;box-shadow:inset 0 0 0 2px #352447,inset 0 0 0 3px #876648;border-radius:16px;justify-content:center}
+.reflectionBand>div{font-size:clamp(15px,2dvh,22px);font-weight:700;margin-right:10px}
+.reflectionBand>div:before{content:'✦';color:#ffe7a0;padding-right:10px}
+.reflectionBand strong{color:#ffdf89;font-size:1.45em;vertical-align:middle;line-height:1.15}
+.reflection .reflectionBand button,.reflectionBook button{font:inherit;color:#fff9ec;font-weight:700;line-height:1.3;border:1px solid #e3bf77;background:#342952;border-radius:12px;padding:8px 15px}
+.reflection .reflectionBand .reflectionGo,.reflectionBook button[aria-pressed=true]{background:linear-gradient(#98ffe3,#56e2bd);color:#152b41;box-shadow:inset 0 1px #fff,0 2px #0a6358}
+.reflectionBook{width:min(94vw,930px);max-height:88dvh;overflow:auto;background:#fff8e9;color:#211b43;border:3px solid #f0cd7d;border-radius:20px;text-align:left;padding:0;margin:auto;font-size:15px;font-weight:600;line-height:1.6;overscroll-behavior:contain}
+.reflectionBook::backdrop{background:#060b27bb;backdrop-filter:blur(3px)}
+.reflectionHead{justify-content:space-between;border-radius:0;position:sticky;top:0;z-index:1}
+.reflection .reflectionHead h2{margin:0;font-size:20px;color:#fff2c5}
+.reflectionPage{padding:8px clamp(12px,2vw,30px) 25px}
+.reflection .reflectionPage h3{font-size:18px;margin:12px 0 6px;color:#4c3066}
+.reflectionSession{border-radius:12px;border:1px solid #dbbd84;background:#fffcf6;margin-bottom:10px;padding:0 15px 10px}
+.reflectionScores{gap:8px;margin:8px 0}
+.reflectionScores>div{flex:1 0 auto;background:#e0f4ed;color:#144d46;border-radius:10px;padding:5px 10px}
+.reflectionScores b{font-size:20px;margin-left:10px}
+.reflectionTags{gap:6px;margin-top:6px}
+.reflectionTags span{padding:2px 7px;background:#eee9fa;color:#433764;border-radius:8px;font-size:13px}
+.reflectionTabs{margin:8px 0}
+.reflectionTable{max-width:100%;overflow:auto;margin:12px 0 6px;padding-bottom:4px}
+.reflectionTable table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap;text-align:right}
+.reflectionTable th,.reflectionTable td{padding:6px 8px;border-bottom:1px solid #e8daba}
+.reflectionTable th:first-child{text-align:left}
+.reflectionTable tbody th{background:#f3e9d4}
+.reflectionTable thead{background:#271d4e;color:#ffe8ac}
+.reflectionTable tbody tr:nth-child(even){background:#fffcf8}
+.reflectionTable td b{color:#146457}
+.reflectionFoot{font-size:13px;color:#574e69}
+.reflectionBook summary{cursor:pointer;color:#55256d;font-size:16px;padding:10px 0}
+.reflectionReset{margin-top:10px;padding-top:12px;border-top:1px solid #d4c198}
+.reflectionReset button{margin:7px 8px 2px 0;background:#f6e7cd;color:#772c30}
+@media(max-width:700px){
+ .reflectionBand{gap:6px}
+ .reflectionBand>div{width:100%;margin:0}
+ .reflection .reflectionBand button,.reflectionBook button{font-size:14px;padding:8px 10px}
+ .reflectionBook{font-size:14px}
+}

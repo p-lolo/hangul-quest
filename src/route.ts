@@ -4,9 +4,9 @@ import {deck} from './questions.ts'
 import type {Course,Prompt} from './guided.ts'
 
 export const cities=[
-  {name:'仁川空港',ko:'인천공항',enemy:'ミミック',x:22,y:69},
-  {name:'ソウル駅',ko:'서울역',enemy:'改札ゴーレム',x:50,y:53},
-  {name:'明洞',ko:'명동',enemy:'コスメスライム',x:85,y:72}
+  {name:'仁川空港',ko:'인천공항',enemy:'ミミック'},
+  {name:'ソウル駅',ko:'서울역',enemy:'改札ゴーレム'},
+  {name:'明洞',ko:'명동',enemy:'コスメスライム'}
 ]
 export const code=(i:number)=>Math.floor(i/5)+1+'-'+(i%5+1)
 

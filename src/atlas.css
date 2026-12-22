@@ -1,0 +1,465 @@
+/* Three destinations, one railway. Geometry scales with the accompanying map. */
+main.voyage:has(.atlas){
+  --ticket:clamp(356px,32vw,58dvh);
+  --amber:#ffdb86;
+  --midnight:#171233;
+  max-width:none;
+  padding:0;
+  position:relative;
+  background:#121844;
+  color:#fff4d5;
+}
+.voyage .atlas{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) var(--ticket);
+  gap:0;
+  min-height:700px;
+  height:100dvh;
+  background:radial-gradient(ellipse at 100% 75%,#6346a0,transparent 40%),#100d38;
+}
+.voyage .mapArt{
+  min-width:0;
+  aspect-ratio:auto;
+  container-type:size;
+  border-radius:0;
+  box-shadow:none;
+  background:linear-gradient(#090b2b35,transparent 20% 75%,#100a3666 91%,#151136),url(./airport/nightAtlas.png) center/100% 100%;
+}
+.voyage:has(.atlas)>header,.voyage:has(.atlas) .tripOptions{
+  position:absolute;
+  inset-inline:0 var(--ticket);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:0;
+  z-index:1;
+  gap:8px;
+  padding:clamp(12px,2.3dvh,32px) 2vw;
+  color:var(--amber);
+  pointer-events:none;
+}
+.voyage:has(.atlas)>header{top:0;justify-content:flex-start;gap:1.4vw}
+.voyage:has(.atlas)>header strong{
+  padding:.32em 1em .45em;
+  background:linear-gradient(#37234b,#150b31);
+  border:2px solid;
+  border-radius:16px 3px;
+  box-shadow:inset 0 0 0 3px #25112c,inset 0 0 0 4px #cb8a52,0 4px #653258;
+  text-shadow:0 2px #863819;
+  font:800 clamp(17px,1.8vw,34px)/1.28 QuestKR,Round,sans-serif;
+}
+.voyage:has(.atlas)>header strong:before{content:"✦ ";color:#fff6d9}
+.voyage:has(.atlas) :is(header,.tripOptions)>*{pointer-events:auto}
+.voyage:has(.atlas)>header button,.atlas .mapKey>button,.atlas summary,
+.terminal .switches button,.terminal .more{
+  background:linear-gradient(#35255c,#151133);
+  border:1px solid #ffdda0;
+  border-radius:9px;
+  color:#fff5da;
+  box-shadow:0 3px #6a3c42,inset 0 0 0 2px #170d39,inset 0 0 0 3px #966450,0 6px 10px #05031970;
+  font-size:clamp(14px,1.9dvh,21px);
+  padding:.56em 1.2em;
+}
+.voyage:has(.atlas) button:not(:disabled):hover,.terminal button:hover,.atlas summary:hover{filter:brightness(1.22)}
+.voyage:has(.atlas) :focus-visible,.terminal :focus-visible{
+  outline:3px solid #fff;
+  outline-offset:3px;
+  box-shadow:0 0 0 9px #2136a3;
+  z-index:4;
+}
+.atlas .mapArt .atlasLine{
+  inset:0;
+  stroke:none;
+  stroke-linecap:butt;
+  stroke-dasharray:none;
+  fill:none;
+  overflow:visible;
+  filter:drop-shadow(0 1px 1px #82382b) drop-shadow(0 0 4px #ffb037);
+}
+.atlas .atlasLine>path:nth-child(2){stroke:#ffad29;stroke-width:14}
+.atlas .atlasLine>path:nth-child(3){stroke:#a54a20;stroke-width:9}
+.atlas .atlasLine>path:nth-child(4){stroke:#ffffc0;stroke-width:9;stroke-dasharray:8 3}
+.atlas .nightTrain{
+  offset-distance:27%;
+  offset-anchor:0px 0px;
+  stroke-linejoin:round;
+}
+.atlas .nightTrain path+path{stroke:inherit;stroke-width:inherit;stroke-dasharray:none}
+.atlas .mapArt .port{
+  --hue:#9bdeff;
+  min-width:clamp(126px,18cqw,240px);
+  padding:.32em .8em .36em;
+  transform:translate(-50%,10px);
+  border:2px solid var(--hue);
+  border-radius:24% 6px/50% 8px;
+  background:linear-gradient(110deg,#191642,#242053,#100e2a);
+  color:#fff6d9;
+  box-shadow:0 3px #12051e,inset 0 0 0 2px #210c37,inset 0 0 0 3px #705583,0 4px 10px #0009;
+  font-size:clamp(16px,2.35cqw,34px);
+  text-shadow:0 2px #0e0223;
+}
+.atlas .mapArt .port:nth-of-type(2){--hue:#a8fae5}
+.atlas .mapArt .port:nth-of-type(3){--hue:#ffadce}
+.atlas .mapArt .port[aria-pressed=true]{
+  border-color:#fff4ac;
+  box-shadow:0 3px #7f3026,inset 0 0 0 2px #210c37,inset 0 0 0 3px #ffb952,0 0 14px 1px #ffcb56;
+  background:linear-gradient(110deg,#411c31,#312044,#271129);
+}
+.atlas .port[aria-pressed=true] b:before,.atlas .port[aria-pressed=true] b:after{
+  content:"✦";font-size:.65em;vertical-align:middle;margin:0 .4em;color:var(--amber);
+}
+.atlas .mapArt .port>i{
+  position:absolute;
+  width:clamp(32px,5cqw,82px);
+  height:clamp(14px,2cqw,36px);
+  left:50%;
+  top:-12px;
+  transform:translate(-50%,-50%);
+  background:#fffef4;
+  border-radius:50%;
+  border:3px solid #ffa813;
+  box-shadow:0 0 0 2px #fff5a4,0 0 4px 4px #ff9000,0 0 20px 2px #ffeda0;
+}
+.atlas .mapArt .port>span:last-child{
+  font-size:clamp(12px,1.55cqw,20px);
+  color:var(--hue);
+}
+.atlas .port .traveler{
+  position:absolute;
+  inset:auto auto 100% 50%;
+  width:clamp(112px,15cqw,205px);
+  transform:translateX(-50%);
+  filter:drop-shadow(0 3px 2px #140f39) drop-shadow(0 0 2px #fff);
+  animation:none;
+  z-index:1;
+}
+.atlas .port .traveler:before{
+  content:"";
+  position:absolute;
+  left:65%;
+  top:16%;
+  width:60%;
+  aspect-ratio:1;
+  background:url(./airport/dokkaebi.png) 0 0/200% 200%;
+}
+.atlas .mapArt .port .traveler span{
+  position:absolute;
+  bottom:91%;
+  left:50%;
+  transform:translate(-50%,0);
+  padding:.32em .8em;
+  border-radius:6px;
+  background:#82ffdb;
+  color:#1a1742;
+  font-size:clamp(13px,1.76cqw,23px);
+  font-weight:900;
+  border:2px solid #291a3e;
+  text-shadow:none;
+}
+.atlas .traveler span:after{
+  content:"";position:absolute;top:98%;left:43%;border:.42em solid transparent;border-top-color:#82ffdb;
+}
+.atlas .mapKey{
+  position:absolute;
+  left:2vw;
+  bottom:14%;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-weight:700;
+}
+.atlas summary{cursor:pointer}
+.atlas .mapKey .classic{position:static;transform:none;float:none;margin:0}
+.atlas details{position:relative}
+.atlas details div{
+  position:absolute;bottom:calc(100% + 8px);left:0;width:min(84vw,23em);padding:1em;
+  border:2px solid var(--amber);border-radius:12px;
+  color:#fff6dc;background:#150b32;line-height:1.75;box-shadow:0 3px 14px #110a29;
+}
+.voyage:has(.atlas) .tripOptions{
+  bottom:0;
+  background:linear-gradient(transparent,#100938c7 40%,#100938);
+  font-size:clamp(15px,2dvh,22px);
+}
+.voyage:has(.atlas) .tripOptions label{background:#161030ed;padding:5px 6px 5px 16px;border:1px solid #d9ac68;border-radius:10px}
+.voyage:has(.atlas) .tripOptions select{background:#fff3ce;color:var(--midnight);font-weight:800}
+.voyage:has(.atlas) .tripOptions button{
+  padding:.52em 1.35em;
+  background:linear-gradient(#cdfff0,#53f9cd 52%,#27dbae 54%,#36e4ce);
+  border:3px solid #fff5a4;
+  color:#0c1942;
+  border-radius:20px 8px;
+  box-shadow:0 0 0 2px #ac562e,inset 0 0 0 2px #169a88,0 5px #8f461f,0 0 20px #58ffe1ab;
+  font-size:clamp(17px,min(2.65dvh,1.76vw),30px);
+  font-weight:900;
+  text-shadow:0 1px #fff6d9;
+}
+
+/* The illustrated ticket and all five stops stay visible during city selection. */
+.voyage .atlas .dest{
+  container-type:inline-size;
+  --aura:#31d7e8;
+  background:
+    radial-gradient(ellipse at 50% 23%,color-mix(in srgb,var(--aura) 40%,transparent),transparent 26%),
+    repeating-linear-gradient(45deg,#683b9e1a 0 2px,transparent 2px 5px),
+    linear-gradient(165deg,#140e35 4%,#392061 33%,#151337 56%,#1b103d);
+  border:3px solid var(--amber);
+  border-radius:14px 36px;
+  box-shadow:0 0 0 3px #7c4227,0 0 0 5px #fff0b3,inset 0 0 0 3px #2f0c2e,inset 0 0 0 5px #c88d58,0 0 18px #e8a45388;
+  display:flex;
+  flex-direction:column;
+  gap:clamp(4px,.65dvh,9px);
+  margin:clamp(10px,2dvh,28px) 1.3vw clamp(10px,2dvh,28px) 0;
+  padding:clamp(14px,2.6dvh,34px) clamp(17px,1.7vw,42px);
+  position:relative;
+  min-width:0;
+}
+.atlas .dest[data-guardian="gate"]{--aura:#bb82ff}
+.atlas .dest[data-guardian="slime"]{--aura:#ff61c5}
+.dest .atlasTrim{
+  width:16%;
+  position:absolute;
+  top:4px;
+  left:4px;
+  color:var(--amber);
+  pointer-events:none;
+}
+.dest .atlasTrim:nth-child(2){left:auto;right:4px;transform:scaleX(-1)}
+.dest .atlasTrim:nth-child(3){top:auto;bottom:4px;transform:scaleY(-1)}
+.dest .atlasTrim:nth-child(4){top:auto;bottom:4px;right:4px;left:auto;transform:scale(-1)}
+.atlas .guardian{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  min-height:142px;
+  text-align:center;
+  text-shadow:0 3px #271338;
+}
+.atlas .guardian>span{
+  padding:.2em 1.15em;
+  font-weight:700;
+  font-size:clamp(13px,1.9dvh,23px);
+  border:1px solid;
+  border-radius:14px 4px;
+  background:linear-gradient(#ffedb5,#e5a151);
+  color:#241432;
+  text-shadow:0 1px #fffe;
+}
+.atlas .guardian h3{font-size:clamp(20px,3.7dvh,44px);font-weight:800;line-height:1.25;margin-top:.24em}
+.atlas .emblem{
+  flex:1;position:relative;width:100%;container-type:size;
+}
+.atlas .orbit,.atlas .portrait{
+  position:absolute;
+  top:50%;
+  left:50%;
+  translate:-50% -50%;
+  aspect-ratio:1;
+}
+.atlas .orbit{
+  height:min(95cqh,90cqw);
+  border-radius:50%;
+  background:repeating-conic-gradient(#fff4c4 0 1deg,transparent 1deg 7.5deg);
+  border:1px solid #fff0cf;
+  mask:radial-gradient(closest-side,transparent 82%,#000 83% 85%,transparent 86% 89%,#000 90%);
+}
+.atlas .portrait{
+  height:min(158cqh,84cqw);
+  background:url(./airport/mimic.png) 100% 0/200% 200%;
+  filter:drop-shadow(0 5px 1px #140f39) drop-shadow(0 0 8px var(--aura));
+}
+.atlas [data-guardian=gate] .portrait{height:min(122cqh,100cqw);background-image:url(./airport/gate-golem.png)}
+.atlas [data-guardian=slime] .portrait{height:min(132cqh,100cqw);background-image:url(./airport/cosmetic-slime.png)}
+.atlas .emblem i{position:absolute;font-size:clamp(13px,2.4dvh,25px);font-style:normal;color:#ffe8a1;text-shadow:0 0 6px var(--aura)}
+.atlas .dest h2{
+  margin:0;
+  color:var(--amber);
+  font-size:clamp(18px,min(2.9dvh,6.4cqw),34px);
+  font-weight:800;
+  gap:.4em;
+}
+.atlas .dest h2 span{font-size:.78em;color:#fff4df}
+.atlas .dest h2 b{margin-left:auto;font-size:.9em}
+.atlas .dest progress{height:6px;margin:0 0 .58dvh}
+.atlas .dest progress::-webkit-progress-bar{background:#655782}
+.atlas .dest progress::-webkit-progress-value{background:linear-gradient(90deg,#32e5ca,#f4ed7f)}
+.atlas .dest .stop{
+  flex:none;
+  padding:.3em .65em;
+  font-size:clamp(14px,min(2.12dvh,4.8cqw),25px);
+  gap:.65em;
+  margin:0;
+  border:1px solid #f4c569;
+  background:linear-gradient(115deg,#493264,#241438);
+  color:#fff7c4;
+  border-radius:8px;
+  line-height:1.2;
+}
+.atlas .stop>b{white-space:nowrap;font-size:1em;color:var(--amber);font-variant-numeric:tabular-nums}
+.atlas .stop small{font-size:clamp(12px,min(1.6dvh,3.64cqw),19px);margin:.16em 0 0;color:#fff1d9}
+.atlas .stop .gold{color:#ffdc6e;letter-spacing:.02em;text-align:right;margin-left:auto;white-space:nowrap}
+.atlas .stop .gold i{font-style:normal;color:#cdbee5}
+.atlas .dest .stop:disabled{
+  color:#e6dcff;background:#191635;border-color:#5e5784;cursor:default;
+}
+.atlas .dest .stop:disabled :is(b,small){color:#c5b9dd}
+.atlas .dest .stop[aria-current]{
+  background:linear-gradient(130deg,#633518,#a7492e);
+  color:#ffffef;border-color:#fff6b8;
+  box-shadow:inset 0 0 0 2px #e8953e,0 0 8px #ff933b80;
+}
+.atlas .dest .stop[aria-current]>b:before{content:"▸ ";color:#fffcd9}
+.atlas .condition{
+  min-height:3.1em;padding:0 8px;text-align:center;align-content:center;
+  background:transparent;color:#ffe79a;font-size:clamp(13px,min(1.92dvh,4.4cqw),21px);
+  font-weight:bold;line-height:1.48;
+}
+.atlas .condition div{color:#fff7db}
+
+/* Departure hall. The tickets sit below the horizon so the foreground remains unobstructed. */
+.terminal .sign{
+  background:linear-gradient(#24183f,#120c30);
+  border-bottom:2px solid #efbe70;
+  color:#ffefbf;
+  min-height:clamp(57px,7.9dvh,100px);
+}
+.terminal .sign .switches button[aria-pressed=true]{background:#85fdd9;color:#14253b}
+.terminal .platform{
+  position:relative;
+  isolation:isolate;
+  background:radial-gradient(ellipse at bottom,#392067,#130c2e 70%);
+  border-bottom:3px solid #ffda88;
+}
+.terminal .platform:before{
+  content:"";
+  position:absolute;
+  inset:0 0 22%;
+  z-index:-2;
+  background:linear-gradient(#0c134638,transparent 33% 83%,#130c2e),url(./airport/nightStages.png) center top/100% 302%;
+}
+.terminal[data-city="1"] .platform:before{background-position:center,center 50%}
+.terminal[data-city="2"] .platform:before{background-position:center,center bottom}
+.terminal .platform:after{
+  content:"";position:absolute;inset:auto 0 0;height:21%;z-index:-1;pointer-events:none;
+  border-top:2px solid #e1a857;
+  background:repeating-linear-gradient(45deg,#683b9e1a 0 2px,transparent 2px 5px);
+}
+.platformLights{position:absolute;inset:0 0 22%;pointer-events:none;z-index:-1}
+.platformLights i{position:absolute;color:#fff6b1;text-shadow:0 0 8px #ffc965;font-style:normal;font-size:clamp(13px,1.3vw,28px)}
+.terminal .titlemark{padding-top:clamp(14px,3dvh,40px)}
+.terminal .titlemark h1{
+  font-size:clamp(58px,min(11dvh,10vw),158px);
+  font-weight:900;line-height:1.04;
+  -webkit-text-stroke:.078em #240f37;
+  text-shadow:0 .04em #b25b26,0 .075em #1f0c3d,0 .1em .08em #060828;
+  color:#fff1a8;
+  filter:drop-shadow(0 0 1px #fffbe2) drop-shadow(0 .04em .09em #332147);
+}
+.terminal .titlemark h1 i{font-family:Georgia,serif;font-style:italic;font-size:1.14em;letter-spacing:-.06em}
+.terminal .titlemark h1:before,.terminal .titlemark h1:after{color:#ffdb80}
+.terminal .titlemark div{
+  border:1px solid #ffefa9;
+  background:#160d36;
+  color:#fff6de;
+  box-shadow:0 0 0 2px #652e30,0 0 0 3px #f7c467;
+  margin-top:max(17px,2.75dvh);
+  font-size:clamp(15px,2.1dvh,26px);
+  letter-spacing:.06em;
+}
+.terminal .waiting .passenger,.terminal .waiting .mascot{
+  filter:drop-shadow(0 .4dvh .1dvh #290e4f) drop-shadow(0 0 .8dvh #fff2aa99);
+  bottom:-2%;
+}
+.terminal .waiting .passenger{height:min(108cqh,50cqw)}
+.terminal .waiting .mascot{left:calc(50% + min(13cqw,39cqh));bottom:6%}
+.terminal .departures{width:min(86%,1560px);gap:3vw}
+.terminal .pass{
+  color:#321633;
+  background:radial-gradient(ellipse at top,#fff9c5,#ffcf56 80%,#eea743);
+  border:3px solid #fff3a7;
+  box-shadow:inset 0 0 0 2px #ac6036,inset 0 0 0 6px #ffe681,inset 0 0 0 7px #b97432,0 4px #9b492d,0 6px #fed08d,0 11px 13px #10072899;
+  border-radius:12px 30px;
+  text-shadow:0 1px 1px #fffbbf;
+  padding:1em 9%;
+  gap:.46em;
+}
+.terminal .pass.mint{
+  background:radial-gradient(ellipse at top,#d3ffed,#6cedce 77%,#28c4b1);
+  border-color:#b8ffe1;
+  box-shadow:inset 0 0 0 2px #166477,inset 0 0 0 6px #7bfad3,inset 0 0 0 7px #349486,0 4px #15585d,0 6px #a5fff3,0 11px 13px #10072899;
+  color:#142541;
+}
+.terminal .pass:before,.terminal .pass:after{
+  border-color:#2e16284d;
+  inset:12% auto 12% 6%;
+}
+.terminal .pass:after{left:94%}
+.terminal .pass strong{font-size:clamp(23px,min(4.3dvh,3vw),60px);line-height:1.18}
+.terminal .pass strong:before,.terminal .pass strong:after{
+  content:"✦";
+  color:#954922;
+  font-size:.6em;
+  vertical-align:middle;
+  margin:0 .8em;
+}
+.terminal .pass.mint strong:before,.terminal .pass.mint strong:after{color:#17665e}
+.terminal .more{border-radius:30px;font-weight:700;min-width:50%;padding:.55em 1.7em}
+@media(prefers-reduced-motion:no-preference){
+  .quest[data-effects="0"] .nightTrain{animation:starRail 26s -5.8s linear infinite}
+  .quest[data-effects="0"] .port .traveler:before{animation:petRide 2.2s ease-in-out infinite alternate}
+  .quest[data-effects="0"] .orbit{animation:orbitJourney 34s linear infinite}
+  .quest[data-effects="0"] .portrait{animation:petRide 2.8s ease-in-out infinite alternate}
+  .quest[data-effects="0"] .emblem i,.quest[data-effects="0"] .platformLights i{animation:firefly 3.9s ease-in-out alternate infinite}
+  @keyframes starRail{
+    0%{offset-distance:0%} 100%{offset-distance:100%}
+    0%,9%,45%,54%,96%,100%{opacity:0} 13%,41%,58%,92%{opacity:1}
+  }
+  @keyframes petRide{to{transform:translateY(-4%)}}
+  @keyframes orbitJourney{to{rotate:360deg}}
+  @keyframes firefly{from{opacity:.24;transform:scale(.55)}to{opacity:.96;transform:translateY(-.8em) scale(1.12)}}
+}
+@media(max-width:1060px){
+  .voyage:has(.atlas) .tripOptions{font-size:13px}
+  .voyage:has(.atlas) .tripOptions select{max-width:min(54vw,206px);padding-inline:6px}
+  .terminal .departures{width:94%;gap:1.6vw}
+}
+@media(max-width:950px){
+  .voyage .atlas{height:auto;grid-template-columns:100%;padding-bottom:12px}
+  .voyage .mapArt{height:max(460px,78vw);margin-bottom:80px}
+  .voyage:has(.atlas)>header,.voyage:has(.atlas) .tripOptions{right:0}
+  .voyage:has(.atlas) .tripOptions{inset-block:max(460px,78vw) auto;min-height:60px;padding:8px 2vw}
+  .voyage .atlas .dest{height:clamp(660px,95dvh,940px);width:min(94%,540px);margin:10px auto}
+  .atlas .mapKey{bottom:3.5%}
+  .terminal .platform:before{background-size:auto,auto 302%}
+}
+@media(max-width:700px){
+  .voyage:has(.atlas)>header strong{font-size:15px}
+  .voyage:has(.atlas)>header button,.atlas .mapKey>button,.atlas summary{font-size:12px;padding:.7em 1em}
+  .atlas .mapArt .port{min-width:0;padding:.5em .56em;font-size:13px}
+  .atlas .mapArt .port>span:last-child{font-size:11px}
+  .atlas .port .traveler{width:clamp(72px,21vw,96px)}
+  .terminal .sign{padding:10px}
+  .terminal .pass strong:before,.terminal .pass strong:after{display:none}
+  .terminal .pass strong{font-size:18px}
+}
+@media(max-width:550px){
+  .atlas .mapArt .port{width:31%;padding-inline:0}
+  .atlas .mapArt .port>span:last-child{white-space:normal;word-break:keep-all}
+  .voyage:has(.atlas) .tripOptions{justify-content:center;gap:10px}
+  .voyage .mapArt{margin-bottom:124px}
+  .terminal .titlemark h1{font-size:12vw}
+  .terminal .sign .railway{width:100%}
+  .terminal .waiting .mascot{left:72%}
+  .terminal .pass{padding:14px 10%;min-height:78px}
+  .terminal .departures>div{gap:12px}
+  .terminal .departures{gap:14px}
+  .terminal .platform:before{bottom:40%}
+  .terminal .platform:after{height:38%}
+}
+
+@media(max-width:380px){
+  .atlas .mapArt .port[aria-pressed=true] b:before,.atlas .mapArt .port[aria-pressed=true] b:after{content:none}
+  .atlas .mapArt .port>span:last-child{font-size:10px}
+  .voyage:has(.atlas)>header strong{font-size:13px}
+}

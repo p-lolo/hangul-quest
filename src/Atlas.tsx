@@ -1,0 +1,106 @@
+import {advice,earned,open,percent,resume,stars,type RecordBook} from './progress.ts'
+import {cities,code,route} from './route.ts'
+import './atlas.css'
+
+// Anchor points on the night illustration, in the railway SVG's coordinate system.
+const points=[[167,395],[507,316],[803,515]]
+const track='M167 395 C290 395 263 491 362 458 S393 316 507 316 S562 638 803 515'
+const enemyArt=['mimic','gate','slime']
+type Jump=(i:number)=>void
+
+function LineArt(){
+  return <svg className="atlasLine" viewBox="0 0 1000 720" preserveAspectRatio="none" aria-hidden="true">
+    <path d={track} stroke="#562134" strokeWidth="18"/>
+    <path d={track} stroke="#ffad29" strokeWidth="14"/>
+    <path d={track} stroke="#a54a20" strokeWidth="9"/>
+    <path d={track} stroke="#ffffc0" strokeWidth="9" strokeDasharray="8 3"/>
+    <g className="nightTrain" style={{offsetPath:`path("${track}")`}}>
+      <g fill="#ffebda" opacity=".95">
+        <path d="M10-34h14v-5H10v3h-9v7h9zM-3-42h-15v5h-8v6h18v-5h5zM-30-37h-10v6h-8v5h11v-6h7z"/>
+      </g>
+      <g strokeWidth="2.5" strokeLinejoin="round" stroke="#381e3e" fill="#ffc75d">
+        <path d="M-57-25H5v17h19v-15h-4v-6h17v6h-4v10h6l8 13h-104z"/>
+        <path fill="#47416e" d="M-55-22h28v17h-28zM-20-22H1v12h29v6h-50z"/>
+        <path fill="#fffadd" d="M-52-19h8v10h-8zM-40-19h8v10h-8zM-16-19h12v10h-12z"/>
+        {[-48,-34,-12,8,23].map(x=><circle key={x} cx={x} cy="-2" r={x===-12?9:6}/>)}
+        <circle cx="36" cy="-9" r="5" fill="#fffde5"/>
+      </g>
+    </g>
+  </svg>
+}
+
+function Scrollwork(){
+  return <svg aria-hidden="true" className="atlasTrim" viewBox="0 0 82 82">
+    <path fill="none" stroke="currentColor" strokeWidth="2" d="M3 80V29Q25 28 30 3H80M9 46Q55 47 44 16Q38 9 35 16Q33 25 48 26Q55 26 65 9M9 67Q41 32 17 35Q8 37 16 43Q57 56 45 10"/>
+    <path fill="currentColor" d="M19 21l-8-2-3-10 11 3zm10 2 4 7-4 8-4-8zm31-8L72 6H60zM15 60 6 72V60zM8 76l4-6 4 6-4 5zM76 8l5 4-5 4-6-4z"/>
+  </svg>
+}
+
+export function MapView({book,city,select,jump,airport}:{airport:()=>void,book:RecordBook,city:number,select:Jump,jump:Jump}){
+  const current=resume(book)
+  const total=earned(book,city)
+  const first=city*5
+  const boss=first+4
+  const next=advice(book,city)
+  const unlocked=open(book,first)
+  const message=!unlocked?'前の街でボス撃破 ＋ ★10 で解放':
+    !open(book,boss)?'ボス解放　4面クリア ＋ ★8':
+    total===15?'全5面で星3つ！':book[boss]&&total>=10?'街をクリア！':
+      (city===2?'旅のクリア':'次の街')+'　ボス撃破 ＋ ★10'
+  return <div className="atlas">
+    <div className="mapArt">
+      <LineArt/>
+      {cities.map(({name},i)=>{
+        const here=i===Math.floor(current/5)
+        const count=earned(book,i)
+        const status=!open(book,i*5)?'未解放':count===15?'完全攻略':book[i*5+4]&&count>=10?'クリア':'挑戦中'
+        const [x,y]=points[i]
+        return <button key={i} className="port" style={{left:x/10+'%',top:y/7.2+'%'}}
+          aria-pressed={i===city} onClick={()=>select(i)}>
+          {here && <span className="traveler"><span>現在地</span></span>}
+          <i aria-hidden="true"/>
+          <b>{name}</b>
+          <span>{status}　★ {count}/15</span>
+        </button>
+      })}
+      <div className="mapKey">
+        <details>
+          <summary>星と王冠の条件</summary>
+          <div>初回打鍵正確率で星を獲得<br/>★ 完走　★★ 90%　★★★ 97%<br/>
+          王冠は最初から「6 自力で」で、一時ヒントを使わず全打鍵を一発正解。</div>
+        </details>
+        {city===0 && <button className="classic" onClick={airport}>空港バトル</button>}
+      </div>
+    </div>
+    <section className="dest" data-guardian={enemyArt[city]} aria-label="ステージ選択">
+      <Scrollwork/><Scrollwork/><Scrollwork/><Scrollwork/>
+      <div className="guardian" key={city}>
+        <span>✦　第 {city+1} の街のボス　✦</span>
+        <h3>{cities[city].enemy}</h3>
+        <div className="emblem" aria-hidden="true">
+          <div className="orbit"/><div className="portrait"/>
+          {[0,1,2,3,4,5,6,7].map(i=><i key={i} style={{left:(i%2?78:7)+(i*7)%16+'%',top:6+((i*23)%72)+'%',animationDelay:-i*.26+'s'}}>✦</i>)}
+        </div>
+      </div>
+      <h2 aria-live="polite">{cities[city].name} <span lang="ko">{cities[city].ko}</span><b>★ {total}/15</b></h2>
+      <progress max={15} value={total} aria-label="街の達成度"/>
+      {route.slice(first,first+5).map((stage,j)=>{
+        const i=first+j
+        const best=book[i]
+        const available=open(book,i)
+        const score=stars(best)
+        return <button className="stop" key={i} disabled={!available} onClick={()=>jump(i)} aria-current={current===i?'step':undefined}>
+          <b>{code(i)}</b>
+          <span>{stage.name}{best?.crown?' 👑':''}
+            <small>{stage.count}問 · 難度 {stage.difficulty}　{best?'最高 '+percent(best):available?'挑戦する →':'未解放'}</small>
+          </span>
+          <span className="gold" aria-label={score+'つ星'}>{'★'.repeat(score)}<i>{'☆'.repeat(3-score)}</i>
+            {best&&<small>再戦 →</small>}</span>
+        </button>
+      })}
+      <div className="condition">{message}
+        {unlocked && total<15 && <div>{next.message}</div>}
+      </div>
+    </section>
+  </div>
+}

@@ -2,7 +2,7 @@
 .tripOptions button{background:#ffdd75;color:#39254b;font-weight:800;box-shadow:0 3px #d3843c}
 .voyage:has(.atlas){max-width:clamp(1250px,159vh,1550px)}
 .atlas{display:grid;grid-template-columns:2fr 1fr;gap:20px}
-.mapArt{position:relative;aspect-ratio:1672/941;border-radius:22px;background:url(./airport/world-map.png) center/contain;box-shadow:0 6px 0 #7cb8ad;container-type:inline-size}
+.mapArt{position:relative}
 .mapArt svg{position:absolute;width:100%;height:100%;fill:none;stroke:white;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:.65 2.4}
 .mapArt path+path{stroke:#552875;stroke-width:.9}
 .mapArt button{position:absolute;transform:translate(-50%,6%);background:#252750;border:2px solid white;box-shadow:0 3px 0 #1c204e80;font-size:clamp(11px,1.9cqw,18px);padding:.38em .85em;border-radius:14px;white-space:nowrap}
@@ -22,8 +22,6 @@
 .condition{background:#fff1c9;padding:9px 12px;border-radius:10px;font-size:14px;color:#66411c;font-weight:650}
 .tripOptions{margin:16px 0;padding:0 6px;font-weight:700}
 .tripOptions select{padding:7px 16px;border:1px solid #86ac9d;background:#fffef9;border-radius:12px}
-.sky[data-city="1"]{background-image:url(./airport/seoul-station.png)}
-.sky[data-city="2"]{background-image:url(./airport/myeongdong.png)}
 .sky:not([data-city="0"]) .case{aspect-ratio:1;width:78cqh}
 .sky[data-boss=true] .flight b:last-child{background:#601c54}
 .sky[data-boss=true] .case{scale:1.08;transform-origin:top left}

@@ -3,7 +3,7 @@ import {deck,glyph} from './questions.ts'
 import {accept} from './lesson.ts'
 
 export type Prompt={ko:string,ja:string,id:string,category:string}
-export type Course={items:Prompt[],count:number,battle?:boolean,review?:boolean,stage?:number}
+export type Course={items:Prompt[],count:number,battle?:boolean,review?:boolean,stage?:number,reasons?:string[],pool?:Prompt[]}
 
 export function split(text:string){
   let code=''
@@ -51,6 +51,7 @@ export class Guided {
   combo=0
   best=0
   completed=0
+  lastWord=''
   perfect=0
   wrong=false
   flawed=false
@@ -61,10 +62,13 @@ export class Guided {
   constructor(course:Course){
     this.course=course
     const getIndex=deck(course.items.map((_,i)=>String(i)))
-    this.draw=()=>course.items[course.battle?this.completed:Number(getIndex())]
+    this.draw=()=>course.items[course.battle||course.reasons?this.completed:Number(getIndex())]
     this.current=this.draw()
     this.line=split(this.current.ko)
     this.total=course.battle?course.items.reduce((n,p)=>n+split(p.ko).code.length,0):0
+  }
+  get part(){
+    return this.line.words.flat().find(p=>this.index>=p.start && this.index<p.end)
   }
   get hp(){return this.total-this.hits}
   get expected(){return this.line.code[this.index]}
@@ -82,6 +86,7 @@ export class Guided {
     this.hits++
     this.best=Math.max(this.best,++this.combo)
     if(++this.index<this.line.code.length) return this.line.ends.has(this.index)?'star':'spark'
+    this.lastWord=this.current.ko
     this.completed++
     if(!this.flawed) this.perfect++
     if(this.completed===this.course.count){
