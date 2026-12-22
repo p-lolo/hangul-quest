@@ -1,3 +1,10 @@
+import {useState} from 'react'
+import {recommend} from './recommend.ts'
+import {Tutor} from './learning.ts'
+import {Recommended} from './GuideGame.tsx'
+import type {Course} from './guided.ts'
+import logo from './encore/trainLogo.webp'
+import {HistoryButton} from './Journal.tsx'
 import {Controls} from './Options.tsx'
 import {advice,cleared,open,resume,stars,type RecordBook} from './progress.ts'
 import {cities,code,route} from './route.ts'
@@ -18,14 +25,21 @@ type Go=(screen:string)=>void
 export function Terminal({book,visit,study,label}:{book:RecordBook,visit:Go,study:()=>void,label:string}){
   const city=locationOf(book)
   const i=resume(book)
+  const [extra,play]=useState<Course|null>(null)
+  function practice(){
+    const pool=[...route[i].words,...route[i].lines]
+    const picks=recommend(pool,new Tutor().profile.recall)
+    play({pool,items:picks.map(p=>p.item),reasons:picks.map(p=>p.reason),count:picks.length})
+  }
+  if(extra)return <main className="journey playing"><Recommended course={extra} home={()=>play(null)}/></main>
   const finished=cleared(book)
   const subtitle=finished?'旅をクリア！ 街を選んで再訪':!book[0]?'仁川空港から出発':
     book[i]?advice(book,city).message:cities[city].name+' '+code(i)+' '+route[i].name+'から再開'
   return <main className="terminal" data-city={city}>
     <header className="sign"><b>✦　韓国魔法鉄道</b><Railway city={city}/>
-      <b>★ {book.reduce((n,b)=>n+stars(b),0)} / 45</b><div className="switches"><Controls/></div></header>
+      <b>★ {book.reduce((n,b)=>n+stars(b),0)} / 45</b><div className="switches"><HistoryButton practice={practice} range={code(i)+' '+route[i].name}/><Controls/></div></header>
     <div className="platform">
-      <div className="titlemark"><h1><span lang="ko">한글</span> <i>Quest</i></h1>
+      <div className="titlemark"><h1><img src={logo} alt="한글 Quest" fetchPriority="high"/></h1>
         <div>現在地　{cities[city].name}　·　<span lang="ko">{cities[city].ko}</span></div></div>
       <div className="platformLights" aria-hidden="true">
         {Array.from({length:24},(_,n)=><i key={n} style={{

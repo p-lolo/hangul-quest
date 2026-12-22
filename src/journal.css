@@ -1,0 +1,117 @@
+.logOpen{border:1px solid #ecbd71;background:#322557;color:#ffe6a5;font-weight:750}
+.reflectionBand .logOpen,.terminal .switches .logOpen{color:#ffeca9;background:#452a63;border-color:#daa456}
+.logDiff{display:block;font-size:.85em;color:#fff8da;margin-top:3px}
+.journal{
+  margin:auto;padding:0;width:min(1100px,96vw);max-width:none;max-height:94dvh;
+  border:2px solid #ffe59a;border-radius:22px;overflow:hidden;box-shadow:0 0 0 3px #674371,0 24px 90px #120d36ba;
+  font:600 15px/1.5 Round,system-ui,sans-serif;font-variant-numeric:tabular-nums;
+  color:#302349;background:#fff5dc;text-align:left
+}
+.journal[open]{display:flex;flex-direction:column}
+.journal::backdrop{background:#0c082fc9;backdrop-filter:blur(5px)}
+.journal :focus-visible{outline:3px solid #118685;outline-offset:2px;box-shadow:0 0 0 3px white}
+.journal button,.journal select,.logTools input::file-selector-button{
+  color:#403257;border-radius:10px;background:#fffdf6;border:1px solid #c2a781;cursor:pointer;
+  padding:7px 13px;line-height:1.45;font-weight:700
+}
+.journal button:hover:enabled,.journal summary:hover,.logTools input::file-selector-button:hover{filter:brightness(.93)}
+.journal button:disabled{cursor:default;opacity:.66}
+.journal button[aria-pressed=true],.journal .logNext button{color:white;background:#21645f;border-color:#133c40}
+.logHead,.logHead>div,.logTools,.logHero,.monthChoice,.logNext,.graphLegend{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.logHead,.logNext{padding:13px 22px;justify-content:space-between;background:linear-gradient(100deg,#1d163c,#43295d,#1a153b);color:#fff4cd;border-bottom:2px solid #d8954d}
+.logHead h2{margin:0;font-size:23px;letter-spacing:.04em;color:#ffeaa7}
+.logHead h2:before{content:"✦";margin-right:10px}
+.logHead button{color:#fff5db;border-color:#756087;background:#251c44}
+.logHead button[aria-pressed=true],.journal .logNext button{background:linear-gradient(#bcffed,#64e5c3);color:#163d43;border-color:#bdffea}
+.logBody{overscroll-behavior:contain;overflow:auto;padding:18px 24px 26px;background:linear-gradient(125deg,#fff5df,#fffbef)}
+.logHero{justify-content:space-between;padding:18px 4%;color:#fff9e1;
+  border:2px solid #f2c577;border-radius:17px;background:linear-gradient(90deg,#241647 4%,#281c52de 42%,#39175818 80%),url(./airport/nightStages.png) center 49%/cover;
+  box-shadow:inset 0 0 0 3px #291e3b,0 4px 12px #542b4814}
+.journal h3{font-size:19px;font-weight:800;margin:5px 0;letter-spacing:.03em}
+.logHero h3{font-size:clamp(19px,2.1vw,30px);line-height:1.3;margin:2px 0}
+.logHero strong{font-size:1.5em;color:#ffdc78}
+.logSeal{display:grid;align-content:center;text-align:center;font-size:14px;border-radius:50%;background:#25194cef;color:#ffefd3;
+  width:100px;aspect-ratio:1;border:3px double #fcd782;box-shadow:0 0 12px #190f38,inset 0 0 0 5px #361c52;line-height:1.2}
+.logSeal strong{font-size:30px}
+.logTools{margin:14px 0}
+.logTools select{margin-left:auto}
+.logTools h3{margin-right:auto}
+.logTools label,.logTools input{max-width:100%}
+.logTools input{display:block;padding:5px 0}
+.logDanger{color:#98294a!important;margin-top:20px}
+.logPanel,.logMetrics,.logSessions details{background:#fffef9;border:1px solid #e7c99c;border-radius:14px;padding:12px 18px;margin-bottom:13px;min-width:0;box-shadow:0 4px 8px #582a4310}
+.logPanel p,.logBody>p{font-size:14px;color:#5c516a}
+.logColumns{display:grid;grid-template-columns:1.6fr 1fr;gap:14px}
+.monthChoice{justify-content:space-between}
+.monthChoice button{font-size:20px;padding:0 12px}
+.logCalendar{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:13px}
+.logCalendar button{padding:5px 0;border:none;background:#f2ede6;border-radius:7px}
+.logCalendar [data-level="1"]{background:#a9edd7;color:#10483a}
+.logCalendar [data-level="2"]{background:#268677;color:white}
+.logCalendar [data-level="3"]{background:#174754;color:white}
+.logCalendar [aria-current=date]{outline:2px solid #b46a26;opacity:1}
+.graphLegend{font-size:13px}
+.graphLegend span:before{content:"";display:inline-block;width:10px;height:10px;background:#198474;border-radius:3px;margin-right:5px}
+.graphLegend span+span:before{background:#ffca66}
+.logPlot{display:flex;gap:4px;padding:26px 0 6px;overflow:auto}
+.logColumn{text-align:center;flex:1;min-width:27px;font-size:12px}
+.logColumn>div{height:140px;display:flex;justify-content:center;align-items:flex-end;background:repeating-linear-gradient(0deg,#e5d7bf 0 1px,transparent 1px 25%)}
+.logColumn i{position:relative;display:flex;align-items:end;width:67%;background:#ffca66;border-radius:7px 7px 0 0;min-height:3px}
+.logColumn i span{background:linear-gradient(#32ba9d,#14685e);width:100%;border-radius:5px 5px 0 0}
+.logColumn b{position:absolute;width:100%;bottom:100%;font-style:normal}
+.logColumn small{letter-spacing:0;color:#4d4559}
+.logMetrics{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:8px}
+.logMetrics dt{color:#685771;font-size:13px}
+.logMetrics dd{font-size:19px;font-weight:800;color:#125951}
+.logPanel .logTip{background:#e1f6eb;color:#18564d;border-radius:9px;padding:10px}
+.logScroll{overflow:auto}
+.logScroll table{width:100%;white-space:nowrap;text-align:right;border-collapse:collapse;font-size:14px}
+.logScroll :is(td,th){padding:7px 10px;border-bottom:1px solid #eee2c9}
+.logScroll th:first-child{text-align:left;position:sticky;left:0;background:#fff8e7}
+.logScroll thead,.logScroll thead th:first-child{background:#392955;color:#fff2bf}
+.logKeys{display:flex;gap:5px;justify-content:center;margin:6px 0;text-align:center}
+.logKeys>div{width:9%;border-radius:8px;background:#efeae3;color:#756a78;font-size:12px;padding:6px 0}
+.logKeys span{font:800 18px QuestKR,sans-serif}
+.logKeys [data-active=true]{color:white}
+.logKeys b{display:block}
+.journal summary{cursor:pointer;color:#543a71;font-weight:800;padding:5px 0}
+.logSessions summary>*{display:inline-block;margin:0 12px 0 0}
+.logSessions summary b{min-width:24%}
+.logSessions summary span:last-child{color:#146459}
+.logNext{border-radius:14px;margin-top:14px}
+@media(max-width:800px){
+ .logColumns{grid-template-columns:1fr}
+ .logMetrics{grid-template-columns:repeat(3,1fr)}
+ .logHead,.logBody,.logPanel,.logSessions details,.logMetrics{padding:10px}
+ .logHead>div{order:1;width:100%;justify-content:space-between;gap:3px}
+ .journal button,.journal select{font-size:14px;padding:6px 8px}
+ .logCalendar button{padding:5px 0}
+ .logNext{padding:11px}
+ .logSeal{width:auto;padding:7px 14px;display:flex;align-items:center;gap:8px;border-radius:22px;aspect-ratio:auto}
+ .logSeal strong{font-size:17px}
+ .logTools select{margin:0}
+ .logKeys{gap:2px}
+ .logKeys>div{width:9.5%;font-size:10px;overflow-wrap:anywhere}
+ .logKeys span{display:block;font-size:15px}
+ .logMetrics dd{font-size:15px}
+}
+.logPrevious{display:inline-block;color:#fff3c5;background:#1a1234c9;border-radius:7px;padding:3px 8px;margin-top:5px;font-size:14px}
+.logDiff span{display:block;color:#adffeb;font-size:13px}
+.logNext{margin:0 0 12px;padding:6px 14px}
+.logNext span{font-size:14px}
+.logHero>div:first-child{flex:1;min-width:200px}
+.logHero{padding-block:12px}
+.logHero .logSeal{flex:none}
+.reflectionBand>div:first-child{font-size:clamp(18px,min(3.2dvh,2.2vw),28px)}
+.reflectionBand .logDiff{font-size:clamp(14px,min(2.35dvh,1.65vw),20px)}
+@media(min-width:961px){
+ .playing .console[data-done=true]>.reflection{width:min(94%,1080px);max-width:none}
+ .playing .reflectionBand{justify-content:center;gap:clamp(8px,1vw,22px)}
+ .playing .reflectionBand>div:first-child{margin-right:auto;text-align:left}
+}
+@media(max-width:700px){
+ .logHero>div:first-child{flex-basis:100%}
+ .logHero{background-position:52% 48%}
+ .logNext button{width:100%}
+ .logPanel .logScroll:after{content:"横スクロール・左右キーで初動と状態を確認";position:sticky;left:0;font-size:12px;color:#65436d}
+}

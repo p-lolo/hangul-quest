@@ -6,7 +6,10 @@ import {useOptions} from './Options.tsx'
 export function useTutor(char:string,level:number,temporary:boolean,inactive:boolean,review=false){
   const [tutor]=useState(()=>{
     const t=new Tutor(review)
-    t.begin(char,level,performance.now())
+    // The first syllable becomes actionable when the input listeners mount.
+    const now=performance.now()
+    t.begin(char,level,now)
+    t.pause(true,now)
     return t
   })
   const {visible}=useOptions()

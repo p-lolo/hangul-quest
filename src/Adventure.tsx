@@ -11,7 +11,7 @@ import {MapView} from './Atlas.tsx'
 function rating(n:number){return '★'.repeat(n)+'☆'.repeat(3-n)}
 
 type Jump=(i:number)=>void
-function Outcome({run,before,book,jump,review,map}:{review:()=>void,map:()=>void,run:Guided,before:RecordBook,book:RecordBook,jump:Jump}){
+function Outcome({run,before,book,jump,review,map,reviewUnsaved}:{reviewUnsaved:boolean,review:()=>void,map:()=>void,run:Guided,before:RecordBook,book:RecordBook,jump:Jump}){
   const i=run.course.stage!
   const city=Math.floor(i/5)
   const score=grade(run)
@@ -36,6 +36,7 @@ function Outcome({run,before,book,jump,review,map}:{review:()=>void,map:()=>void
     {complete && <div className="celebrate">✦ {cities[city].name} コンプリート　★15 / 15 ✦</div>}
     {unlocked>=0?<p className="celebrate destination"><span>解放！</span> {cities[Math.floor(unlocked/5)].name}　{code(unlocked)} {route[unlocked].name}</p>:
       !complete && <p>{next.message}</p>}
+    {reviewUnsaved&&<p role="status">直前の復習の履歴は未保存です。</p>}
     <div className="actions">
       {(target!==i || destination==='旅行マップ') && <button onClick={()=>jump(i)}>もう一度</button>}
       {!!run.missed.size && <button className="mint" onClick={review}>この{run.missed.size}問だけもくもく練習</button>}
@@ -49,6 +50,7 @@ export function Adventure({book,setBook,home,direct,hint,saved,airport}:{airport
   const [city,select]=useState(()=>locationOf(book))
   const [review,revisit]=useState<Course|null>(null)
   const [returned,setReturned]=useState(false)
+  const [reviewUnsaved,warn]=useState(false)
   const [reviewHint,adjust]=useState(hint)
   const [level,choose]=useState(hint)
   const [game,set]=useState<{course:Course,id:number,before:RecordBook}|null>(()=>direct?
@@ -56,6 +58,7 @@ export function Adventure({book,setBook,home,direct,hint,saved,airport}:{airport
   function jump(i:number){
     if(!open(book,i)) return
     setReturned(false)
+    warn(false)
     select(Math.floor(i/5))
     set({course:courseFor(i,!book[0],game?.course),id:(game?.id??0)+1,before:book})
   }
@@ -68,9 +71,9 @@ export function Adventure({book,setBook,home,direct,hint,saved,airport}:{airport
     if(e.detail && !(e.target instanceof Element && e.target.closest('[aria-haspopup]')) && e.target instanceof HTMLElement) e.target.closest('button')?.blur()
   }}>
     {review && <Play key="review" course={review} level={reviewHint} choose={adjust} city={city}
-      start={()=>{}} home={()=>revisit(null)} finish={()=>revisit(null)} returning/>}
+      start={()=>{}} home={()=>revisit(null)} finish={(_run,ok)=>{warn(!ok);revisit(null)}} returning/>}
     {game?<div hidden={!!review} data-returned={returned}><Play key={game.id} course={game.course} level={level} choose={choose} start={()=>jump(game.course.stage!)}
-      home={()=>set(null)} finish={finish} report={run=><Outcome run={run} before={game.before} book={book} jump={jump}
+      home={()=>set(null)} finish={finish} report={run=><Outcome reviewUnsaved={reviewUnsaved} run={run} before={game.before} book={book} jump={jump}
         map={()=>set(null)} review={()=>{
           setReturned(true)
           adjust(level)

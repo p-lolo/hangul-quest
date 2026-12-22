@@ -1,3 +1,7 @@
+import {HistoryRun} from './history.ts'
+import {useHistory} from './useHistory.ts'
+import {HistoryButton} from './Journal.tsx'
+import {useTutor} from './useTutor.ts'
 import {useLayoutEffect,useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {accept, advance, fingers, jamo, play, stages, start, type State} from './lesson.ts'
@@ -139,6 +143,7 @@ function Academy({initial,ime,track}:{initial?:Study,ime:boolean,track:(s:Study)
     return ()=>audio.change(1)
   },[])
   const [s,set] = useState(()=>start(initial?.kind==='academy'?initial.index:0))
+  const [round,newRound]=useState(0)
   const [words,openWords]=useState(ime || initial?.kind==='ime')
   const [level,changeLevel]=useState(initial?.kind==='academy'?initial.hint:1)
   useLayoutEffect(()=>{
@@ -156,7 +161,7 @@ function Academy({initial,ime,track}:{initial?:Study,ime:boolean,track:(s:Study)
       </button>
     </nav>
     {words?<WordPractice initial={initial?.kind==='ime'?initial.index:null} onCourse={index=>track({kind:'ime',index})}/>:
-      <Physical level={level} changeLevel={changeLevel} s={s} set={set} finish={()=>openWords(true)}/>}
+      <Physical key={[round,s.stage,s.retry].join('-')} replay={()=>{newRound(round+1);set(start(s.stage))}} level={level} changeLevel={changeLevel} s={s} set={set} finish={()=>openWords(true)}/>}
   </>
 }
 
@@ -164,24 +169,43 @@ function toggleHint(s:State):State {
   return {...s,temporary:!s.temporary}
 }
 
-function Physical({s,set,finish,level,changeLevel}:{level:number,changeLevel:(n:number)=>void,s:State,set:React.Dispatch<React.SetStateAction<State>>,finish:()=>void}){
+function Physical({s,set,finish,level,changeLevel,replay}:{replay:()=>void,level:number,changeLevel:(n:number)=>void,s:State,set:React.Dispatch<React.SetStateAction<State>>,finish:()=>void}){
 
+  const stage=stages[s.stage]
+  const text=(code:string)=>stage.targets.find(t=>t.code===code)?.text??''
+  const [record]=useHistory(()=>new HistoryRun({
+    kind:'基礎レッスン',stage:s.stage,pool:s.queue,goal:s.queue.length,guide:level,review:s.retry
+  }),level,!s.queue.length)
+  // Reuse the syllable counter without touching the separate mastery profile.
+  const {tutor,change}=useTutor(text(s.queue[0]),level,s.temporary,!s.queue.length,true)
+  function toggle(){
+    tutor.setManual(!s.temporary)
+    set(toggleHint)
+  }
   const guide=hints(level,s.temporary)
   useLayoutEffect(()=>{
+    let current=s
     function input(e:KeyboardEvent){
-      if(document.querySelector('dialog[open]') || !accept(e)) return
+      if(current.retry!==s.retry||!current.queue.length||document.hidden||document.querySelector('dialog[open]')||!accept(e))return
       if(e.code==='Slash' && level!==1 && s.queue.length){
         e.preventDefault()
-        set(toggleHint)
-      } else {
-        if(/^Key[A-Z]$/.test(e.code))audio.play('spark')
-        set(prev=>play(prev,e.code))
+        toggle()
+      } else if(/^Key[A-Z]$/.test(e.code)){
+        const now=performance.now()
+        const updated=play(current,e.code)
+        const complete=updated.hits!==current.hits
+        current=updated
+        record.key(e.code.slice(3),!updated.wrong,complete)
+        tutor.attempt(!updated.wrong,now)
+        if(!updated.queue.length||s.retry!==updated.retry)record.finish(tutor,now)
+        else if(complete)tutor.begin(text(updated.queue[0]),level,now)
+        audio.play('spark')
+        set(updated)
       }
     }
     window.addEventListener('keydown',input)
     return ()=>window.removeEventListener('keydown',input)
-  },[set,level,s.queue.length])
-  const stage=stages[s.stage]
+  })
   const key=s.queue[0]?.[s.offset]
   const total=stage.targets.length+(s.retry?s.missed.length:0)
   const next=stages[s.stage+1]
@@ -192,8 +216,8 @@ function Physical({s,set,finish,level,changeLevel}:{level:number,changeLevel:(n:
       </div>
       <progress aria-label="クリアした問題" value={s.hits} max={total}/>
       {key ? <>
-        <HintBar level={level} temporary={s.temporary} toggle={()=>set(toggleHint)}
-          choose={n=>{changeLevel(n);set(prev=>({...prev,temporary:false}))}}/>
+        <HintBar level={level} temporary={s.temporary} toggle={toggle}
+          choose={n=>{change(n);changeLevel(n);set(prev=>({...prev,temporary:false}))}}/>
         <Prompt s={s} guide={guide}/>
         {guide.keyboard && <Keyboard target={key} guide={guide}/>}
       </> : <article className="clear" aria-live="polite">
@@ -201,8 +225,9 @@ function Physical({s,set,finish,level,changeLevel}:{level:number,changeLevel:(n:
         <h2>{stage.name}をクリア！</h2>
         <div className="badges">{stage.targets.map(t=><span key={t.code}>{t.text}</span>)}</div>
         <p>{s.missed.length ? '復習できた文字　'+s.missed.map(code=>stage.targets.find(t=>t.code===code)!.text).join('　'):'全問一発クリア！'}</p>
+        <HistoryButton record={record}/>
         <div className="actions">
-          <button onClick={()=>set(start(s.stage))}>もう一度遊ぶ</button>
+          <button onClick={replay}>もう一度遊ぶ</button>
           <button onClick={()=>next?set(advance(s)):finish()}>{next?next.name+'へ →':'単語の冒険へ →'}</button>
         </div>
       </article>}

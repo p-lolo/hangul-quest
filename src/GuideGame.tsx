@@ -1,3 +1,5 @@
+import {HistoryRun} from './history.ts'
+import {useHistory} from './useHistory.ts'
 import {useLayoutEffect,useReducer,useRef,useState} from 'react'
 import {Airport,type Effect} from './Airport.tsx'
 import {HintBar,Keyboard,type Hints} from './Hints.tsx'
@@ -9,7 +11,7 @@ import {route} from './route.ts'
 import {airport,phrases} from './travel.ts'
 import {glyph} from './questions.ts'
 import {accept,fingers} from './lesson.ts'
-import {feedback} from './magic.ts'
+import {Encores,type Cut} from './magic.ts'
 import {audio} from './sound.ts'
 import {Controls,useOptions} from './Options.tsx'
 import './airport.css'
@@ -115,7 +117,7 @@ function poolFor(course:Course):Prompt[]{
 }
 
 export function Play({course,start,level,choose,home,finish,report,city=0,returning=false}:{
-  city?:number,returning?:boolean,finish?:(run:Guided)=>void|'unlock',report?:(run:Guided)=>React.ReactNode,course:Course,start:(c:Course)=>void,level:number,choose:(n:number)=>void,home:()=>void}){
+  city?:number,returning?:boolean,finish?:(run:Guided,historySaved:boolean)=>void|'unlock',report?:(run:Guided)=>React.ReactNode,course:Course,start:(c:Course)=>void,level:number,choose:(n:number)=>void,home:()=>void}){
   const [run]=useState(()=>{
     const session=new Guided(course)
     session.usedHint=level!==6
@@ -126,12 +128,19 @@ export function Play({course,start,level,choose,home,finish,report,city=0,return
   const [effect,show]=useState<Effect|null>(null)
 
   const [extra,practice]=useState<Course|null>(null)
+  const [encores]=useState(()=>new Encores())
+  const [cut,setCut]=useState<Cut|null>(null)
   const [power,cast]=useState(0)
+  const finale=useRef<Cut|null>(null)
   const unlocked=useRef(false)
   // A fixed breakdown exposes the entire prompt, even after switching to recall.
   const exposed=useRef(level<=5)
   const {paused,done}=run
   const {tutor,stage,recall,guide,help,change}=useTutor(run.part?.char??'',level,temporary,paused||done,course.review)
+  const [record]=useHistory(()=>new HistoryRun({
+    kind:course.stage!==undefined?'冒険':course.battle?'空港バトル':course.reasons?'おすすめ練習':'ガイド練習',
+    stage:course.stage,review:course.review,pool:poolFor(course).map(p=>p.ko),guide:level,goal:course.count
+  }),level,paused||done)
   function toggle(){
     if(!recall)exposed.current=true
     run.usedHint=true
@@ -148,10 +157,17 @@ export function Play({course,start,level,choose,home,finish,report,city=0,return
     const id=window.setTimeout(()=>show(null),effect.action==='strike'?600:240)
     return ()=>window.clearTimeout(id)
   },[effect,done])
+  useLayoutEffect(()=>{
+    if(course.stage!==undefined)audio.city(Math.floor(course.stage/5))
+  },[course.stage])
   const scene=course.battle?((course.stage??0)%5===4?3:2):4
   useLayoutEffect(()=>{
     audio.change(paused||done?0:scene)
-    if(done && run.hp===0 && course.battle)audio.play(unlocked.current?'unlock':run.failedPositions?'finish':'perfect')
+    if(done && run.hp===0 && course.battle){
+      const victory=unlocked.current?'unlock':run.failedPositions?'finish':'perfect'
+      if(finale.current)audio.combo(finale.current.card,victory)
+      else audio.play(victory)
+    }
   },[paused,done,scene,run,course])
   useLayoutEffect(()=>()=>audio.change(1),[])
 
@@ -174,42 +190,49 @@ export function Play({course,start,level,choose,home,finish,report,city=0,return
       const now=performance.now()
       const action=run.press(key)
       if(!action) return
+      record.key(key,action!=='miss',action==='strike'||action==='finish')
       tutor.attempt(action!=='miss',now)
+      if(action==='finish')record.finish(tutor,now)
       if(!run.done && (action==='star'||action==='strike'||(space && action==='spark'))){
         if(action==='strike')exposed.current=level<=5
         tutor.begin(run.part?.char??'',exposed.current && level>=6?5:level,now)
         if(temporary&&action!=='strike')tutor.setManual(true)
       }
-      if(action==='finish')unlocked.current=finish?.(run)==='unlock'
+      if(action==='finish')unlocked.current=finish?.(run,record.saved)==='unlock'
       if(action==='strike'||run.done) peek(false)
       refresh()
-      const {threshold,cue}=feedback(action,run.combo,course.stage!==undefined)
-      if(!space && (action!=='finish'||!course.battle)){
-        const assist=course.stage===undefined && course.battle && run.combo===10
-        audio.play(assist?'assist':action==='finish'?'strike':cue)
+      if(course.stage!==undefined){
+        const event=encores.trigger(action,run.combo)
+        if(event || action==='miss' || action==='finish')setCut(event)
+        if(action==='miss')audio.comboReset()
+        if(action==='finish')finale.current=event
+        else if(event?.charging)audio.play('charge')
+        else if(event)audio.combo(event.card)
+        else if(!space)audio.play(action)
+      }else{
+        const assist=course.battle && run.combo===10 && action!=='finish'
+        if(!space && (action!=='finish'||!course.battle))audio.play(assist?'assist':action==='finish'?'strike':action)
+        if(course.battle && (assist||action==='miss'||action==='finish'))cast(assist?10:0)
       }
-      if(!course.battle){show({action,id:run.hits,pressed:action==='miss'?'':key.toUpperCase()});return}
-      if(!space && (threshold || action==='miss' || action==='finish' || course.stage===undefined && run.combo===10))
-        cast(threshold || (run.combo===10 && action!=='finish'?10:0))
       show({action,id:run.hits,space,pressed:action==='miss'?'':key.toUpperCase()})
     }
     window.addEventListener('keydown',input)
     return ()=>window.removeEventListener('keydown',input)
-  },[run,paused,done,course,level,finish,temporary,tutor])
+  },[run,paused,done,course,level,finish,temporary,tutor,record])
   if(extra)return <Recommended course={extra} home={home}/>
   return <>
-    {course.battle?<Airport run={run} effect={effect} power={power}/>:<Lounge city={city}/>}
+    {course.battle?<Airport run={run} effect={effect} power={power} cut={cut}/>:<Lounge city={city}/>}
     <section className={course.battle?"console battle":"console quiet"} data-done={done} data-paused={paused}>
       <div className="toolbar">
         <b>{course.stage!==undefined?route[course.stage].name:course.battle?'空港バトル':course.review?'誤答復習':course.reasons?'おすすめ練習':'ガイド練習'}　{run.completed}{course.count?' / '+course.count:''} 問完了</b>
         {!done && <Controls/>}
         {done?<button onClick={home}>{report?'マップへ':'ホームへ戻る'}</button>:<>
-          <button onClick={()=>{show(null);cast(0);run.paused=!paused;refresh()}}>{paused?'再開':'一時停止'}</button>
-          <button onClick={()=>{if(returning){home();return}show(null);cast(0);run.done=true;refresh()}}>{returning?'結果へ戻る':'終了'}</button>
+          <button onClick={()=>{show(null);cast(0);setCut(value=>value?.charging?value:null);run.paused=!paused;refresh()}}>{paused?'再開':'一時停止'}</button>
+          <button onClick={()=>{if(returning){home();return}if(!course.count)record.finish(tutor);show(null);cast(0);setCut(null);run.done=true;refresh()}}>{returning?'結果へ戻る':'終了'}</button>
         </>}
       </div>
       {done?<>{report?report(run):<Report run={run} start={start}/>}
-        {!returning && <Reflection tutor={tutor} pool={poolFor(course)} start={(items,reasons)=>{
+        {!returning && <Reflection record={record} tutor={tutor} pool={poolFor(course)} start={(items,reasons)=>{
           const next={items,reasons,count:items.length,pool:poolFor(course)}
           if(course.reasons){choose(7);start(next)}
           else practice(next)

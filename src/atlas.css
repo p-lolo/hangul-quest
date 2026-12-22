@@ -347,23 +347,31 @@ main.voyage:has(.atlas){
 }
 .platformLights{position:absolute;inset:0 0 22%;pointer-events:none;z-index:-1}
 .platformLights i{position:absolute;color:#fff6b1;text-shadow:0 0 8px #ffc965;font-style:normal;font-size:clamp(13px,1.3vw,28px)}
-.terminal .titlemark{padding-top:clamp(14px,3dvh,40px)}
+.terminal .titlemark{padding-top:1dvh}
 .terminal .titlemark h1{
-  font-size:clamp(58px,min(11dvh,10vw),158px);
-  font-weight:900;line-height:1.04;
-  -webkit-text-stroke:.078em #240f37;
-  text-shadow:0 .04em #b25b26,0 .075em #1f0c3d,0 .1em .08em #060828;
-  color:#fff1a8;
-  filter:drop-shadow(0 0 1px #fffbe2) drop-shadow(0 .04em .09em #332147);
+  width:min(95vw,70dvh,1100px);aspect-ratio:2.34;position:relative;isolation:isolate;
+  filter:drop-shadow(0 5px 12px #120332);font-size:0
 }
-.terminal .titlemark h1 i{font-family:Georgia,serif;font-style:italic;font-size:1.14em;letter-spacing:-.06em}
-.terminal .titlemark h1:before,.terminal .titlemark h1:after{color:#ffdb80}
+.terminal .titlemark img{
+  position:absolute;top:50%;translate:0 -50%;width:100%;
+  mask:url(./logo-edge.svg) center/contain no-repeat;z-index:-1
+}
+.terminal .titlemark h1:before,.terminal .titlemark h1:after{
+  position:absolute;content:"";background:white;clip-path:polygon(50% 0,57% 39%,100% 50%,57% 57%,50% 100%,42% 57%,0 50%,42% 39%);
+  width:9%;aspect-ratio:1;top:60%;left:1%;margin:0;opacity:0
+}
+.terminal .titlemark h1:after{left:45%;top:76%}
+@media(prefers-reduced-motion:no-preference){
+ .quest[data-effects="0"][data-motion=true] .titlemark h1:before{animation:railGlint .85s .45s ease-out}
+ .quest[data-effects="0"][data-motion=true] .titlemark h1:after{animation:railGlint .85s 1s ease-out}
+ @keyframes railGlint{0%{scale:.2;rotate:-40deg}42%{opacity:1;scale:1.28}100%{rotate:60deg;scale:.3}}
+}
 .terminal .titlemark div{
   border:1px solid #ffefa9;
   background:#160d36;
   color:#fff6de;
   box-shadow:0 0 0 2px #652e30,0 0 0 3px #f7c467;
-  margin-top:max(17px,2.75dvh);
+  margin-top:1.5dvh;position:relative;
   font-size:clamp(15px,2.1dvh,26px);
   letter-spacing:.06em;
 }
@@ -448,7 +456,7 @@ main.voyage:has(.atlas){
   .atlas .mapArt .port>span:last-child{white-space:normal;word-break:keep-all}
   .voyage:has(.atlas) .tripOptions{justify-content:center;gap:10px}
   .voyage .mapArt{margin-bottom:124px}
-  .terminal .titlemark h1{font-size:12vw}
+  .terminal .switches button{padding:6px 10px;font-size:14px}
   .terminal .sign .railway{width:100%}
   .terminal .waiting .mascot{left:72%}
   .terminal .pass{padding:14px 10%;min-height:78px}

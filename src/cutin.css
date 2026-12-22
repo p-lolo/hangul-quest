@@ -1,0 +1,174 @@
+/* All seven illustrations fit the battle's aspect ratio without cropping.
+   Each focal point is measured within its own image, independent of the HUD. */
+.sky .forecast{
+ position:absolute;left:50%;top:33%;translate:-50% 0;z-index:3;
+ color:#fff5ce;text-shadow:0 0 6px #ffc521,0 2px 5px #23043a;
+ font-weight:900;font-size:min(7cqh,3.1cqw);letter-spacing:.05em;
+ padding:.1em .75em;border:1px solid #ffdc8c;border-radius:.7em;
+ background:linear-gradient(115deg,#3a1247,#732868,#320e46)
+}
+.sky .spell.cutin{
+ --ink:#fa437b;--flash:#ffdc5a;--ratio:1.5;--time:.66s;--end:49cqw;
+ --art:min(calc(var(--end) - 1cqw),calc(98cqh * var(--ratio)));
+ --x:57%;--y:44%;--hit:.14s;
+ z-index:2;pointer-events:none;isolation:isolate;
+ background:radial-gradient(ellipse 55% 77% at 34% 45%,color-mix(in srgb,var(--ink),transparent 32%),transparent 100%),
+ linear-gradient(105deg,#17123bf2 1%,#1a0b429c 55%,transparent 76%);
+ animation:encoreReveal var(--time) ease-out both;
+}
+.sky .cutin[data-card="10B"]{--ink:#c737b6;--flash:#ff83b5;--x:23%;--y:62%}
+.sky .cutin[data-power="20"]{--time:.9s;--ink:#7338a3;--flash:#ffd040;--x:81%;--y:28%;--hit:.3s}
+.sky .cutin[data-card="20B"]{--ratio:2;--x:78%;--y:27%;--ink:#3847b8}
+.sky .cutin[data-power="30"]{--ratio:2.501;--x:91%;--y:49%;--end:54cqw;--ink:#c33765;--time:1.32s;--hit:.52s}
+.sky .cutin[data-card="30B"]{--ratio:2.4;--x:89%;--y:39%;--ink:#1a7496}
+.sky .cutin[data-card="30R"]{--x:44%;--y:18%;--ink:#532997;--hit:.62s}
+.sky:has(.cutin) .team{visibility:hidden}
+.sky:has(.cutin) .combo{left:64%}
+.sky:has(.cutin) .passCard{opacity:.82}
+.sky:has(.cutin[data-power="30"]) .passCard{visibility:hidden}
+.sky:has(.cutin) .combo{font-size:min(9.4cqh,3.6cqw)}
+.sky .cutin .railLight{
+ position:absolute;inset:0;overflow:hidden;
+ background:linear-gradient(transparent 3%,#ffffff08 65%,#260e44bb 98%,var(--flash));
+ mask:linear-gradient(90deg,black 60%,transparent 95%);
+}
+.sky .railLight:before,.sky .railLight:after{
+ content:"";position:absolute;inset:-40% -15%;rotate:-9deg;
+ background:repeating-linear-gradient(0deg,transparent 0 5cqh,#fff6a56e 5.12cqh,transparent 5.8cqh 11cqh,#ffdcae4a 11.4cqh,transparent 11.7cqh 13cqh);
+ mask:repeating-linear-gradient(145deg,#000 4%,transparent 23%,#000 39%);
+ animation:parallel var(--time) linear both
+}
+.sky .railLight:after{opacity:.8;rotate:-11deg;scale:1 1.8;animation-direction:reverse}
+.sky .cutin .cutArt{
+ position:absolute;inset:auto auto 0 var(--end);
+ width:var(--art);
+ aspect-ratio:var(--ratio);translate:-100% 0;
+ animation:arrival var(--time) cubic-bezier(.2,.67,.3,1) both;
+}
+.sky .cutArt img{
+ width:100%;height:100%;object-fit:contain;display:block;
+ filter:drop-shadow(0 0 .24cqh #fff) drop-shadow(0 0 1.2cqh var(--ink))
+}
+.sky .cutArt .focal{position:absolute;left:var(--x);top:var(--y)}
+.sky .cutArt .focal:before{
+ content:"";position:absolute;width:25cqh;aspect-ratio:1;translate:-50% -50%;border-radius:50%;
+ background:radial-gradient(closest-side,#fff,#fff7b0b0 25%,transparent);
+ animation:starClap .56s .08s ease-out both
+}
+.sky .stardust i{
+ position:absolute;font:normal 900 min(7cqh,3.7cqw)/1 Georgia,serif;translate:-50% -50%;
+ color:#fffdd0;text-shadow:0 0 4px var(--flash),0 0 12px var(--flash);
+ animation:burstTrail .42s ease-out both
+}
+.sky .stardust i:nth-child(odd){font-size:min(4.5cqh,3cqw);color:var(--flash)}
+.sky .cutin[data-card="10B"] .stardust i:nth-child(odd){font-size:min(10cqh,5cqw);animation-name:bounceHeart}
+.sky .cutin[data-card="20A"] .stardust i{animation-direction:reverse;animation-duration:.29s;animation-timing-function:ease-in}
+.sky .cutin[data-power="20"] .cutArt .focal:before{animation-delay:.22s}
+.sky .cutin[data-card="10B"] .stardust i:nth-child(odd){color:#ff739b;text-shadow:0 0 2px white,0 0 5px #b31259}
+.sky .starCat{
+ position:absolute;width:min(27cqh,10cqw);translate:-50% -50%;color:#fffabf;
+ filter:drop-shadow(0 0 .6cqh #ff9731);
+ animation:catRises .77s ease-out both
+}
+.sky .starCat path:first-child{stroke-dasharray:1;animation:connectDots .38s ease-in-out both}
+.sky .cutin .call{
+ position:absolute;left:64%;top:24%;translate:-50% 0;rotate:-4deg;
+ font:900 min(9.5cqh,3cqw)/1.17 Round,sans-serif;color:#fffad4;
+ text-shadow:0 .08em #b63e31,0 .14em #470e41,0 0 .43em var(--ink);
+ -webkit-text-stroke:.18em #401040;paint-order:stroke fill;
+ white-space:nowrap;animation:incantation var(--time) ease-out both
+}
+.sky .cutin .call small{
+ display:block;color:#ffe8a5;font:italic 900 .61em/1.32 Georgia,serif;
+ letter-spacing:.17em;text-shadow:0 0 .3em #a64a14;
+}
+.sky .call small:before,.sky .call small:after{content:"✦";padding:0 .55em}
+.sky .cutin .call:after{
+ content:"";position:absolute;inset:112% -6% auto;height:.2em;
+ background:linear-gradient(90deg,transparent,var(--flash),white,var(--flash),transparent);
+ clip-path:polygon(0 45%,45% 25%,53% 0,100% 50%,55% 70%,48% 100%)
+}
+.sky .cutin .release{
+ position:absolute;left:calc(var(--end) - .09 * var(--art));right:calc(100% - var(--foe));
+ top:calc(100cqh - .51 * var(--art) / var(--ratio));height:0;
+ filter:drop-shadow(0 0 4px #ffb33d) drop-shadow(0 0 8px var(--ink))
+}
+.sky .cutin .release i{
+ position:absolute;inset:-4cqh 0;height:8cqh;
+ clip-path:polygon(0 45%,50% 32%,95% 15%,100% 50%,93% 85%,50% 68%,0 55%);
+ background:linear-gradient(#ff4776,#ffc742 28%,white 45% 55%,#ffed5d 71%,#f8447c);
+ transform-origin:left;animation:fireStar .74s calc(var(--hit) - .26s) linear both
+}
+.sky .cutin .release i+i{height:14cqh;inset:-7cqh 0;opacity:.5}
+.sky .cutin .release b{
+ position:absolute;left:100%;top:0;translate:-50% -50%;line-height:1;
+ font-size:min(47cqh,18cqw);color:white;text-shadow:0 0 1cqh var(--flash),0 0 4cqh var(--flash);
+ animation:starClap .45s calc(var(--hit) - .08s) ease-out both
+}
+.sky .cutin[data-card="30B"] .release{
+ left:calc(var(--end) - .11 * var(--art));top:calc(100cqh - .61 * var(--art) / var(--ratio));
+ filter:drop-shadow(0 0 .85cqh #aef6ff)
+}
+.sky .cutin .release svg{
+ position:absolute;width:100%;height:30cqh;overflow:visible;
+ animation:joinStars .76s .26s linear both
+}
+.sky .cutin[data-card="30B"] .release b{top:21.8cqh}
+.sky .cutin[data-card="30R"] .release{left:calc(var(--end) - .12 * var(--art));top:calc(100cqh - .52 * var(--art) / var(--ratio))}
+.sky .cutin[data-card="30R"] .railLight{
+ background:repeating-linear-gradient(-9deg,#ff3a9270,#f49e3e70 12%,#8efcee70 25%,#5461ff70 36%,#ff3a9270 50%);
+ mask:radial-gradient(ellipse 58% 78% at 43% 55%,#000,transparent)
+}
+.sky .cutin[data-card="30R"] .cutArt:after{
+ content:"";position:absolute;top:8%;left:71%;height:6%;aspect-ratio:1.5;border-radius:55%;
+ background:#fff8d1;box-shadow:0 0 2cqh #fff,1.3cqh -1cqh #f398f6,-1.7cqh .5cqh #8ff6ff;
+ animation:whistle .52s .19s ease-out both;
+}
+.sky .cutin[data-card="30R"] .release i{
+ height:18cqh;inset:-9cqh 0 auto;
+ background:linear-gradient(#ef3ea4,#ffcc34,#fff1af,#54ffb8,#23adff,#dd52ff)
+}
+.sky .cutin[data-card="30R"] .cutArt{animation:express var(--time) ease-out both}
+.sky .cutin .stamp{
+ position:absolute;translate:-50% -50%;rotate:-19deg;width:33cqh;
+ border:1cqh solid #fff7be;outline:.5cqh solid #673a33;border-radius:2.4cqh;
+ background:linear-gradient(100deg,#e961bf,#ffcc81,#fffcd8,#76ffc9,#438aff);
+ color:#73266f;font-size:14cqh;line-height:1.17;
+ animation:stampTicket .33s ease-in-out both
+}
+.sky .cutin[data-win=true][data-power="30"]{--time:1.19s}
+.sky .cutin[data-win=true] .call{animation-duration:.77s}
+.sky:has(.cutin) .victory{left:65%;top:69%;z-index:3;width:min(30cqw,88cqh)}
+@keyframes encoreReveal{0%{opacity:0}10%,78%{opacity:1}100%{opacity:0}}
+@keyframes arrival{0%{transform:translateX(-16%);opacity:0}18%{opacity:1;transform:translateX(-2%)}to{transform:translateX(1%)}}
+@keyframes parallel{to{translate:16% -7%}}
+@keyframes starClap{0%{scale:.2;opacity:0}20%{scale:1;opacity:1}to{scale:1.34;opacity:0}}
+@keyframes burstTrail{0%{transform:rotate(var(--a)) translateY(-3cqh);opacity:0}22%{opacity:1}to{transform:rotate(var(--a)) translateY(calc(-1 * var(--d)));opacity:0}}
+@keyframes bounceHeart{0%{scale:.25;opacity:0}35%{opacity:1}to{transform:translate(calc(cos(var(--a)) * 18cqh - 18cqh),calc(-1 * var(--d)));opacity:0}}
+@keyframes connectDots{from{stroke-dashoffset:1}}
+@keyframes catRises{from{opacity:0;transform:translateY(80%)}46%{opacity:1}to{opacity:0;transform:translateY(-65%)}}
+@keyframes incantation{0%{opacity:0;transform:translateX(-12%)}18%,75%{opacity:1;transform:none}to{opacity:0;transform:translateY(-12%)}}
+@keyframes fireStar{0%{transform:scaleX(.03);opacity:0}32%,78%{transform:scaleX(1);opacity:1}100%{opacity:0;transform:scaleY(.1)}}
+@keyframes express{0%{opacity:0;transform:translateX(-17%)}23%,54%{opacity:1;transform:none}to{transform:translateX(206%)}}
+@keyframes whistle{from{scale:.2;opacity:0}20%{opacity:.9}to{scale:2;opacity:0;translate:-15cqh -8cqh}}
+@keyframes joinStars{0%{opacity:0;clip-path:inset(-10% 100% 0 0)}34%,75%{opacity:1;clip-path:inset(-10% 0 0 0)}to{opacity:0;clip-path:inset(-10% 0 0 100%)}}
+@keyframes stampTicket{0%{scale:2;opacity:0}40%,70%{scale:1;opacity:1}100%{scale:.2;opacity:0}}
+@container (aspect-ratio < 5.5/1){
+ .sky:has(.cutin[data-card="20B"]) .passCard{visibility:hidden}
+}
+@container (aspect-ratio < 4.95/1){
+ .sky:has(.cutin) .passCard{visibility:hidden}
+}
+@container (aspect-ratio < 4/1){
+ .sky:has(.cutin) .combo{left:59%;font-size:min(8cqh,3.4cqw)}
+ .sky .cutin .call{left:63%;top:22%;font-size:min(8.2cqh,3.2cqw)}
+ .sky .cutin{--art:min(calc(var(--end) - 1cqw),calc(92cqh * var(--ratio)))}
+}
+@container (aspect-ratio < 5/2){
+ .sky:has(.cutin) .combo{left:24%;font-size:4.1cqw}
+ .sky .cutin .call{top:22%;left:47%;font-size:4.25cqw}
+ .sky .cutin[data-power="10"] .call,.sky .cutin[data-card="20A"] .call{top:24%;left:65%}
+ .sky .cutin[data-power="30"]{--end:60cqw}
+ .sky .cutin[data-card="30B"] .release svg{height:12cqh}
+ .sky .cutin[data-card="30B"] .release b{top:8.73cqh}
+}

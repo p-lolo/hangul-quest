@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test'
+import {historyPrefix} from '../src/history'
 
 test('physical → IME, composition, corrections and physical again',async({page})=>{
   await page.goto('./')
@@ -20,6 +21,8 @@ test('physical → IME, composition, corrections and physical again',async({page
     await expect(input).toHaveValue(text)
     await expect(submit).toBeDisabled()
   }
+  expect(await page.evaluate(prefix=>Object.keys(localStorage).filter(k=>k.startsWith(prefix))
+    .flatMap(k=>JSON.parse(localStorage[k]).entries).some(e=>e.ime),historyPrefix)).toBe(false)
   await cdp.send('Input.insertText',{text:'나무'})
   await input.press('Enter')
   await expect(submit).toBeEnabled()
@@ -58,6 +61,17 @@ test('reviews a miss and starts a fresh set',async({page})=>{
     await click(i===5?'結果を見る':i===4?'復習へ':'次の単語へ')
   }
   await expect(page.locator('.guide p').first()).toContainText('初回正解 4 / 5')
+  await click('学習記録')
+  await expect(page.locator('.graphPanel')).toContainText('初回正解 4/5問')
+  await click('分析')
+  await expect(page.locator('.logPanel')).toContainText('IME の練習')
+  await click('復習を見る')
+  await expect(page.locator('.logPanel')).toContainText('初回正解 1/1問')
+  await click('履歴')
+  await expect(page.locator('.logSessions .logMetrics')).toHaveCount(0)
+  await page.locator('.logSessions summary').press('Enter')
+  await expect(page.locator('.logSessions .logMetrics')).toContainText('未計測')
+  await page.keyboard.press('Escape')
   await click('コースを選ぶ')
   await click('コース 2')
   await expect(page.locator('h1')).toHaveText('사람')
