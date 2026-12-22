@@ -1,12 +1,14 @@
 import {airport,phrases} from './travel.ts'
 import {vocabulary} from './vocabulary.ts'
+import {areas} from './voyageLessons.ts'
 import {deck} from './questions.ts'
 import type {Course,Prompt} from './guided.ts'
 
 export const cities=[
   {name:'仁川空港',ko:'인천공항',enemy:'ミミック'},
   {name:'ソウル駅',ko:'서울역',enemy:'改札ゴーレム'},
-  {name:'明洞',ko:'명동',enemy:'コスメスライム'}
+  {name:'明洞',ko:'명동',enemy:'コスメスライム'},
+  ...areas.map(a=>a.city)
 ]
 export const code=(i:number)=>Math.floor(i/5)+1+'-'+(i%5+1)
 
@@ -95,7 +97,8 @@ const arrival='한국에 여행하러 왔어요.|일주일 동안 있을 거예�
 const baggage='짐을 어디서 찾아요?|짐을 부치고 싶어요.|가방이 안 나와요.|이건 제 짐이에요.|가방을 잃어버렸어요.'
 const trains='어디서 갈아타요?|어느 쪽으로 가요?|여기서 갈아타세요.|이 열차가 맞아요?|이번 역에서 내려요.|다음 역이 어디예요?'
 const shopping='이걸로 할게요.|선물용으로 싸 주세요.|영수증 주세요.|카드로 할게요.|봉투는 필요 없어요.|교환할 수 있어요?|현금으로 낼게요.'
-export const route=[
+type Stage=ReturnType<typeof stage>&{intro?:string,ending?:string}
+export const route:Stage[]=[
   stage('はじめの挨拶',1,'공항|여권|안녕하세요|감사합니다|반갑습니다|고마워요|실례합니다','한국에 여행하러 왔어요.|안녕히 가세요.|좋은 하루 보내세요.|안녕히 계세요.',1),
   stage('空港の施設',1,'공항|출구|입구|화장실|세관|탑승구|면세점|안내소|환전소','탑승구가 어디예요?|세관은 이쪽인가요?|안내소가 어디예요?|면세점은 어디에 있어요?',1),
   stage('手荷物を探そう',2,'짐|수하물|캐리어|가방|배낭|우산|지갑',baggage,2),
@@ -110,17 +113,26 @@ export const route=[
   stage('数字と値段',2,'백 원|천 원|오천 원|만 원|이만 원|삼천 원|가격표','만 원이에요.|두 개에 얼마예요?|이거 얼마예요?|할인돼요?',2),
   stage('色とサイズ',2,'빨간색|파란색|검은색|흰색|분홍색|사이즈|크다|작다','다른 색도 있어요?|좀 더 큰 거 있어요?|작은 것도 있어요?|파란색으로 주세요.',2),
   stage('買い物の会話',3,'카드|현금|영수증|선물|가격|가게',shopping,3),
-  stage('コスメスライム戦',4,'화장품|립스틱|향수|가격표|사이즈|분홍색|영수증',shopping+'|입어 봐도 돼요?|신어 봐도 될까요?|두 개에 얼마예요?',5,true)
+  stage('コスメスライム戦',4,'화장품|립스틱|향수|가격표|사이즈|분홍색|영수증',shopping+'|입어 봐도 돼요?|신어 봐도 될까요?|두 개에 얼마예요?',5,true),
+  ...areas.flatMap(a=>a.stages)
 ]
 export function courseFor(i:number,first:boolean,previous?:Course):Course{
   if(i===0 && first) return {...airport,stage:i}
-  const {words,lines,count,lineCount}=route[i]
+  const current=route[i]
+  const {count,lineCount}=current
   function sample(options:Prompt[],n:number){
-    const draw=deck(options.map(p=>p.ko))
-    return Array.from({length:n},()=>library.get(draw())!)
+    const draw=deck(options.map((_,index)=>String(index)))
+    return Array.from({length:n},()=>options[Number(draw())])
   }
-  const items=[...sample(words,count-lineCount),...sample(lines,lineCount)]
-  if(previous?.stage===i && previous.items.every((p,n)=>p.ko===items[n].ko))
+  // One word and one expression from each stop, in independently shuffled order.
+  const review=i>=15&&i%5===4?route.slice(i-4,i):null
+  function pick(field:'words'|'lines',n:number){
+    return review?sample(review.map(s=>sample(s[field],1)[0]),n):sample(current[field],n)
+  }
+  const items=[...pick('words',count-lineCount),...pick('lines',lineCount)]
+  if(previous?.stage===i && previous.items[0]?.ko===items[0].ko){
+    // Keep the word/sentence boundary and vary the first word even with identical draws.
     items.unshift(...items.splice(1,1))
+  }
   return {stage:i,items,count,battle:true}
 }

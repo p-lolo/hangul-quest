@@ -13,7 +13,7 @@ import './practice.css'
 import {Terminal,Lounge,Menu,locationOf} from './Terminal.tsx'
 import {readStudy,storeStudy,summary,type Study} from './study.ts'
 import {Adventure} from './Adventure.tsx'
-import {loadBook} from './progress.ts'
+import {loadBook,mergeBook,storage} from './progress.ts'
 import {GuideGame} from './GuideGame.tsx'
 import {Courses,Setup} from './Setup.tsx'
 import {Practice} from './Practice.tsx'
@@ -66,6 +66,11 @@ function Prompt({s,guide}:{s:State,guide:Hints}) {
 
 function App(){
   const [book,record]=useState(loadBook)
+  useLayoutEffect(()=>{
+    function sync(e:StorageEvent){if(e.key===storage)record(current=>mergeBook(current,loadBook()))}
+    window.addEventListener('storage',sync)
+    return ()=>window.removeEventListener('storage',sync)
+  },[])
   const [saved,saveStatus]=useState(true)
   const [screen,show]=useState('ホーム')
   const [last,remember]=useState(restore)

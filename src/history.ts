@@ -1,3 +1,4 @@
+import {route} from './route.ts'
 import {rank,scoreVersion,type AdventureScore,type Difficulty} from './adventureScore.ts'
 import {groups,type Stat,type Tutor} from './learning.ts'
 
@@ -110,7 +111,7 @@ function validate(e:Entry){
   requireValid(count(e.at,253402214399999)&&typeof e.day==='string'&&/^\d{4}-\d\d-\d\d$/.test(e.day))
   const day=Date.parse(e.day+'T00:00:00Z')
   requireValid(Number.isFinite(day)&&new Date(day).toISOString().startsWith(e.day)&&e.at-day>=-14*3600000&&e.at-day<36*3600000)
-  const stages:Partial<Record<Entry['kind'],number>>={'冒険':15,'基礎レッスン':4,'全キーレッスン':13,'単語の冒険':2}
+  const stages:Partial<Record<Entry['kind'],number>>={'冒険':route.length,'基礎レッスン':4,'全キーレッスン':13,'単語の冒険':2}
   requireValid(kinds.includes(e.kind)&&(stages[e.kind]?e.stage!==null&&count(e.stage,stages[e.kind]!-1):e.stage===null))
   requireValid(typeof e.review==='boolean'&&typeof e.ime==='boolean'&&count(e.guide,7)&&count(e.active,1e12))
   requireValid(count(e.completed)&&e.completed>0&&count(e.correct,e.completed))

@@ -1,3 +1,4 @@
+import {voyages,voyageScore} from './voyageScore.ts'
 import type {Note} from './instruments.ts'
 
 // Retain the original station and café themes.
@@ -64,12 +65,15 @@ const tunnel=[
 ]
 
 export function tempo(song:number,city:number){
+  const track=voyages[city-3]
+  if(track&&(song===2||song===3))return track.bpm+(song===3?8:0)
   return song===2?[150,156,160][city]:song===3?164:themes[song===4?1:0].bpm
 }
 
 // Adventure and boss tracks share this key with the melodic effect voices.
 export function keyOffset(song:number,city:number){
-  return song===2||song===3?[0,3,5][city]-(song===3?2:0):0
+  const shift=voyages[city-3]?.shift??[0,3,5][city]
+  return song===2||song===3?shift-(song===3?2:0):0
 }
 
 export function score(song:number,city:number,tick:number,level:number,play:Note){
@@ -87,6 +91,8 @@ export function score(song:number,city:number,tick:number,level:number,play:Note
     return
   }
   const boss=song===3,hook=bar>=16
+  const track=voyages[city-3]
+  if(track)return voyageScore(track,boss,tick,level,step,keyOffset(song,city),play)
   const sheet=hook?chorus:boss?tunnel:verse
   const [fundamental,third,...melody]=sheet[bar%sheet.length]
   const transpose=keyOffset(song,city)
