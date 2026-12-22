@@ -2,7 +2,7 @@ import {souvenir} from './passport.ts'
 import {type KeyboardEvent} from 'react'
 import {lines,finishedLine,resume,open,earned,stars,allClear,type RecordBook} from './progress.ts'
 import {cities,code} from './route.ts'
-import {hub,panoramas} from './scenery.ts'
+import {hub,maps} from './scenery.ts'
 import './voyage.css'
 
 export function arrows(e:KeyboardEvent<HTMLElement>,selector:string){
@@ -24,7 +24,7 @@ export function Junction({book,choose,home,passport,focus}:{book:RecordBook,choo
       <button aria-haspopup="dialog" onClick={passport}>旅のパスポート</button>
     </div>
     <svg className="junctionRail" aria-hidden="true" viewBox="0 0 1200 720" preserveAspectRatio="none">
-      {['M600 546Q585 472 380 472T200 392','M600 546V392','M600 546Q615 472 820 472T1000 392'].map((d,i)=>
+      {['M600 478Q558 418 380 430T200 372','M600 478V372','M600 478Q642 418 820 430T1000 372'].map((d,i)=>
         <g key={d} style={{animationDelay:i*.1+'s'}}>
           <path d={d} pathLength="100" stroke="#ffba31" strokeWidth="17"/>
           <path d={d} pathLength="100" stroke="#893810" strokeWidth="12"/>
@@ -52,7 +52,7 @@ export function Junction({book,choose,home,passport,focus}:{book:RecordBook,choo
 export function LineMap({book,line,city,select}:{book:RecordBook,line:number,city:number,select:(n:number)=>void}){
   const {stops,name}=lines[line]
   const target=Math.floor(resume(book,line)/5)
-  return <div className="lineMap" style={{backgroundImage:'url("'+panoramas[city]+'")'}}>
+  return <div className="lineMap" data-route={line} style={{backgroundImage:'url("'+maps[line]+'")'}}>
     <div className="railList" data-line={line} onKeyDown={e=>arrows(e,'button')}>
       <b>{name}　／　{finishedLine(book,line)?'攻略済み':cities[target].name+'へ'}</b>
       {stops.map(c=><button key={c} aria-pressed={c===city} onClick={()=>select(c)}>

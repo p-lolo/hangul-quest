@@ -13,7 +13,7 @@ main.journey.voyage:has(.junction){padding:0;max-width:none;background:#100f2f}
 .junctionHead>div{position:absolute;top:0;left:50%;transform:translateX(-50%);text-align:center}
 .junction h1{font-size:clamp(21px,2.25vw,40px);margin:0;color:#ffe5a0;text-shadow:0 2px #89411c}
 .junctionRail{position:absolute;inset:0;width:100%;height:100%;fill:none;filter:drop-shadow(0 0 6px #ff9d00)}
-.branchRow{position:absolute;inset:49% 0 auto;display:grid;grid-template-columns:repeat(3,1fr);justify-items:center;translate:0 -50%}
+.branchRow{position:absolute;inset:48% 0 auto;display:grid;grid-template-columns:repeat(3,1fr);justify-items:center;translate:0 -50%}
 [data-line="1"]{--accent:#ffad57}
 [data-line="2"]{--accent:#74ffcf}
 [data-line="3"]{--accent:#e5a4ff}
@@ -25,7 +25,7 @@ main.journey.voyage:has(.junction){padding:0;max-width:none;background:#100f2f}
 .junction .revisit{position:absolute;bottom:2%;left:50%;translate:-50% 0;font-size:clamp(16px,2vw,30px);white-space:nowrap}
 .revisit span{font-size:.63em;color:#ffcf75;margin-left:.6em}
 .junction button:hover,.junction button:focus-visible,.railList button:hover,.railList button:focus-visible{outline:3px solid #fff8c5;outline-offset:4px;filter:brightness(1.2)}
-.lineMap{position:absolute;inset:0;background-size:cover;background-position:center}
+.lineMap{position:absolute;inset:0;background-size:100% 100%;background-position:center}
 .railList{position:absolute;left:3%;right:3%;bottom:16%;display:flex;gap:.55vw;align-items:stretch;padding:10px;background:#110d36c9;border-radius:15px;border-block:1px solid var(--accent)}
 .railList>b{position:absolute;bottom:100%;left:0;background:#130f35ed;padding:5px 16px;border-radius:9px 9px 0 0}
 .railList button{flex:1;min-width:0;padding:9px 1px;font-size:clamp(12px,1.3vw,22px);border-radius:9px}
@@ -33,7 +33,7 @@ main.journey.voyage:has(.junction){padding:0;max-width:none;background:#100f2f}
 .railList button[aria-pressed=true]{color:#131034;background:var(--accent)}
 .atlas .dest[data-guardian=voyage] .portrait{height:min(116cqh,88cqw)}
 .atlas .dest[data-guardian=voyage] .guardian h3{font-size:clamp(17px,min(2vw,3dvh),36px)}
-.atlas .story{position:absolute;top:22%;left:5%;right:5%;margin:auto;text-align:center;padding:.45em 1em;max-width:30em;font-size:clamp(14px,1.3vw,24px);border-radius:9px;border:1px solid #efcd89;background:#181235df;color:#fff6d4}
+.atlas .story{position:absolute;bottom:4%;right:3%;margin:auto;text-align:center;padding:.45em 1em;max-width:30em;font-size:clamp(14px,1.3vw,24px);border-radius:9px;border:1px solid #efcd89;background:#181235df;color:#fff6d4}
 @media(prefers-reduced-motion:no-preference){
  .quest[data-motion=true][data-effects="0"] .junctionRail path{animation:layTrack 1s ease-out both}
  .quest[data-motion=true][data-effects="0"] .junctionRail path:last-child{animation:railGlow 4s linear infinite}
@@ -78,3 +78,44 @@ main.journey.voyage:has(.junction){padding:0;max-width:none;background:#100f2f}
 @keyframes steam{from{opacity:.65}to{transform:translate(-5cqh,-50cqh) scale(2.8);opacity:0}}
 .junction .branch small,.railList button:not([aria-pressed=true]) small{color:#fff5cf;letter-spacing:.02em}
 .railList button[aria-pressed=true] small{color:#221644;letter-spacing:.02em}
+.junction .revisit{bottom:1.2%;left:74%;padding:.36em 1em}
+.junction .branch{border-radius:22px 5px;box-shadow:0 0 0 3px #451e30,0 0 0 5px #ffcb68,inset 0 0 0 4px #1a0f38,inset 0 0 0 5px #fbca61,0 6px 15px #230c37}
+.junction .branch:before{top:-.15em;border:3px ridge #ffef9f}
+.junction .branch:after{content:'✦';position:absolute;top:-.65em;left:50%;translate:-50% -17%;font-size:1.2em;color:#fff}
+.junction .branch span{display:block;margin-top:.18em}
+.railList button[aria-pressed=true]{background:linear-gradient(white,var(--accent));box-shadow:0 0 17px var(--accent)}
+.railList button[aria-pressed=true]:before{content:'◆';position:absolute;top:0;left:50%;translate:-50% -72%;color:white;text-shadow:0 0 3px black,0 0 10px var(--accent)}
+.railList{left:0;right:0;bottom:15%;justify-content:center}
+.railList button:only-child,.railList button:only-of-type{max-width:18em}
+.railList>b{left:3%;font-size:clamp(13px,1.3vw,22px)}
+.railList small{font-size:max(.76em,12px)}
+.lineMap[data-route="1"]:before{content:'';position:absolute;left:8%;width:84%;bottom:28%;height:9%;border-top:5px dotted #fff9b7;filter:drop-shadow(0 0 3px #fcad24);background:repeating-linear-gradient(90deg,#fff9b7 0 4px,transparent 4px 20%);background-position:center}
+.lineMap:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#14092284,transparent 24% 74%,#110b36bd)}
+.lineMap .railList{z-index:1}
+@media(max-width:1160px){
+ .atlas .story{bottom:4%;font-size:13px;max-width:65%;padding:.4em}
+}
+@media(max-width:700px){
+ .lineMap[data-route="1"]:before{display:none}
+ .lineMap[data-route="1"]{background-size:100% 65%;background-position:top;background-repeat:no-repeat;background-color:#150f35}
+ .lineMap .railList{gap:6px;padding:6px;bottom:17%}
+ .railList button:only-of-type{justify-self:center;width:70%}
+ .atlas .story{font-size:12px;bottom:2%;max-width:59%;padding:.4em}
+ .voyage .atlas .railList button{font-size:14px}
+ .terminal .switches{gap:4px;flex-wrap:wrap;justify-content:center}
+ .terminal .sign .switches button{font-size:13px;padding:7px 6px}
+ .terminal .waiting{min-height:145px}
+ .junction .branch{box-shadow:0 0 0 1px #451e30,0 0 0 2px #ffcb68,inset 0 0 0 2px #1a0f38,inset 0 0 0 3px #fbca61}
+ .junction .revisit{left:50%;bottom:4%}
+}
+@media(max-aspect-ratio:1/1){
+ .junction{background-size:100% auto;background-repeat:no-repeat;background-position:center 32%;background-color:#151136}
+ .junction:before{background:linear-gradient(#0a1036c7,transparent 45%,#0a092b9e),radial-gradient(#634392,#181643);mask:linear-gradient(black,transparent 22% 49%,black 73%)}
+ .junctionHead>div{white-space:nowrap;top:56px}
+ .junctionRail{display:none}
+ .junction .branchRow{inset:54% 5% 12%;display:flex;flex-direction:column;align-items:stretch;justify-content:space-evenly;translate:none}
+ .junction .branch{display:grid;grid-template-columns:1fr 1fr;align-items:center;justify-items:center;font-size:clamp(13px,2dvh,20px);padding:.36em}
+ .junction .branch b{font-size:1.4em;grid-column:1;grid-row:1/3}
+ .junction .branch span,.junction .branch small{font-size:.9em;grid-column:2}
+ .junction .revisit{left:50%;bottom:3%}
+}
