@@ -1,6 +1,6 @@
-import {jamo,rows} from './lesson.ts'
+import {shifted,jamo,rows} from './hangul.ts'
 
-const levels = ['全部','英字と位置','位置だけ','字母配列','配列なし','自力で']
+export const levels = ['全部','英字と位置','位置だけ','字母配列','配列なし','自力で']
 
 export function hints(level:number, temporary:boolean) {
   return {
@@ -32,12 +32,12 @@ export function HintBar({level,choose,temporary,toggle}:{
   </div>
 }
 
-export function Keyboard({target,guide}:{target:string,guide:Hints}) {
+export function Keyboard({target,guide,shift=false}:{target:string,guide:Hints,shift?:boolean}) {
   return <div aria-hidden="true" className={guide.letters?'':'hangul-only'}>
     {rows.map(row=>
       <div className="keys" key={row}>{[...row].map(k=>
         <kbd key={k} data-home={k==='F' || k==='J' || undefined} className={guide.highlight && target===k?'on':''}>
-          {guide.letters && k}<em lang="ko">{jamo[k]}</em>
+          {guide.letters && k}<em lang="ko">{shift && shifted[k] || jamo[k]}</em>
         </kbd>)}</div>)}
   </div>
 }

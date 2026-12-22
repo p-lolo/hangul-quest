@@ -1,0 +1,58 @@
+.modes,.choices,.toolbar,.launch,.score,.quick,.pick>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.modes button,.choices button,.pick button,.toolbar button,.quick button,.courses button{color:#265d4b;background:#ebf3e9;font-size:14px;padding:8px 14px;font-weight:650;border-radius:12px}
+.modes button{background:#ffffff90}
+.modes [aria-current],.choices [aria-pressed=true],.pick [aria-pressed=true],.quick button:last-child{background:#19654d;color:white}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.65;cursor:default}
+.setup h2{font-size:22px}
+.setup p,.launch,.choices{font-size:14px}
+.quick{margin:12px 0 16px;padding-bottom:16px;border-bottom:1px solid #d7e4d6}
+.quick button{background:#ffedb4;color:#614212}
+.choices{margin:9px 0}
+.choices b{min-width:78px}
+.choices select{border:1px solid #82ab98;border-radius:9px;padding:6px}
+.launch{margin-top:16px;justify-content:space-between}
+.launch button{font-weight:bold;font-size:16px}
+.pick{padding:6px;background:#f4f7f0;border-radius:16px}
+.pick>div{justify-content:center;margin:3px;font-size:13px}
+.pick button{padding:3px 12px;background:white;border:1px solid #ccdfd2}
+.pick button[aria-pressed]{font-size:18px;width:8%;padding:1px}
+.pick [aria-pressed=true]{box-shadow:inset 0 -3px #ffdc72}
+.courses,.results dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.courses>div{display:flex;border-radius:12px;background:#ebf3e9}
+.courses button:first-child{text-align:left;flex:1;padding:7px 12px}
+.courses span{display:block;font-size:15px;font-weight:500}
+.courses button+button{font-size:12px;padding:6px;color:#48655a}
+.toolbar b{flex:1;font-size:18px}
+.score{justify-content:space-between;background:#19654d;color:white;border-radius:14px;padding:10px 18px;margin:10px 0;font-size:15px}
+.round article{height:clamp(210px,31vh,310px)}
+.target{display:flex;align-items:center;justify-content:center;position:relative}
+.target h1{font-size:clamp(62px,12vh,110px)}
+.target>div{position:absolute;right:3%;display:grid;color:#527568;font-size:13px}
+.target span{font-size:29px}
+.sequence span{display:inline-block;padding:2px 12px;margin:2px;background:#edf3ea;border-radius:8px;font-weight:bold}
+.sequence [aria-current]{background:#ffdf80;text-decoration:underline}
+.results{text-align:center}
+.rate{color:#19654d}
+.rate strong{display:block;font-size:54px;line-height:1.1}
+.results dl{grid-template-columns:repeat(3,1fr);margin-bottom:18px}
+.results dl div{background:#ebf3e9;border-radius:15px;padding:14px;font-size:14px}
+.results dd{font-size:24px;font-weight:bold}
+.results p{overflow-wrap:anywhere}
+@media(max-width:700px){
+ header{flex-wrap:wrap}
+ .courses{grid-template-columns:1fr}
+ .target>div{position:static}
+ .target h1{font-size:14vw}
+ .pick>div{gap:2px}
+ .choices button,.modes button{font-size:12px;padding:7px}
+}
+@media(min-width:701px){
+ .quick button{padding:8px 9px;font-size:13px}
+}
+@media(min-width:701px) and (max-height:800px){
+ .choices{margin:6px 0}
+ .choices button{padding:6px 12px}
+ .quick{margin:7px 0;padding-bottom:9px}
+ .setup h2,.launch{margin:7px 0}
+}

@@ -2,9 +2,12 @@ import {toKeys} from './hangul.ts'
 export {rows,jamo} from './hangul.ts'
 
 export const fingers: Record<string,string> = {
+  Q:'左手の小指',W:'左手の薬指',E:'左手の中指',T:'左手の人差し指',Y:'右手の人差し指',
+  U:'右手の人差し指',I:'右手の中指',O:'右手の薬指',P:'右手の小指',
+  Z:'左手の小指',X:'左手の薬指',C:'左手の中指',V:'左手の人差し指',B:'左手の人差し指',
   K:'右手の中指', J:'右手の人差し指', H:'右手の人差し指',
   N:'右手の人差し指', L:'右手の薬指', M:'右手の人差し指',
-  R:'左手の人差し指', S:'左手の薬指', A:'左手の小指',
+  F:'左手の人差し指', R:'左手の人差し指', S:'左手の薬指', A:'左手の小指',
   D:'左手の中指', G:'左手の人差し指'
 }
 
@@ -41,6 +44,6 @@ export function play(s:State, code:string):State {
   return {...s,queue:review ? [...s.missed] : rest,offset:0,temporary:false,
     hits:s.hits+1,wrong:false,retry:s.retry || review}
 }
-export function accept(e:Partial<Pick<KeyboardEvent,'isComposing'|'keyCode'|'repeat'|'ctrlKey'|'altKey'|'metaKey'|'shiftKey'>>){
-  return !(e.isComposing || e.keyCode===229 || e.repeat || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey)
+export function accept(e:Partial<Pick<KeyboardEvent,'isComposing'|'keyCode'|'repeat'|'ctrlKey'|'altKey'|'metaKey'|'shiftKey'>>,allowShift=false){
+  return !(e.isComposing || e.keyCode===229 || e.repeat || e.ctrlKey || e.altKey || e.metaKey || (!allowShift && e.shiftKey))
 }

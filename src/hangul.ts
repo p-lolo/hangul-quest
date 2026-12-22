@@ -1,13 +1,14 @@
-const initials = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'
-const vowels = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'
-const finals = ' ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ'
+export const initials = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'
+export const vowels = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'
+export const finals = ' ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ'
 
 export const rows = ['QWERTYUIOP','ASDFGHJKL','ZXCVBNM']
 const letters = 'ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔㅁㄴㅇㄹㅎㅗㅓㅏㅣㅋㅌㅊㅍㅠㅜㅡ'
 export const jamo = Object.fromEntries([...rows.join('')].map((k,i)=>[k,letters[i]]))
+export const shifted:Record<string,string>={Q:'ㅃ',W:'ㅉ',E:'ㄸ',R:'ㄲ',T:'ㅆ',O:'ㅒ',P:'ㅖ'}
 const keys: Record<string,string> = {
   ...Object.fromEntries(Object.entries(jamo).map(([key,char])=>[char,key.toLowerCase()])),
-  ㄲ:'R', ㄸ:'E', ㅃ:'Q', ㅆ:'T', ㅉ:'W', ㅒ:'O', ㅖ:'P',
+  ...Object.fromEntries(Object.entries(shifted).map(([key,char])=>[char,key])),
   ㅘ:'hk', ㅙ:'ho', ㅚ:'hl', ㅝ:'nj', ㅞ:'np', ㅟ:'nl', ㅢ:'ml',
   ㄳ:'rt', ㄵ:'sw', ㄶ:'sg', ㄺ:'fr', ㄻ:'fa', ㄼ:'fq', ㄽ:'ft',
   ㄾ:'fx', ㄿ:'fv', ㅀ:'fg', ㅄ:'qt'
