@@ -10,12 +10,17 @@
 
 | ID | 段階 | P | 状態 | 根拠 | タイトル・概要 → 利用者への価値 | 受入条件・残件 | 依存 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| VY-01 | Voyage | P1 | In Progress | PO | 明洞発の分岐 → 順番を選べる | 旧15面、独立解放、戻る・再訪、全完走 | AS-05 |
-| VY-02 | Voyage | P1 | In Progress | PO | 8街40面 → 旅行中の会話を練習 | 320候補の入力、訳、物語、4場面をボスで復習 | AS-01 |
-| VY-03 | Voyage | P1 | In Progress | PO | 街と敵の専用絵 → 記憶を区別 | 8背景、32ポーズ、11記念絵と印、素材由来を開示 | VY-01 |
-| VY-04 | Voyage | P1 | In Progress | PO | 8曲と環境演出 → 街の変化を感じる | ループ、ボス変奏、停止・軽減、消音、音量検証 | VY-03, EN-02 |
-| VY-05 | Voyage | P1 | In Progress | PO | 旅のパスポート → 習った表現を読み返す | 5段階、初回報酬、既存記録、日付、復元と削除の分離 | VY-02, VY-03 |
-| VY-06 | Voyage | P1 | In Progress | PO | 進行と操作の試遊 → 安心して続ける | 165通り、3〜5周、単体版、CI、本人試遊 | VY-04, VY-05 |
+| V2-01 | Voyage II | P1 | In Progress | PO | 生活と地方を延伸 → 旧55面から継続 | 独立した解放、100面、記録保全 | VY-06 |
+| V2-02 | Voyage II | P1 | In Progress | PO | 新しい9街の旅行会話 → 場面で表現を覚える | 360候補と9復習戦、教材相互点検 | V2-01 |
+| V2-03 | Voyage II | P1 | In Progress | PO | 景色と音で街を聞き分ける | 2地図、9背景、36ポーズ、9曲と変奏 | V2-01 |
+| V2-04 | Voyage II | P1 | In Progress | PO | 絵と日記で復習する | 経路順の20印、既存日付・成績の保全 | V2-02, V2-03 |
+| V2-05 | Voyage II | P1 | In Progress | PO | 全行程を安心して遊べる | 300通り、3〜5周、単体版、CI、本人試遊 | V2-04 |
+| VY-01 | Voyage | P1 | Done | PO | 明洞発の分岐 → 順番を選べる | 旧15面、独立解放、戻る・再訪、全完走 | AS-05 |
+| VY-02 | Voyage | P1 | Done | PO | 8街40面 → 旅行中の会話を練習 | 320候補の入力、訳、物語、4場面をボスで復習 | AS-01 |
+| VY-03 | Voyage | P1 | Done | PO | 街と敵の専用絵 → 記憶を区別 | 8背景、32ポーズ、11記念絵と印、素材由来を開示 | VY-01 |
+| VY-04 | Voyage | P1 | Done | PO | 8曲と環境演出 → 街の変化を感じる | ループ、ボス変奏、停止・軽減、消音、音量検証 | VY-03, EN-02 |
+| VY-05 | Voyage | P1 | Done | PO | 旅のパスポート → 習った表現を読み返す | 5段階、初回報酬、既存記録、日付、復元と削除の分離 | VY-02, VY-03 |
+| VY-06 | Voyage | P1 | Done | PO | 進行と操作の試遊 → 安心して続ける | 165通り、3〜5周、単体版、CI、本人試遊 | VY-04, VY-05 |
 | AS-01 | Adventure Score | P1 | Done | #44 | 出発前の難易度選択 → 支援量を選ぶ | 初回 Normal、復元、選び直し、練習設定保持 | HQ-14 |
 | AS-02 | Adventure Score | P1 | Done | #44 | 音節採点 → 速さと正確さを両立 | 全受入例、誤打ごとに20%、停止時間除外、0点続行 | AS-01 |
 | AS-03 | Adventure Score | P1 | Done | #44 | 判定・ランク → 次の挑戦を決める | 残点、全境界、失点内訳、同率・別条件、星・王冠と必殺維持 | AS-02, EN-01, EN-02 |
@@ -29,7 +34,9 @@ HQ-39〜41 は [PO の指示](https://github.com/p-lolo/hangul-quest/blob/docs/q
 
 [Adventure Score 指示書](Hangul-Quest-Adventure-Score.md) で AS-01〜05 を承認し [#44](https://github.com/p-lolo/hangul-quest/pull/44) で統合。
 
-[Voyage 指示書](Hangul-Quest-Voyage.md) で VY-01〜06 を承認。本人試遊と統合まで In Progress。韓国生活・地方遠征の続きは評価待ちで未採用。
+[Voyage 指示書](Hangul-Quest-Voyage.md) で VY-01〜06 を承認。[#46](https://github.com/p-lolo/hangul-quest/pull/46) で統合。
+
+[Voyage II 指示書](Hangul-Quest-Voyage-II.md) と今回の本人依頼で生活・地方の後続9街を承認。本人試遊・統合まで In Progress。
 
 ## 既存計画と候補
 

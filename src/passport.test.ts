@@ -82,7 +82,7 @@ it('uses the best actual rate and distinguishes zero points from an unplayed dif
   expect(topStage(entries,10,'Normal')).toBeUndefined()
 })
 it('provides a Korean diary, translation and vocabulary in every city',()=>{
-  expect(diary).toHaveLength(11)
+  expect(diary).toHaveLength(20)
   for(const [city,[ko,ja,a,b]] of diary.entries()){
     const lines=route.slice(city*5,city*5+5).flatMap(s=>s.lines)
     expect(lines.some(line=>ko.includes(line.ko.replace(/[?!.]$/,'')))).toBe(true)
@@ -92,7 +92,7 @@ it('provides a Korean diary, translation and vocabulary in every city',()=>{
   }
 })
 
-it('round trips all 165 stage scores and preserves separate records, stamps and dates on learning reset',()=>{
+it('round trips all 300 stage scores and preserves separate records, stamps and dates on learning reset',()=>{
   store()
   const modes=['Easy','Normal','Hard'] as const
   const b=book.slice()
@@ -122,12 +122,12 @@ it('round trips all 165 stage scores and preserves separate records, stamps and 
   })))
   clearHistory()
   const backup=JSON.stringify({version:1,count:rows.length,entries:rows})
-  expect(importHistory(backup)).toBe(165)
+  expect(importHistory(backup)).toBe(300)
   const restore=exportHistory()
-  expect(previewHistory(restore)).toEqual({add:0,duplicates:165})
+  expect(previewHistory(restore)).toEqual({add:0,duplicates:300})
   expect(importHistory(restore)).toBe(0)
   const all=readHistory()
-  expect(all).toHaveLength(165)
+  expect(all).toHaveLength(300)
   for(const mode of modes){
     expect(topStage(all,10,mode)).toMatchObject({stage:50,rank:'SSS'})
     expect(topStage(all.filter(e=>e.stage===54),10,mode)).toMatchObject({stage:54,rank:'SSS'})

@@ -3,7 +3,7 @@ import type {Prompt} from './guided.ts'
 type Scene=[title:string,intro:string,ending:string,words:string,lines:string]
 
 // The four stops feed the boss review. Keep the exact same prompts and translations.
-function area(name:string,ko:string,enemy:string,intro:string,ending:string,scenes:[Scene,Scene,Scene,Scene]){
+export function area(name:string,ko:string,enemy:string,intro:string,ending:string,scenes:[Scene,Scene,Scene,Scene]){
   function prompts(source:string):Prompt[]{
     return source.split('|').map(pair=>{
       const [text,ja]=pair.split(':')

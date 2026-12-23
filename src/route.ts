@@ -1,9 +1,12 @@
 import {airport,phrases} from './travel.ts'
 import {vocabulary} from './vocabulary.ts'
-import {areas} from './voyageLessons.ts'
+import {lifeAreas} from './lifeLessons.ts'
+import {regionAreas} from './regionLessons.ts'
+import {areas as original} from './voyageLessons.ts'
 import {deck} from './questions.ts'
 import type {Course,Prompt} from './guided.ts'
 
+const areas=[...original,...lifeAreas,...regionAreas]
 export const cities=[
   {name:'仁川空港',ko:'인천공항',enemy:'ミミック'},
   {name:'ソウル駅',ko:'서울역',enemy:'改札ゴーレム'},

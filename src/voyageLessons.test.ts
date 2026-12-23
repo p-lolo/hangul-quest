@@ -12,8 +12,8 @@ afterEach(()=>{
 })
 
 it('keeps the original IDs and supplies four scenes plus a review in each new area',()=>{
-  expect(cities.map(c=>c.ko)).toEqual(['인천공항','서울역','명동','광장시장','성수','경복궁','홍대','강남','한강','편의점','수원'])
-  expect(route).toHaveLength(55)
+  expect(cities.map(c=>c.ko)).toEqual(['인천공항','서울역','명동','광장시장','성수','경복궁','홍대','강남','한강','편의점','수원','치킨집','호텔','노래방','지하철','대전','전주','경주','부산','제주도'])
+  expect(route).toHaveLength(100)
   expect([0,14,15,44,45,50,54].map(code)).toEqual(['1-1','3-5','4-1','9-5','10-1','11-1','11-5'])
   for(const [i,s] of route.entries()){
     if(i>=15){
@@ -72,7 +72,7 @@ it('rotates opening words and covers all four stops on every boss replay with fi
   }
 })
 
-it('types, scores and restores all 55 stages in all three difficulties',()=>{
+it('types, scores and restores all 100 stages in all three difficulties',()=>{
   // Isolate each stage to keep this test independent of the cost of a long journal.
   const store=new Map<string,string>()
   vi.stubGlobal('localStorage',{

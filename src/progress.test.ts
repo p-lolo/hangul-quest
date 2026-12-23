@@ -54,7 +54,7 @@ it('never loses crowns or unlocks and ends even when the last star comes from a 
   expect(earned(b,2)).toBe(10)
 })
 it('defines distinct playable pools, correct quotas and a fixed first course',()=>{
-  expect(route).toHaveLength(55)
+  expect(route).toHaveLength(100)
   expect(courseFor(0,true).items).toEqual(airport.items)
   route.forEach((s,i)=>{
     const pool=[...s.words,...s.lines]
