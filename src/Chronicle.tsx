@@ -154,6 +154,18 @@ function Room({door,close}:{door:Door,close:()=>void}){
     if(!practice)audio.change(6)
     if(panel)ref.current?.querySelector<HTMLButtonElement>('.panelBack')?.focus()
   },[panel,practice])
+  // A browser close request can become non-cancelable after successive Esc
+  // presses. Handle the key before it requests a native dialog dismissal.
+  useLayoutEffect(()=>{
+    function escape(e:KeyboardEvent){
+      if(e.key!=='Escape'||e.isComposing||document.querySelector('dialog[open]:not(.attic)'))return
+      e.preventDefault()
+      e.stopPropagation()
+      if(!e.repeat)back()
+    }
+    window.addEventListener('keydown',escape,true)
+    return ()=>window.removeEventListener('keydown',escape,true)
+  })
   function start(){
     const pool=route.flatMap((t,i)=>open(book,i)?[...t.words,...t.lines]:[])
     const picks=recommend(pool,new Tutor().profile.recall)

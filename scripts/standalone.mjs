@@ -19,7 +19,14 @@ if((css+js).includes('/hangul-quest/assets/'))throw Error('Unresolved assets')
 html=html.replace(/<link rel="stylesheet"[^>]+>/,'').replace(/<script [^>]+><\/script>/,()=>`<script type="module">
 const pictures=${JSON.stringify(data)}
 for(const key in pictures){
-  const encoded=pictures[key].split(",")[1]
+  // The voyage gallery has dozens of large sheets. Vite eagerly enumerates
+  // file names, but only materialize a blob when the URL is actually used.
+  const source=pictures[key]
+  pictures[key]={toString:()=>materialize(key,source)}
+}
+function materialize(key,source){
+  if(typeof pictures[key]==='string')return pictures[key]
+  const encoded=source.split(",")[1]
   let bytes
   if(Uint8Array.fromBase64)bytes=Uint8Array.fromBase64(encoded)
   else{
@@ -27,7 +34,7 @@ for(const key in pictures){
     bytes=new Uint8Array(raw.length)
     for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
   }
-  pictures[key]=URL.createObjectURL(new Blob([bytes],{type:key.endsWith('.webp')?'image/webp':'image/png'}))
+  return pictures[key]=URL.createObjectURL(new Blob([bytes],{type:key.endsWith('.webp')?'image/webp':'image/png'}))
 }
 const sheet=document.createElement('style')
 sheet.textContent=${JSON.stringify(css)}.replace(/PICTURE:([\\w-]+\\.(?:png|webp))/g,(_,name)=>pictures[name])

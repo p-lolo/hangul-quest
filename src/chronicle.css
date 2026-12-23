@@ -186,3 +186,12 @@ body:has(.attic[open]){overflow:hidden}
 }
 @keyframes ember{from{opacity:.45}to{opacity:.95}}
 @keyframes unlockRing{0%{scale:.12}74%{scale:1.11}}
+@media(max-width:540px){
+ .terminal .departures{grid-template-columns:1fr 1fr;display:grid;gap:6px}
+ .terminal .departures .pass{padding:8px 4px;min-height:108px;justify-content:center}
+ .terminal .pass strong{font-size:clamp(14px,4.4vw,18px);white-space:normal}
+ .terminal .pass span{font-size:12px}
+ .terminal .pass .stamps{display:none}
+ .terminal .departures>div{gap:6px}
+ .terminal .more{padding:6px 3px}
+}
