@@ -94,6 +94,8 @@ test('preview is isolated, all five slots survive reload, room proportions match
   await expect(page.locator('.moonSpell')).toHaveAttribute('data-fx',slots.fx)
   for(const key of 'gkddurn')await page.keyboard.press(key)
   await expect(page.locator('.moonCut')).toHaveAttribute('data-tech','csb-cut-04')
+  await expect(page.locator('.sky .passCard')).toBeHidden()
+  await expect(page.locator('.sky .passCard')).toBeVisible()
 })
 test('write failure never reveals a star prize or changes the wallet',async({page})=>{
   await seed(page)

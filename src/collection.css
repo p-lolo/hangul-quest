@@ -9,6 +9,7 @@
  0%{background-position:0 0}9%{background-position:50% 0}21%{background-position:100% 0}
  35%{background-position:0 100%}68%{background-position:50% 100%}84%{background-position:100% 100%}100%{visibility:hidden}
 }
+.sky:has(.moonCut) .passCard{visibility:hidden}
 .moonCut,.signatureSample{position:relative;width:100%;aspect-ratio:2.4;isolation:isolate;container-type:inline-size}
 .moonCut{position:absolute;bottom:0;left:3%;width:min(68cqw,236cqh);animation:arrival var(--time) ease-out both}
 .moonCut img,.signatureSample img{position:absolute;inset:0;height:100%;max-width:100%;filter:drop-shadow(0 0 .6cqw currentColor)}
