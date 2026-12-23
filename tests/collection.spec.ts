@@ -5,12 +5,12 @@ import {storage} from '../src/progress'
 
 const legacy={...fresh(),tickets:1,xp:79,solo:14,look:1,jewel:1,owned:[0,3],pin:[0],curated:true}
 const read=(page:Page)=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)!),growthKey)
-async function seed(page:Page,owned?:string[]){
+async function seed(page:Page,owned?:string[],tickets=1){
   await page.goto('./')
   await page.evaluate(({growthKey,storage,s})=>{
     localStorage.setItem(growthKey,JSON.stringify(s))
     localStorage.setItem(storage,JSON.stringify({version:1,best:s.collection?[]:[{right:7,total:7,crown:true}]}))
-  },{growthKey,storage,s:{...legacy,collection:owned?{owned,equipped:{}}:undefined}})
+  },{growthKey,storage,s:{...legacy,tickets,collection:owned?{owned,equipped:{}}:undefined}})
   await page.reload()
   await page.locator('.profile').click()
 }
@@ -42,14 +42,20 @@ test('legacy wallet → star draw → wear → room, battle and restart → clas
   expect((await read(page)).collection).toEqual({owned:['csb-wear-01'],equipped:{}})
 })
 test('last missing decoration reveals, can be placed and cannot spend again',async({page})=>{
-  await seed(page,prizes.filter(i=>i.id!=='csb-room-14').map(i=>i.id))
+  await seed(page,prizes.filter(i=>i.id!=='csb-room-14').map(i=>i.id),2)
   await page.locator('.spot6').click()
   await expect(page.locator('.starList>div').first()).toContainText('100.00%')
   await page.locator('.spinBar .jade').click()
   await button(page,'今すぐ飾る').click()
   await expect(page.locator('.canvas .furniture')).toHaveAttribute('data-room','csb-room-14')
   await page.locator('.spot6').click()
+  await expect(page.locator('.poolTabs button').first()).toHaveAttribute('aria-pressed','true')
+  await expect(page.locator('.spinBar .jade')).toBeVisible()
+  const stars=page.locator('.poolTabs button').last()
+  await expect(stars).toContainText('96/96')
+  await stars.click()
   await expect(page.locator('.spinBar')).toContainText('全種類')
+  expect((await read(page)).tickets).toBe(1)
   await expect(page.locator('.spinBar .jade')).toHaveCount(0)
   expect((await read(page)).collection.owned).toHaveLength(96)
 })
