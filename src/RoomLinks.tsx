@@ -62,8 +62,7 @@ export function Earnings({record}:{record:Receipt}){
   const s=useGrowth()
   const desk=useContext(AtDesk)
   const reward=receipts.get(record)
-  const entry=record.entry
-  const city=entry?.kind==='冒険'&&entry.stage!==null?Math.floor(entry.stage/5):undefined
+  const city=record.adventureStage===undefined?undefined:Math.floor(record.adventureStage/5)
   const played=useRef(false)
   useEffect(()=>{
     if(!reward?.up||played.current)return

@@ -195,3 +195,20 @@ body:has(.attic[open]){overflow:hidden}
  .terminal .departures>div{gap:6px}
  .terminal .more{padding:6px 3px}
 }
+.quest .battle .toolbar .earnings b{display:inline;width:auto;padding:0;text-align:inherit}
+.quest .battle .toolbar .earnings>span:not(.avatar){flex:1;min-width:0;text-align:left;line-height:1.36}
+@media(max-width:600px){
+ .quest .playing .battle[data-done=true][data-difficulty] .toolbar{row-gap:4px}
+ .quest .playing .console.battle[data-done=true][data-difficulty]{gap:6px;padding-top:4px}
+ .quest .battle .toolbar .earnings{gap:4px;padding:3px 0;font-size:13px}
+ .quest .battle .toolbar .earnings button{font-size:13px;padding:8px 5px}
+ .quest .playing .battle[data-done=true][data-difficulty] .trophy h2{font-size:19px}
+ .quest .playing .battle[data-done=true][data-difficulty] .trophy .gold{line-height:1.12;font-size:30px}
+ .quest .playing .battle[data-done=true][data-difficulty] .trophy .actions button{padding:7px;font-size:15px}
+ .quest .playing .battle[data-done=true][data-difficulty] .reflectionBand{padding:6px 8px;gap:4px}
+ .quest .playing .battle[data-done=true][data-difficulty] .resultScore{row-gap:1px;padding-block:3px}
+}
+@media(min-width:991px){
+ .quest .playing .console.battle[data-done=true]>.toolbar{width:min(98%,1580px)}
+ .quest .battle .toolbar .earnings{width:54%;max-width:850px}
+}

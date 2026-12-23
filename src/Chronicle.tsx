@@ -118,6 +118,7 @@ function Room({door,close}:{door:Door,close:()=>void}){
   const {open:settings,prefs}=useOptions()
   const lv=level(s.xp)
   const seen=news(s,book)
+  const acknowledged=useRef('')
   const [old]=useState(()=>audio.currentScene())
   const origin=useRef<HTMLElement|null>(null)
   function back(){
@@ -141,11 +142,15 @@ function Room({door,close}:{door:Door,close:()=>void}){
     return ()=>{dialog.close();clearInterval(t);audio.change(old)}
   },[old])
   useEffect(()=>{
+    // Two rooms can have different journey snapshots. Never acknowledge
+    // the same view again merely because the other tab changed its marker.
+    if(acknowledged.current===seen)return
+    acknowledged.current=seen
     if(s.seen!==seen)void edit(g=>{
       // The default layout follows the journey until the player first curates it.
       if(!g.curated){
-        g.pin=won.slice(-4)
-        g.shelf=visits.slice(-2)
+        g.pin=won.slice(-4).reverse()
+        g.shelf=visits.slice(-2).reverse()
       }
       g.seen=seen
     })

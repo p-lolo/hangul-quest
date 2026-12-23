@@ -31,7 +31,7 @@ export type Entry={
   recall:Segment|null
   score?:AdventureScore // 旧履歴と冒険以外は項目自体を持たない
 }
-export type Receipt={entry:Entry|null,saved:boolean,previousBest?:AdventureScore}
+export type Receipt={readonly adventureStage?:number,entry:Entry|null,saved:boolean,previousBest?:AdventureScore}
 
 // Each completion stores just one score. Derive the best from that same record so
 // removing history, importing a backup and completing in other tabs stay in sync.
@@ -230,6 +230,7 @@ type Setup={
   stage?:number,review?:boolean,ime?:boolean,minutes?:number
 }
 export class HistoryRun implements Receipt{
+  get adventureStage(){return this.base.kind==='冒険'?this.base.stage??undefined:undefined}
   entry:Entry|null=null
   saved=true
   previousBest?:AdventureScore
