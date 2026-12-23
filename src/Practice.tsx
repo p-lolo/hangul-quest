@@ -1,5 +1,6 @@
 import {material} from './academy/mastery.ts'
 import {useTracker} from './academy/useTracker.ts'
+import {Pronounce} from './resonance/Voice.tsx'
 import {HistoryRun} from './history.ts'
 import {useHistory} from './useHistory.ts'
 import {HistoryButton} from './Journal.tsx'
@@ -146,7 +147,7 @@ export function Practice({plan,controls,remember}:{plan:Plan,controls:Controls,r
   return <>
     <section className="round">
       <div className="toolbar">
-        <b>{plan.name}</b>{paused && <Controls/>}
+        <b>{plan.name}</b>{!paused&&level!==7&&dictionary.has(run.current)&&<Pronounce ko={run.current} correct={ime&&run.graded===true}/>}{paused && <Controls/>}
         <button onClick={()=>{run.pause(performance.now());if(run.finish)record.finish(tutor);refresh()}}>{paused?'▶ 再開':'Ⅱ 一時停止'}</button>
         <button onClick={()=>{run.stop(performance.now());record.reward(tutor)
           if(run.finish==='時間終了'||(!run.limit&&!count))record.finish(tutor)

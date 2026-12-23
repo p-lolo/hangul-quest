@@ -19,22 +19,6 @@ import type {Course} from './guided.ts'
 
 import {AtDesk,panels,places,news,Notice,Progress,Goals,type Door} from './RoomLinks.tsx'
 
-export function Residence(){
-  const [door,set]=useState<Door>()
-  const s=useGrowth()
-  useLayoutEffect(()=>{
-    function visit(e:Event){set(current=>current??(e as CustomEvent<Door>).detail)}
-    window.addEventListener('quest-room',visit)
-    return ()=>window.removeEventListener('quest-room',visit)
-  },[])
-  useLayoutEffect(()=>{document.documentElement.dataset.magic=String(Math.min(3,level(s.xp)))},[s])
-  if(!door)return null
-  return <Room door={door} close={()=>{
-    set(undefined)
-    requestAnimationFrame(()=>door.source.isConnected&&door.source.focus({preventScroll:true}))
-  }}/>
-}
-
 // Each crop is anchored on a landmark. Interior scenes use the corresponding route panorama.
 const vistas=[
   [0],[0],[0],[51],[23],[56],[49],[32],[64],[50],[52],[60],
@@ -62,7 +46,7 @@ function Trophies({book,s}:{book:RecordBook,s:Growth}){
       <b>✦ {titles[i]}</b>　{name} {Math.min(max,n)}/{max}
       <span>{n<max?'挑戦中':i===0?'初期':s.dates[i]??day??'獲得日不明'} {i===s.title?'・装着中':''}</span></button>)}</div>
 }
-function Room({door,close}:{door:Door,close:()=>void}){
+export default function Room({door,close}:{door:Door,close:()=>void}){
   const ref=useRef<HTMLDialogElement>(null)
   const [book]=useState(loadBook)
   const [panel,set]=useState(door.panel)

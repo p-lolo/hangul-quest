@@ -23,11 +23,11 @@ function subscribe(notify:()=>void){
   return ()=>reduced.removeEventListener('change',notify)
 }
 
-const companion=new URL('./airport/dokkaebi.png',import.meta.url).href
+const companion=new URL('./airport/dokkaebi.webp',import.meta.url).href
 const enemies=[
-  new URL('./airport/mimic.png',import.meta.url).href,
-  new URL('./airport/gate-golem.png',import.meta.url).href,
-  new URL('./airport/cosmetic-slime.png',import.meta.url).href,
+  new URL('./airport/mimic.webp',import.meta.url).href,
+  new URL('./airport/gate-golem.webp',import.meta.url).href,
+  new URL('./airport/cosmetic-slime.webp',import.meta.url).href,
   ...bosses.slice(3)
 ]
 const feetByCity=[
@@ -35,8 +35,8 @@ const feetByCity=[
   [[50,89],[45,88],[51,90],[47,90]],
   [[51,87],[43,87],[51,79],[45,81]]
 ]
-const magic=new URL('./airport/magic.png',import.meta.url).href
-const hero=new URL('./airport/hero.png',import.meta.url).href
+const magic=new URL('./airport/magic.webp',import.meta.url).href
+const hero=new URL('./airport/hero.webp',import.meta.url).href
 
 // 元画像のセル境界は比率で指定し、端数を保持する。
 function Frame({src,frame,cols=2,name,feet=[50,50],children}:{
