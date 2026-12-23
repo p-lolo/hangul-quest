@@ -30,7 +30,7 @@ def icon(i,im):
 def source(i,master,who,rule,compatible=None):
     i.update(source=master,target=who,compat=allwear if compatible is None else compatible,
              limit=rule,rights='原作・提供資料参照の新規生成画／分割・透過・合成。ゲーム用、第三者の権利は付与しない。',
-             qa='verify.py / 検査表を参照')
+             qa='検品済・本体未接続（検査表参照）')
 
 def clothes():
     still=[]
@@ -45,6 +45,14 @@ def clothes():
             i['mounts']={}
             if n in signature:
                 i['effect']=fx[signature[n]]['id']
+            if i['rarity']=='UR':
+                steps={
+                    0:[('idle',210),('jump',330),('attack',420)],
+                    6:[('attack',170),('idle',180),('jump',360),('attack',190)],
+                    10:[('jump',360),('idle',150),('attack',310),('jump',250)],
+                    17:[('idle',220),('attack',270),('jump',420),('idle',190)]
+                }
+                i['action']=steps[n]
             if n in cast:
                 i['cut']=cut[cast.index(n)]['id']
             for p,key in enumerate(poses):
@@ -124,16 +132,27 @@ def special():
         ink=['#ff96bb','#ffd66e','#fc89e2','#ffdc7f','#51f6ff','#9edaff'][n]
         pen=ImageDraw.Draw(path)
         for k in range(3):
-            y=[238,174,216,145,231,184][n]
-            mid=[-120,86,-81,100,55,-145][n]
+            y=[238,174,216,145,201,205][n]
+            mid=[-120,86,-81,100,55,-128][n]
             pen.line([(int(510+414*t),int(y-71*t+4*t*(1-t)*(mid+k*23))) for t in [v/120 for v in range(121)]],fill=ink,width=6-k*2)
+        # A small comet and a trail of sparks, clear of both face and type.
+        for j in range(13):
+            t=j/13
+            x=510+414*t
+            sy=y-71*t+4*t*(1-t)*mid
+            sy+=(-1)**j*(16+4*(j%3))
+            r=3+j%4
+            pen.polygon([(x,sy-r*2),(x+r/2,sy-r/2),(x+r*1.5,sy),(x+r/2,sy+r/2),(x,sy+r*2),(x-r/2,sy+r/2),(x-r*1.5,sy),(x-r/2,sy-r/2)],fill='#fff5cf')
+        x,sy=921,y-71
+        pen.polygon([(x,sy-25),(x+6,sy-5),(x+22,sy),(x+6,sy+5),(x,sy+25),(x-6,sy+5),(x-30,sy),(x-6,sy-5)],fill='#fff7da',outline=ink,width=2)
         tail=path.filter(ImageFilter.GaussianBlur(5))
         tail.alpha_composite(path)
         add(i,'trail',tail,[510,y],15)
         i['playMs']=[190,410,620,180]
     pearl=Image.open(ART/'pearl.png').convert('RGBA')
     add(wear[8],'portrait',place(fit(pearl,492,398),(512,400),256,400),[256,400],20)
-    wear[8]['illustration']='art/pearl.png'
+    wear[8]['illustration']='portrait'
+    wear[8]['portraitSource']='art/pearl.png'
 
 def publish():
     sheets=clothes()
@@ -143,7 +162,12 @@ def publish():
     scenes={}
     for name,path in [('attic',ROOT.parent/'src/chronicle/room.webp'),('mirror',ART/'mirror.png'),('study',ART/'desk.png')]:
         im=Image.open(path)
-        scenes[name]=save(im,name,89)
+        if name=='attic':
+            import shutil
+            shutil.copyfile(path,OUT/'attic.webp')
+            scenes[name]='attic.webp'
+        else:
+            scenes[name]=save(im,name,89)
     data=dict(version=1,items=sum(groups.values(),[]),sheets=sheets,scenes=scenes)
     content=json.dumps(data,ensure_ascii=False,indent=1)
     (OUT/'manifest.json').write_text(content+'\n')

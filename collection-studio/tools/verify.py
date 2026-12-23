@@ -93,5 +93,5 @@ print(len(hashes),'unique',len(paths),'files',sum(f.stat().st_size for f in OUT.
 for i in cut:
     for key in ('trail','portrait'):
         x,y,w,h=i['titleBox']
-        if fetch(i,key).crop((x,y,x+w,y+h)).getbbox(): print(i['id'],key,'overlap')
+        assert not fetch(i,key).crop((x,y,x+w,y+h)).getbbox(),(i['id'],key)
 

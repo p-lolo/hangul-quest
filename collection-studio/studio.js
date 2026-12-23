@@ -38,6 +38,7 @@ function div(cls,parent=actors){
 function after(delay,fn){timers.push(setTimeout(fn,delay))}
 function choose(i,scroll=false){
   current=i
+  if(mode!=='fit'&&tab!=='wear'&&tab!=='head')mode='fit'
   hidden=false
   special=false
   if(i.group in equip)equip[i.group]=i
@@ -61,7 +62,7 @@ function filter(){
   $('#count').textContent=visible.length+' 点'
   list.replaceChildren()
   for(const i of visible){
-    const b=button('',()=>choose(i),list,false)
+    const b=button('',()=>{choose(i);scene.scrollIntoView({block:'nearest',behavior:'instant'})},list,false)
     b.className='item'
     b.id=i.id
     b.title=i.name+'　'+i.id
@@ -81,6 +82,7 @@ function filter(){
   choose(visible.includes(equip[tab])?equip[tab]:visible[0],true)
 }
 function change(g){
+  if(g==='pet'||g==='fx')pose='stand'
   tab=g
   $('#title').textContent=groups[g]
   for(const b of $('nav').children)b.setAttribute('aria-pressed',b.dataset.group===g)
@@ -108,7 +110,8 @@ function effect(i){
 }
 function hero(){
   const {wear,pet,fx,head}=equip
-  if(fx)effect(fx)
+  const active=fx || (wear.effect && tab==='wear'?find(wear.effect):null)
+  if(active)effect(active)
   const el=div('sprite'+(pose==='stand'?'':' battle'))
   const [w,h]=wear.files[pose].size
   if(mode!=='fit')el.style.height=h*scale()+'px'
@@ -137,17 +140,18 @@ function furnish(){
   const [x,y,h]=current.slots[where]
   const obj=pic(current,'item',panel,'obj')
   Object.assign(obj.style,{left:x*100+'%',top:y*100+'%',height:h*100+'%'})
-  if(night)obj.style.filter+=' brightness(.88)'
+  if(night)obj.style.filter='drop-shadow(0 0 .6cqw #ffce7dab) drop-shadow(0 .5cqw .4cqw #21102280)'
 }
 function film(i){
   const panel=div('film')
+  const sparks=document.createElement('i')
+  sparks.style.backgroundImage='url("'+src(find(i.effect),'still')+'")'
+  panel.append(sparks)
   if(i.group==='wear'){
     const ill=pic(i,'portrait',panel)
     ill.style.width='53%'
+    if(!reduce.checked)sparks.animate([{opacity:0},{opacity:1}],700)
   }else{
-    const sparks=document.createElement('i')
-    sparks.style.backgroundImage='url("'+src(find(i.effect),'still')+'")'
-    panel.append(sparks)
     const beam=pic(i,'trail',panel,'layer beam')
     const portrait=pic(i,'portrait',panel)
     if(!reduce.checked){
@@ -192,6 +196,7 @@ function draw(){
     for(const [key,name] of Object.entries({stand:'立ち絵',idle:'待機',attack:'攻撃',jump:'跳躍'})){
       button(name,()=>{pose=key;draw()},actions,pose===key)
     }
+    if(tab==='wear'&&current.illustration)button(current.action?'専用動作':'戦闘動作',sequence,actions)
     button('相棒',()=>{equip.pet=equip.pet?null:lastPet; if(tab==='pet')hidden=!equip.pet;draw()},actions,!!equip.pet)
   }
   if(mode!=='fit'){
@@ -203,6 +208,15 @@ function draw(){
     actors.scrollTop=focus.offsetTop+focus.offsetHeight*(center[1]-(room?center[2]/2:0))-actors.clientHeight/2
   }
 }
+function sequence(){
+  const steps=equip.wear.action || [['idle',500],['attack',230],['jump',420]]
+  function show(n){
+    pose=n===steps.length?'stand':steps[n][0]
+    draw()
+    if(n<steps.length&&!reduce.checked)after(steps[n][1],()=>show(n+1))
+  }
+  show(0)
+}
 $('#play').onclick=()=>{
   scene.scrollIntoView({block:'nearest',behavior:'instant'})
   if(hidden){choose(current);return}
@@ -210,16 +224,13 @@ $('#play').onclick=()=>{
     if(current.slots.study)study=!study
     else night=!night
   }else if(tab==='pet'){
+    pose='stand'
     equip.wear=find(current.pair)
     equip.pet=current
   }else if(tab==='wear'&&current.illustration){
     special=true
   }else if(tab==='wear'||tab==='head'){
-    pose='idle'
-    draw()
-    if(!reduce.checked){
-      after(500,()=>{pose='attack';draw();after(230,()=>{pose='jump';draw();after(420,()=>{pose='stand';draw()})})})
-    }
+    sequence()
     return
   }
   draw()
