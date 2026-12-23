@@ -1,5 +1,12 @@
 # 한글 Quest
 
+## 試遊中の魔法学校
+
+駅の「魔法学校」から矢印と Enter で施設へ。Esc で一時停止・再開、終了後の Esc で準備に戻る。「習熟度」でキーを選び「このキーを特訓」から図書館へ進める。入門は半角英数で 나 を S → K。「もくもく学習」は従来の続き、学校の「もくもく自習室」にはコース選択と連続練習がある。IME の提出だけは韓国語入力。音は駅か学校でオンにし、施設曲は BGM「おまかせ」で確認。
+
+Node 24 で `npm run check`、`node scripts/standalone.mjs Mastery`、`node --experimental-transform-types scripts/mastery-preview.mjs` の順。リポジトリの親に通常版 Hangul-Quest-Mastery.html と一時試遊版 Hangul-Quest-Mastery-Trial.html を生成。試遊版は駅左下で初回・弱点・ゴーストを選ぶと再読込し、試遊中の練習内容はリセットされる。[検証記録](docs/academy/STATUS.md) を参照。
+
+
 開発を再開する方は [AGENTS.md](AGENTS.md) → [現在地と次の作業](docs/CURRENT_STATUS.md) から。
 
 ## Chronicle 試遊版

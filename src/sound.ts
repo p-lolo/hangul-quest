@@ -1,3 +1,4 @@
+import {cadence} from './academy/music.ts'
 import {defaults,type Options,type volumes} from './options.ts'
 
 import {Instruments} from './instruments.ts'
@@ -89,6 +90,18 @@ class Mixer{
     this.district=district
     if(this.active===2||this.active===3)this.sync()
   }
+  musicBeat(){
+    if(this.active!==13||this.ctx?.state!=='running')return
+    return (this.ctx.currentTime-this.next)*1000+(this.beat%4)*150
+  }
+  applause(){
+    if(!this.ctx||!this.instruments||!this.out||this.prefs.muted||document.hidden||!this.prefs.effectsVolume)return
+    const play=this.instruments.instrument('event',this.out.effectsVolume,this.ctx.currentTime)
+    for(let i=0;i<24;i++)play(60,i*.045+(i%3)*.013,.066,.09,'snare',undefined,Math.sin(i)*.7)
+  }
+  school(id:number,win=false){
+    if(this.ctx&&this.instruments&&this.out&&!this.prefs.muted&&!document.hidden&&this.prefs.effectsVolume)cadence(id,win,this.instruments.instrument("event",this.out.effectsVolume,this.ctx.currentTime))
+  }
   currentScene(){return this.scene}
   chime(tier:number){
     if(!this.ctx||!this.instruments||!this.out||this.prefs.muted||!this.prefs.master||!this.prefs.effectsVolume||document.hidden)return
@@ -127,7 +140,7 @@ class Mixer{
   private sync(preview=false){
     if(!this.ctx)return
     const {muted,bgm,music,master}=this.prefs
-    const song=!master||!music||muted||document.hidden||bgm===5?0:preview?(bgm||this.scene||1):this.scene&&(bgm||this.scene)
+    const song=!master||!music||muted||document.hidden||bgm===5?0:preview?(bgm||this.scene||1):this.scene===13?13:this.scene&&(bgm||this.scene)
     // A pinned legacy theme should not turn into a new district song.
     const city=bgm&&this.district>=3?0:this.district
     // On the results screen the fanfare continues in the key of the last track.

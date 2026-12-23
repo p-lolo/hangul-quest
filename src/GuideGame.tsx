@@ -1,3 +1,6 @@
+import {material} from './academy/mastery.ts'
+import {useTracker} from './academy/useTracker.ts'
+import {StudyBackdrop} from './academy/Weather.tsx'
 import {useContext} from 'react'
 import {AtDesk,Earnings} from './RoomLinks.tsx'
 import {useScore,ScoreBar,ResultScore} from './ScorePanel.tsx'
@@ -147,6 +150,7 @@ export function Play({course,start,level,choose,home,finish,report,city=0,return
   const score=useScore(adventure,level,run.part?.keys.trim().length??0,paused||done)
   const [hit,judge]=useState<(Verdict&{id:number})|null>(null)
   const {visible}=useOptions()
+  const tracker=useTracker(adventure?'冒険':'自習',paused||visible,done)
   useLayoutEffect(()=>{
     if(!hit)return
     const id=window.setTimeout(()=>judge(null),700)
@@ -176,7 +180,7 @@ export function Play({course,start,level,choose,home,finish,report,city=0,return
   useLayoutEffect(()=>{
     if(course.stage!==undefined)audio.city(Math.floor(course.stage/5))
   },[course.stage])
-  const scene=course.battle?((course.stage??0)%5===4?3:2):4
+  const scene=course.battle?((course.stage??0)%5===4?3:2):7
   useLayoutEffect(()=>{
     audio.change(paused||done?0:scene)
     if(done && run.hp===0 && course.battle){
@@ -204,6 +208,7 @@ export function Play({course,start,level,choose,home,finish,report,city=0,return
       e.preventDefault()
       const space=run.expected===' '
       const now=performance.now()
+      const expected=run.expected,part=run.part!,item=run.current
       const action=run.press(key)
       if(!action) return
       record.key(key,action!=='miss',action==='strike'||action==='finish')
@@ -212,6 +217,8 @@ export function Play({course,start,level,choose,home,finish,report,city=0,return
       const verdict=score&&completed&&!space?score.complete(now):null
       if(verdict)judge({...verdict,id:run.hits})
       if(score&&!run.done&&(completed||(space&&action==='spark')))score.begin(run.part?.keys.trim().length??0,now)
+      if(!adventure&&recall)tutor.tick(now)
+      tracker.press(expected,key,part.char,level,tutor.assistedHere,action!=='miss',now,material(item.ko),action==='strike'||action==='finish')
       tutor.attempt(action!=='miss',now,!adventure)
       if(action==='finish')record.finish(tutor,now,undefined,score?.result())
       if(!run.done && (action==='star'||action==='strike'||(space && action==='spark'))){
@@ -243,6 +250,7 @@ export function Play({course,start,level,choose,home,finish,report,city=0,return
   if(extra)return <Recommended course={extra} home={home}/>
   return <>
     {course.battle?<Airport run={run} effect={effect} power={power} cut={cut} hit={hit}/>:<Lounge city={city}/>}
+    {!done&&!course.battle&&<StudyBackdrop n={tutor.session.fixed.all.n+tutor.session.recall.all.n}/>}
     <section className={course.battle?"console battle":"console quiet"} data-done={done} data-paused={paused} data-difficulty={score?.result().difficulty}>
       <div className="toolbar">
         <b><span>{course.stage!==undefined?route[course.stage].name:course.battle?'空港バトル':course.review?'誤答復習':course.reasons?'おすすめ練習':'ガイド練習'}</span>　<span>{run.completed}{course.count?' / '+course.count:''} 問完了</span></b>
