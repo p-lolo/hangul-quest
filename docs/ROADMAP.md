@@ -1,5 +1,9 @@
 # ロードマップ
 
+## 2026-12-23　[統合と音声量産](Hangul-Quest-Integration.md)
+
+新機能の追加に先立ち、Collection統合後の回帰試験、音声量産経路の確立、統合PRの本人試遊を優先する。
+
 [初期計画](issues.md) と、その後に入った学習・旅行の増分を併記する。初期 D/E/F と 3-D/E/F は別の系列。起点は `d1ef8d5` の「母音 → 子音と音節 → IME → ローカル辞書 → 苦手なキーの復習」。日程は未設定。ID ごとの承認・優先度・依存は [BACKLOG](BACKLOG.md)、直近の再開地点は [CURRENT_STATUS](CURRENT_STATUS.md) で確認する。
 
 ## 現在までの学習・ゲーム開発
