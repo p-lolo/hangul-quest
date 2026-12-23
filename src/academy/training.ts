@@ -230,3 +230,6 @@ export class Training{
   }catch{this.unsaved=true}
  }
 }
+
+// Fixed sources only. Live weak-key selections reuse these entries.
+export const voiceSources={starter,compose,words:vocabulary,phrases,extra,fixed,writing,exam}

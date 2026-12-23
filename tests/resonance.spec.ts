@@ -16,3 +16,16 @@ test('speech settings migrate without MP3 startup requests or deck uploads',asyn
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('quest.options.v1')!))).toMatchObject({speed:3,master:68,muted:true})
  expect(voices).toEqual([])
 })
+
+test('chapel cannot score missing audio or replace another facility',async({page})=>{
+ await page.goto('./')
+ await page.locator('.schoolPass').click()
+ await page.locator('.gateLink').click()
+ await expect(page.locator('.earModes button').last()).toBeDisabled()
+ await expect(page.locator('.earGate .primary')).toHaveCount(0)
+ await page.keyboard.press('F8')
+ await page.keyboard.press('KeyQ')
+ await page.keyboard.press('Escape')
+ await expect(page.locator('.campus')).toBeVisible()
+ expect(await page.evaluate(()=>localStorage.getItem('quest.listening.v1'))).toBeNull()
+})

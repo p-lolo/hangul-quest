@@ -14,7 +14,7 @@ for(const {file} of released){
 for(const path of readdirSync('dist',{recursive:true,withFileTypes:true})){
   if(path.isDirectory())continue
   const image=path.parentPath==='dist/assets' && /^(nightAtlas|nightStages|folio|dokkaebi|magic|mimic|hero|cosmetic-slime|gate-golem)-[\w-]+\.webp$/.test(path.name)
-  const card=path.parentPath==='dist/assets' && /^(campus|desk|teacher|halls|stages|mirror|csb-(?:wear|head|room|pet|fx|cut)-[0-9]{2}-(?:stand|idle|attack|jump|icon|part|item|friend|motion|still|portrait|trail)|room|looks|costumes|fork|(?:view|boss|card|map)[0-9]+|trainLogo|[12]0[AB]|30[ABR])-[\w-]+\.webp$/.test(path.name)
+  const card=path.parentPath==='dist/assets' && /^(chapel|campus|desk|teacher|halls|stages|mirror|csb-(?:wear|head|room|pet|fx|cut)-[0-9]{2}-(?:stand|idle|attack|jump|icon|part|item|friend|motion|still|portrait|trail)|room|looks|costumes|fork|(?:view|boss|card|map)[0-9]+|trainLogo|[12]0[AB]|30[ABR])-[\w-]+\.webp$/.test(path.name)
   const font=path.parentPath==='dist/assets' && /^(Hangul|Rounded)-[\w-]+\.woff2$/.test(path.name)
   const voice=path.parentPath==='dist/voice'&&approved.has(path.name)
   if(!voice && !card && !font && !image && !(path.parentPath==='dist'&&path.name==='index.html'||path.parentPath==='dist/assets'&&/^[\w-]+\.(js|css)$/.test(path.name)))throw Error('Unexpected build asset')

@@ -1,3 +1,4 @@
+import {Pronounce} from '../resonance/Voice.tsx'
 import {useLayoutEffect,useReducer,useRef,useState} from 'react'
 import {Avatar,useGrowth} from '../Avatar.tsx'
 import {receipts,warning} from '../growth.ts'
@@ -107,6 +108,7 @@ export function Session(props:Props){
  {!id&&!g.done?<StudyBackdrop n={g.count}/>:<div className="hallPlate"/>}
  {g.done?<Result {...props}/>:<>
  <div className="academyBar"><h2>{icons[id]} {halls[id]}</h2><b>{label}</b>
+ {!g.paused&&id===0&&g.guide!==7&&<Pronounce ko={r.current.ko}/>}
  <button onClick={()=>update({muted:!prefs.muted})}>音 {prefs.muted?'なし':'あり'}</button>
  <button onClick={pause}>{g.paused?'再開':'一時停止'}</button>
  <button onClick={()=>{g.finish();redraw()}}>終了</button></div>
