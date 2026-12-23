@@ -48,7 +48,6 @@ main.journey.voyage:has(.junction){padding:0;max-width:none;background:#100f2f}
  .branch b{font-size:1.3em}
  .branch small{font-size:11px;display:block}
  .railList{display:grid;grid-template-columns:repeat(3,1fr);bottom:19%;gap:7px}
- .railList button:only-of-type{grid-column:1/-1}
  .voyage:has(.atlas)>header strong{display:none}
  .voyage:has(.atlas)>header button{padding:.5em .7em}
 }
@@ -84,22 +83,28 @@ main.journey.voyage:has(.junction){padding:0;max-width:none;background:#100f2f}
 .junction .branch:after{content:'✦';position:absolute;top:-.65em;left:50%;translate:-50% -17%;font-size:1.2em;color:#fff}
 .junction .branch span{display:block;margin-top:.18em}
 .railList button[aria-pressed=true]{background:linear-gradient(white,var(--accent));box-shadow:0 0 17px var(--accent)}
-.railList button[aria-pressed=true]:before{content:'◆';position:absolute;top:0;left:50%;translate:-50% -72%;color:white;text-shadow:0 0 3px black,0 0 10px var(--accent)}
-.railList{left:0;right:0;bottom:15%;justify-content:center}
-.railList button:only-child,.railList button:only-of-type{max-width:18em}
+
+.railList{left:0;right:0;justify-content:center}
 .railList>b{left:3%;font-size:clamp(13px,1.3vw,22px)}
 .railList small{font-size:max(.76em,12px)}
-.lineMap[data-route="2"]{--span:25%}.lineMap:before{content:'';position:absolute;left:8%;width:84%;bottom:28%;height:9%;border-top:5px dotted #fff9b7;filter:drop-shadow(0 0 3px #fcad24);background:repeating-linear-gradient(90deg,#fff9b7 0 4px,transparent 4px var(--span,20%));background-position:center}
 .lineMap:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#14092284,transparent 24% 74%,#110b36bd)}
 .lineMap .railList{z-index:1}
+.trackLights{display:none}
+@media(min-width:761px){
+ .lineMap .railList>b{bottom:auto;top:calc(-100% - 1.1em);left:2%;border-radius:7px;border:1px solid #ffd884}
+ .trackLights{display:flex;position:absolute;inset:-.5em 0 auto;height:1em;align-items:center;pointer-events:none}
+ .trackLights i{flex:1;position:relative}
+ .trackLights i:not(:last-child):before{content:'';position:absolute;left:50%;width:100%;height:6px;top:-3px;background:radial-gradient(circle,#fffcce 2px,transparent 3px) 0 center/13px 6px #80461a;box-shadow:0 0 0 1px #ffbd38,0 0 9px #f90}
+ .trackLights i:after{content:'';display:block;width:.66em;aspect-ratio:1;margin:auto;border-radius:50%;background:#433568;border:2px solid #ffcf74;position:relative}
+ .trackLights i[data-lit=true]:after{background:#ffffcf;box-shadow:0 0 9px #ffd023}
+ .trackLights i[data-selected=true]:after{border-radius:2px;scale:1.38;rotate:45deg;background:conic-gradient(#fff,var(--accent),#32184c,var(--accent),#fff);box-shadow:0 0 8px var(--accent)}
+}
 @media(max-width:1160px){
  .atlas .story{bottom:2%;font-size:12px;max-width:70%;padding:.4em}
 }
 @media(max-width:700px){
- .lineMap:before{display:none}
  .lineMap{background-size:100% 65%;background-position:top;background-repeat:no-repeat;background-color:#150f35}
  .lineMap .railList{gap:6px;padding:6px;bottom:17%}
- .railList button:only-of-type{justify-self:center;width:70%}
  .atlas .story{font-size:12px;bottom:2%;max-width:59%;padding:.4em}
  .voyage .atlas .railList button{font-size:14px}
  .terminal .switches{gap:4px;flex-wrap:wrap;justify-content:center}
@@ -124,7 +129,6 @@ main.journey.voyage:has(.junction){padding:0;max-width:none;background:#100f2f}
  .voyage .atlas .story{line-height:1.28}
  .quest .sky[data-local=true] .foeCard{max-width:36cqw}
 }
-.lineMap[data-route="2"]:before{left:10%;width:80%}
 .railList button[aria-current=step] small:before{content:'▶ ';color:#e89610}
 .banter{display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:.3em}
 .banter span{display:flex;align-items:center;white-space:nowrap}
@@ -155,4 +159,23 @@ main.journey.voyage:has(.junction){padding:0;max-width:none;background:#100f2f}
  .atlas .story{max-width:calc(100% - 147px);right:1%;padding:.25em}
  .story .banter span{white-space:normal}
  .story .banter span:before{flex-shrink:0}
+}
+.quest .sky[data-local=true] .flight .combo{left:46%;font-size:clamp(14px,min(10cqh,3.35cqw),52px)}
+@media(min-width:851px){
+ .quest .sky[data-local=true] .foeCard{font-size:clamp(12px,min(5.5cqh,1.34cqw),23px)}
+ .quest .sky[data-local=true] .foeCard b{font-size:clamp(13px,min(6.3cqh,1.52cqw),28px)}
+ .quest .sky[data-local=true] .medallion{width:min(17cqh,5cqw)}
+ .quest .sky[data-local=true] .passCard b{font-size:clamp(16px,min(8.1cqh,2.3cqw),31px)}
+ .quest .sky[data-local=true] .passCard small{font-size:clamp(11px,min(4.8cqh,1.35cqw),20px)}
+}
+@media(max-width:850px){
+ .quest .sky[data-local=true] .foeCard{max-width:38cqw}
+ .quest .sky[data-local=true] .foeCard b{word-break:keep-all}
+ .quest .sky[data-local=true] .passCard small{word-break:keep-all}
+}
+@media(max-width:600px){
+ .quest .playing .sky[data-local=true] .flight .combo{left:43%;font-size:3cqw}
+ .quest .sky[data-local=true] .foeCard{max-width:45cqw;padding-inline:1cqw}
+ .quest .sky[data-local=true] .foeCard b{font-size:clamp(10px,3.05cqw,13px);display:block;letter-spacing:-.045em}
+ .quest .playing .sky[data-local=true] .flight .passCard small{max-width:27cqw}
 }

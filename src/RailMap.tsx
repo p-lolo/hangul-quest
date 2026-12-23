@@ -58,9 +58,13 @@ export function Junction({book,choose,home,passport,focus}:{book:RecordBook,choo
 export function LineMap({book,line,city,select}:{book:RecordBook,line:number,city:number,select:(n:number)=>void}){
   const {stops,name}=lines[line]
   const target=Math.floor(resume(book,line)/5)
+  const finished=finishedLine(book,line)
   return <div className="lineMap" data-route={line} style={{backgroundImage:'url("'+maps[line]+'")'}}>
     <div className="railList" data-line={line} onKeyDown={e=>arrows(e,'button')}>
-      <b>{name}　／　{finishedLine(book,line)?'攻略済み':cities[target].name+'へ'}</b>
+      <b>{name}　／　{finished?'攻略済み・再訪':cities[target].name+'へ'}</b>
+      <div className="trackLights" aria-hidden="true">
+        {stops.map(c=><i key={c} data-lit={open(book,c*5)} data-selected={c===city}/>)}
+      </div>
       {stops.map(c=><button key={c} aria-current={c===target?'step':undefined} aria-pressed={c===city} onClick={()=>select(c)}>
         <span>{cities[c].name}</span>
         <small>{!open(book,c*5)?'未解放':book[c*5+4]?'★ '+earned(book,c)+'/15':book[c*5]?'挑戦中':souvenir(c,book).level?'訪問済':'未訪問'}</small>
