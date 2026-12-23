@@ -74,7 +74,7 @@ for row,i in enumerate(wear):
             x,y,d=i['mounts'][key]
             dx,dy,mw,mh=h['mount']
             part=fetch(h,'part')
-            ratio=min(d*mw/part.width,d*mh/part.height)
+            ratio=min(d*mw/part.width,d*mh/part.height,(y+d*dy-h['paddingTop'])/part.height)
             w,ht=round(part.width*ratio),round(part.height*ratio)
             left,top=round(x+dx*d-w/2),round(y+dy*d-ht)
             if min(left,top,im.width-left-w,im.height-top-ht)<0:
@@ -87,6 +87,7 @@ for row,i in enumerate(wear):
                 if not p: put(grid,combo,row*20+col,20,84,108)
 for f,im in [('pairs',grid),('battle',battle),('sample',sample)]:
     im.save(dest/(f+'.webp'),quality=90)
+assert not bounds, bounds[:5]
 print(len(bounds),'outside',bounds[:4])
 print(len(hashes),'unique',len(paths),'files',sum(f.stat().st_size for f in OUT.iterdir()),'bytes')
 for i in cut:

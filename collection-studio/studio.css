@@ -92,3 +92,7 @@ h3{font-size:17px}.identity{gap:6px;flex-wrap:wrap}#code{font-size:11px}p{font-s
 .controls{gap:6px}.controls button{min-width:32px;padding:5px;font-size:14px}#play{font-size:14px}
 #count{font-size:13px}
 }
+.inspect #actors{overflow:auto;display:flex;align-items:safe center;justify-content:safe center;padding:60px 8px 15px;scrollbar-color:#dfb56c #0d1031}
+#scene.inspect .sprite,.inspect .film,.inspect .roomPanel{position:relative;flex:none;bottom:auto}
+.inspect .aura,.inspect .pet{display:none}
+.lights{pointer-events:none}.lights button{pointer-events:auto}

@@ -9,6 +9,7 @@ const list=$('#list'), actors=$('#actors'), scene=$('#scene')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const reduce=$('#reduce')
 reduce.checked=reduced.matches
+let lastPet=all('pet')[0]
 const equip={wear:all('wear')[0],head:null,fx:null,pet:all('pet')[0]}
 let tab='wear', current=equip.wear, pose='stand', night=true, mode='fit', study=false
 let visible=[],timers=[], hidden=false, special=false
@@ -40,6 +41,7 @@ function choose(i,scroll=false){
   hidden=false
   special=false
   if(i.group in equip)equip[i.group]=i
+  if(tab==='pet')lastPet=i
   if(tab==='wear')pose='stand'
   if(tab==='room'&&!i.slots.study)study=false
   if(tab==='cut')equip.wear=find(i.compat[0])
@@ -109,14 +111,14 @@ function hero(){
   if(fx)effect(fx)
   const el=div('sprite'+(pose==='stand'?'':' battle'))
   const [w,h]=wear.files[pose].size
-  if(mode!=='fit')el.style.height=h*(mode==='zoom'?1.5:1)+'px'
+  if(mode!=='fit')el.style.height=h*scale()+'px'
   pic(wear,pose+'-body',el)
   pic(wear,pose+'-base',el)
   if(head){
     const [x,y,d]=wear.mounts[pose]
     const [dx,dy,mw,mh]=head.mount
     const [a,b]=head.files.part.size
-    const size=Math.min(d*mw/a,d*mh/b)
+    const size=Math.min(d*mw/a,d*mh/b,(y+dy*d-head.paddingTop)/b)
     const acc=pic(head,'part',el,'ornament')
     Object.assign(acc.style,{left:(x+dx*d-a*size/2)/w*100+'%',top:(y+dy*d-b*size)/h*100+'%',width:a*size/w*100+'%'})
   }
@@ -159,10 +161,12 @@ function film(i){
   title.textContent=i.name
   panel.append(title)
 }
+function scale(){return mode==='zoom'?1.5:1}
 function draw(){
   timers.forEach(clearTimeout)
   timers=[]
   actors.replaceChildren()
+  scene.classList.toggle('inspect',mode!=='fit')
   const room=tab==='room'
   const movie=(tab==='cut'&&!hidden)||special
   const actions=$('#actions')
@@ -174,6 +178,7 @@ function draw(){
   const stage=$('#stageMode')
   stage.hidden=true
   $('#zoom').textContent={fit:'1:1 実寸',real:'＋ 拡大',zoom:'全体表示'}[mode]
+  $('#remove').textContent=tab==='wear'?'初期衣装':'解除'
   $('#play').textContent=hidden?'もう一度表示':({wear:current.cut?'✦ 奥義を再生':current.illustration?'✦ 専用イラスト':'戦闘動作',head:'戦闘動作',pet:'ペアで試着',room:study?'部屋に置く':current.slots?.study?'机に置く':'昼夜を比較',fx:'✦ 魔法を再生',cut:'✦ 再生'})[tab]
   if(room){
     furnish()
@@ -187,11 +192,19 @@ function draw(){
     for(const [key,name] of Object.entries({stand:'立ち絵',idle:'待機',attack:'攻撃',jump:'跳躍'})){
       button(name,()=>{pose=key;draw()},actions,pose===key)
     }
-    button('相棒',()=>{equip.pet=equip.pet?null:all('pet')[0];draw()},actions,!!equip.pet)
+    button('相棒',()=>{equip.pet=equip.pet?null:lastPet; if(tab==='pet')hidden=!equip.pet;draw()},actions,!!equip.pet)
   }
-  if(room||movie)actors.firstChild.style.width=mode==='fit'?'100%':mode==='real'?(room?'1672px':'960px'):'145%'
+  if(mode!=='fit'){
+    const focus=actors.querySelector('.sprite,.film,.roomPanel')
+    const [w,h]=room?[1672,941]:movie?[960,400]:equip.wear.files[pose].size
+    Object.assign(focus.style,{width:w*scale()+'px',height:h*scale()+'px'})
+    const center=room?current.slots[study?'study':'attic']:[.5,.5]
+    actors.scrollLeft=focus.offsetLeft+focus.offsetWidth*center[0]-actors.clientWidth/2
+    actors.scrollTop=focus.offsetTop+focus.offsetHeight*(center[1]-(room?center[2]/2:0))-actors.clientHeight/2
+  }
 }
 $('#play').onclick=()=>{
+  scene.scrollIntoView({block:'nearest',behavior:'instant'})
   if(hidden){choose(current);return}
   if(tab==='room'){
     if(current.slots.study)study=!study
@@ -214,8 +227,7 @@ $('#play').onclick=()=>{
 $('#day').onclick=()=>{night=!night;draw()}
 $('#zoom').onclick=()=>{mode={fit:'real',real:'zoom',zoom:'fit'}[mode];draw()}
 $('#remove').onclick=()=>{
-  if(tab==='wear')change('wear')
-  if(tab==='wear')equip.wear=all('wear')[0]
+  if(tab==='wear'){equip.wear=all('wear')[0];change('wear');return}
   else if(tab in equip)equip[tab]=null
   hidden=true
   special=false
