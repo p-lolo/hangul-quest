@@ -33,7 +33,7 @@ main.journey.voyage:has(.junction){padding:0;max-width:none;background:#100f2f}
 .railList button[aria-pressed=true]{color:#131034;background:var(--accent)}
 .atlas .dest[data-guardian=voyage] .portrait{height:min(116cqh,88cqw)}
 .atlas .dest[data-guardian=voyage] .guardian h3{font-size:clamp(17px,min(2vw,3dvh),36px)}
-.atlas .story{position:absolute;bottom:4%;right:3%;margin:auto;text-align:center;padding:.45em 1em;max-width:30em;font-size:clamp(14px,1.3vw,24px);border-radius:9px;border:1px solid #efcd89;background:#181235df;color:#fff6d4}
+.atlas .story{position:absolute;bottom:4%;right:3%;margin:auto;text-align:center;padding:.45em 1em;max-width:73%;font-size:clamp(13px,1.16vw,22px);border-radius:9px;border:1px solid #efcd89;background:#181235df;color:#fff6d4}
 @media(prefers-reduced-motion:no-preference){
  .quest[data-motion=true][data-effects="0"] .junctionRail path{animation:layTrack 1s ease-out both}
  .quest[data-motion=true][data-effects="0"] .junctionRail path:last-child{animation:railGlow 4s linear infinite}
@@ -93,7 +93,7 @@ main.journey.voyage:has(.junction){padding:0;max-width:none;background:#100f2f}
 .lineMap:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#14092284,transparent 24% 74%,#110b36bd)}
 .lineMap .railList{z-index:1}
 @media(max-width:1160px){
- .atlas .story{bottom:4%;font-size:13px;max-width:65%;padding:.4em}
+ .atlas .story{bottom:2%;font-size:12px;max-width:70%;padding:.4em}
 }
 @media(max-width:700px){
  .lineMap:before{display:none}
@@ -147,3 +147,12 @@ main.journey.voyage:has(.junction){padding:0;max-width:none;background:#100f2f}
 @keyframes spotlight{from{transform:skew(-22deg);opacity:.3}to{transform:skew(22deg);opacity:.9}}
 @keyframes passTrain{0%,76%{transform:translateX(101%)}100%{transform:translateX(-101%)}}
 @keyframes glimmer{0%,100%{opacity:0}45%{opacity:.8;translate:4cqh -5cqh}}
+.lineMap .railList{bottom:max(16%,62px)}
+.atlas .story{bottom:2%;padding:.32em .5em;line-height:1.2;text-wrap:balance}
+.story .banter span:before{width:1.55em;height:1.55em}
+@media(max-width:760px){
+ .lineMap .railList{bottom:83px}
+ .atlas .story{max-width:calc(100% - 147px);right:1%;padding:.25em}
+ .story .banter span{white-space:normal}
+ .story .banter span:before{flex-shrink:0}
+}
