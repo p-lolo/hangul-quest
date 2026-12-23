@@ -1,4 +1,4 @@
-import {RoomButton} from './Chronicle.tsx'
+import {RoomButton} from './RoomLinks.tsx'
 import {souvenir} from './passport.ts'
 import {type KeyboardEvent} from 'react'
 import {lines,finishedLine,resume,open,earned,stars,allClear,type RecordBook} from './progress.ts'

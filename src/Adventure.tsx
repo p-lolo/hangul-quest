@@ -1,5 +1,5 @@
 import {localDay} from './trends.ts'
-import {RoomButton} from './Chronicle.tsx'
+import {RoomButton} from './RoomLinks.tsx'
 import {edit} from './growth.ts'
 import {Junction,Story} from './RailMap.tsx'
 import {audio} from './sound.ts'

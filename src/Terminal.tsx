@@ -1,4 +1,4 @@
-import {Board} from './Chronicle.tsx'
+import {Board} from './RoomLinks.tsx'
 import {Avatar} from './Avatar.tsx'
 import {Passport} from './Passport.tsx'
 import {useState} from 'react'

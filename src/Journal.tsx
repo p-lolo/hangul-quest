@@ -1,4 +1,4 @@
-import {Earnings} from './Chronicle.tsx'
+import {Earnings} from './RoomLinks.tsx'
 import {useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {createPortal} from 'react-dom'
 import {clearHistory,exportHistory,importHistory,previewHistory,readHistory,type Entry,type Receipt} from './history.ts'
@@ -307,7 +307,7 @@ export function Journal({close,practice,range}:Practice&{close:()=>void}){
 export function HistoryButton({record,practice,range}:Practice&{record?:Receipt}){
   const [open,show]=useState(false)
   return <>
-    {record&&<Earnings record={record}/>}
+    {record&&record.entry?.kind!=='冒険'&&<Earnings record={record}/>}
     <button className="logOpen" aria-haspopup="dialog" onClick={()=>show(true)}>学習記録</button>
     {record&&!record.saved&&<span role="status">今回の履歴は未保存です</span>}
     {open&&<Journal close={()=>show(false)} practice={practice} range={range}/>}

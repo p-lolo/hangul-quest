@@ -1,5 +1,3 @@
-import {Residence} from './Chronicle.tsx'
-import './chronicle.css'
 import {HistoryRun} from './history.ts'
 import {useHistory} from './useHistory.ts'
 import {HistoryButton} from './Journal.tsx'
@@ -27,6 +25,9 @@ import {Controls,OptionsProvider,useOptions} from './Options.tsx'
 import './options.css'
 import './book.css'
 import './outcome.css'
+import {Residence} from './Chronicle.tsx'
+import './chronicle.css'
+
 
 function Assembly({text,code,offset,letters}:{letters:boolean,text:string,code:string,offset:number}) {
   const {initial,open} = decompose(text)
