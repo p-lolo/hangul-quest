@@ -181,3 +181,5 @@ main.journey.voyage:has(.junction){padding:0;max-width:none;background:#100f2f}
 }
 .voyage .battle .toolbar b span{display:inline-block;max-width:100%}
 .voyage .battle .toolbar b span:first-child{overflow-wrap:anywhere}
+/* Reserve space above tall helmets and horns, keeping the feet anchored. */
+.quest .sky[data-voyage-ii=true]{--enemy:.92}
