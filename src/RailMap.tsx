@@ -1,9 +1,15 @@
 import {souvenir} from './passport.ts'
 import {type KeyboardEvent} from 'react'
 import {lines,finishedLine,resume,open,earned,stars,allClear,type RecordBook} from './progress.ts'
-import {cities,code} from './route.ts'
+import {cities,code,route} from './route.ts'
 import {hub,maps} from './scenery.ts'
 import './voyage.css'
+
+export function Story({text}:{text?:string}){
+  if(!text?.includes('｜'))return text
+  const [hero,friend]=text.split('｜')
+  return <span className="banter"><span>「{hero}」</span><span>「{friend}」</span></span>
+}
 
 export function arrows(e:KeyboardEvent<HTMLElement>,selector:string){
   if(!['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].includes(e.key))return
@@ -20,7 +26,7 @@ export function Junction({book,choose,home,passport,focus}:{book:RecordBook,choo
     onKeyDown={e=>arrows(e,'.branch')}>
     <div className="junctionHead">
       <button onClick={home}>ホームへ戻る</button>
-      <div><h1>明洞発　星の鉄道</h1><span>{allClear(book)?'全旅程クリア！':'旅程図　行き先を選ぼう'}　★ {book.reduce((n,b)=>n+stars(b),0)} / 165</span></div>
+      <div><h1>明洞発　星の鉄道</h1><span>{allClear(book)?'全旅程クリア！':'旅程図　行き先を選ぼう'}　★ {book.reduce((n,b)=>n+stars(b),0)} / {route.length*3}　王冠 {book.filter(b=>b?.crown).length}/{route.length}</span></div>
       <button aria-haspopup="dialog" onClick={passport}>旅のパスポート</button>
     </div>
     <svg className="junctionRail" aria-hidden="true" viewBox="0 0 1200 720" preserveAspectRatio="none">
@@ -55,7 +61,7 @@ export function LineMap({book,line,city,select}:{book:RecordBook,line:number,cit
   return <div className="lineMap" data-route={line} style={{backgroundImage:'url("'+maps[line]+'")'}}>
     <div className="railList" data-line={line} onKeyDown={e=>arrows(e,'button')}>
       <b>{name}　／　{finishedLine(book,line)?'攻略済み':cities[target].name+'へ'}</b>
-      {stops.map(c=><button key={c} aria-pressed={c===city} onClick={()=>select(c)}>
+      {stops.map(c=><button key={c} aria-current={c===target?'step':undefined} aria-pressed={c===city} onClick={()=>select(c)}>
         <span>{cities[c].name}</span>
         <small>{!open(book,c*5)?'未解放':book[c*5+4]?'★ '+earned(book,c)+'/15':book[c*5]?'挑戦中':souvenir(c,book).level?'訪問済':'未訪問'}</small>
       </button>)}

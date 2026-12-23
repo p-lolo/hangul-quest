@@ -1,4 +1,4 @@
-import {Junction} from './RailMap.tsx'
+import {Junction,Story} from './RailMap.tsx'
 import {audio} from './sound.ts'
 import {prepare} from './scenery.ts'
 import {visit,firstClear} from './passport.ts'
@@ -37,14 +37,14 @@ function Outcome({run,before,book,jump,review,map,reviewUnsaved}:{reviewUnsaved:
   return <div className="results trophy" aria-live="polite">
     {city<3 && i%5===4 && <Railway city={locationOf(book)} move={unlocked>=0}/>}
     <h2>{whole?'全旅程クリア！':finale?'第1章クリア！ 明洞から3つの旅へ':end?lines[line].name+' 攻略！':i===9?'改札を通過！':code(i)+'　'+route[i].name+' クリア！'}</h2>
-    {route[i].ending&&<div className="ending">{route[i].ending}</div>}
+    {route[i].ending&&<div className="ending"><Story text={route[i].ending}/></div>}
     {finale && <div className="souvenirs">{cities.slice(0,3).map(({name},n)=>
       <span key={name}>✓ {name}　★{earned(book,n)}/15</span>)}</div>}
     <div className="gold">{rating(stars(score))} {score.crown && '👑'} {gain>0 && <b>＋{gain} 星</b>}</div>
     <p className="accuracy"><span>初回打鍵正確率　今回 {percent(score)}</span>
       <span>自己ベスト {percent(best)} {rating(stars(best))}{best.crown && ' 👑'}</span></p>
     {complete && <div className="celebrate">✦ {cities[city].name} コンプリート　★15 / 15 ✦</div>}
-    {unlocked>=0&&route[unlocked].intro&&<div className="prologue">次の場面　{route[unlocked].intro}</div>}
+    {unlocked>=0&&route[unlocked].intro&&<div className="prologue">次の場面　<Story text={route[unlocked].intro}/></div>}
     {unlocked>=0?<p className="celebrate destination"><span>解放！</span> {cities[Math.floor(unlocked/5)].name}　{code(unlocked)} {route[unlocked].name}</p>:
       !complete && <p>{next.message}</p>}
     {reviewUnsaved&&<p role="status">直前の復習の履歴は未保存です。</p>}
@@ -125,7 +125,7 @@ export function Adventure({book,setBook,home,direct,hint,saved,airport}:{airport
       wait(true)
     }
     setBook(next,persist(next))
-    if(!cleared(book)&&cleared(next)||i%5===4&&open(next,i+1)&&!open(book,i+1))return 'unlock' as const
+    if(lines[lineOf(city)].stops.some(c=>open(next,c*5)&&!open(book,c*5))||!cleared(book)&&cleared(next))return 'unlock' as const
   }
   function returnToMap(){
     wait(false)

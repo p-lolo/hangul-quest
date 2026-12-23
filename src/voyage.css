@@ -89,15 +89,15 @@ main.journey.voyage:has(.junction){padding:0;max-width:none;background:#100f2f}
 .railList button:only-child,.railList button:only-of-type{max-width:18em}
 .railList>b{left:3%;font-size:clamp(13px,1.3vw,22px)}
 .railList small{font-size:max(.76em,12px)}
-.lineMap[data-route="1"]:before{content:'';position:absolute;left:8%;width:84%;bottom:28%;height:9%;border-top:5px dotted #fff9b7;filter:drop-shadow(0 0 3px #fcad24);background:repeating-linear-gradient(90deg,#fff9b7 0 4px,transparent 4px 20%);background-position:center}
+.lineMap[data-route="2"]{--span:25%}.lineMap:before{content:'';position:absolute;left:8%;width:84%;bottom:28%;height:9%;border-top:5px dotted #fff9b7;filter:drop-shadow(0 0 3px #fcad24);background:repeating-linear-gradient(90deg,#fff9b7 0 4px,transparent 4px var(--span,20%));background-position:center}
 .lineMap:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#14092284,transparent 24% 74%,#110b36bd)}
 .lineMap .railList{z-index:1}
 @media(max-width:1160px){
  .atlas .story{bottom:4%;font-size:13px;max-width:65%;padding:.4em}
 }
 @media(max-width:700px){
- .lineMap[data-route="1"]:before{display:none}
- .lineMap[data-route="1"]{background-size:100% 65%;background-position:top;background-repeat:no-repeat;background-color:#150f35}
+ .lineMap:before{display:none}
+ .lineMap{background-size:100% 65%;background-position:top;background-repeat:no-repeat;background-color:#150f35}
  .lineMap .railList{gap:6px;padding:6px;bottom:17%}
  .railList button:only-of-type{justify-self:center;width:70%}
  .atlas .story{font-size:12px;bottom:2%;max-width:59%;padding:.4em}
@@ -124,3 +124,26 @@ main.journey.voyage:has(.junction){padding:0;max-width:none;background:#100f2f}
  .voyage .atlas .story{line-height:1.28}
  .quest .sky[data-local=true] .foeCard{max-width:36cqw}
 }
+.lineMap[data-route="2"]:before{left:10%;width:80%}
+.railList button[aria-current=step] small:before{content:'▶ ';color:#e89610}
+.banter{display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:.3em}
+.banter span{display:flex;align-items:center;white-space:nowrap}
+.banter span:before{content:'';display:inline-block;background:#ffd6f2 url('./airport/hero.png') 2% 2%/325% auto;border-radius:50%;width:1.85em;height:1.85em;border:1px solid #df9551}
+.banter span+span:before{background:#98ffe0 url('./airport/dokkaebi.png') 0 0/200% auto}
+[data-city="11"] .weather i{animation:steam 3.2s ease-out infinite;filter:blur(4px);width:5cqh;height:12cqh;border-radius:50%;background:#ffe5b7}
+[data-city="12"] .weather i,[data-city="15"] .weather i{animation:steam 6s infinite;width:1cqh;height:1cqh;box-shadow:0 0 7px 4px gold;background:white}
+[data-city="12"] .weather i{bottom:28%;animation:glimmer 4s infinite}
+[data-city="13"] .weather i{bottom:0;width:8cqh;height:100%;background:linear-gradient(#f9c0ff96,#ffaff911);border-radius:0;clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);transform-origin:top;animation:spotlight calc(var(--beat)*4) ease-in-out infinite alternate}
+[data-city="13"] .weather i:nth-child(odd){background:linear-gradient(#94ffff94,#94ffff11);animation-direction:alternate-reverse}
+[data-city="14"] .weather i{display:none}
+[data-city="14"] .weather:before{content:'';position:absolute;inset:25% 0 34%;background:repeating-linear-gradient(90deg,#3f5383 0 1%,#fff9bcee 1% 4%,#243051 4% 5%);filter:blur(2px);animation:passTrain 8s linear infinite}
+[data-city="16"] .weather i{background:#ffbfc8;width:2.8cqh;height:3.8cqh;animation-duration:7s}
+[data-city="17"] .weather i{width:12cqh;height:1cqh;background:#ffec96;box-shadow:0 1px 6px gold;animation:glimmer 3s infinite;bottom:18%}
+[data-city="17"] .weather i:nth-child(odd){bottom:26%}
+[data-city="18"] .weather i{bottom:44%;width:50cqh;height:50cqh;background:repeating-conic-gradient(#ffb635 0deg 4deg,transparent 5deg 15deg);mask:radial-gradient(transparent 38%,#000 62%,transparent 68%);animation:flare 4s ease-out infinite}
+[data-city="18"] .weather i:nth-child(2){filter:hue-rotate(250deg)}
+[data-city="19"] .weather i{background:#bbd735;animation:seaWind 4s linear infinite}
+@keyframes seaWind{from{transform:translate(70cqw,-75cqh) rotate(-50deg)}to{transform:translate(-102cqw,-6cqh) rotate(380deg)}}
+@keyframes spotlight{from{transform:skew(-22deg);opacity:.3}to{transform:skew(22deg);opacity:.9}}
+@keyframes passTrain{0%,76%{transform:translateX(101%)}100%{transform:translateX(-101%)}}
+@keyframes glimmer{0%,100%{opacity:0}45%{opacity:.8;translate:4cqh -5cqh}}

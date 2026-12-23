@@ -28,7 +28,8 @@ test('legacy stamps, hidden souvenirs, keyboard zoom and an upgrade from another
   await expect(zoom).toBeHidden()
   await expect(dialog).toBeVisible()
   await page.keyboard.press('PageDown')
-  await dialog.locator('.stampGrid button').last().click()
+  await page.keyboard.press('PageDown')
+  await dialog.getByRole('button',{name:/水原/}).click()
   await expect(dialog.locator('.stampStats')).toContainText('未訪問')
   await expect(dialog.locator('.diaryPicture img,.diaryNote')).toHaveCount(0)
 

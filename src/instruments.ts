@@ -13,9 +13,22 @@ const harmonics={
   glow:[1,.49,.29,.198,.113,.076,.04,.02],
   pixel:[1,0,.333,0,.2,0,.143,0,.111,0,.091,0,.077],
   horn:[1,.69,.43,.28,.12,.066,.024],
+  trumpet:[1,.76,.64,.34,.14,.12,.04,.022],
+  guitar:[1,.32,.17,.065,.16,.031,.032,.021],
+  vibes:[1,.022,.011,.15,.019,.009,.006,.064],
+  duet:[1,.42,.11,.31,.072,.14,.056,.08,.038],
+  pulse:[1,.65,.078,.29,.04,.12,.21,.03,.14,.058],
+  silk:[1,.44,.18,.22,.075,.17,.057,.08,.11,.05,.024],
+  bamboo:[1,.27,.039,.025,.092,.012,.007],
+  surf:[1,.62,.42,.31,.225,.19,.16,.13,.09,.08,.05,.035],
+  fiddle:[1,.47,.42,.21,.16,.11,.084,.057,.043,.032],
   whistle:[1,.28,.072,.16,.021,.043,.009]
 }
 type Color=keyof typeof harmonics|'sine'|'noise'|'snare'|'cymbal'
+// Maximum attack in seconds. Busan's chord swells leave room for the kick.
+const swells:Partial<Record<Color,number>>={
+  fiddle:.032,bamboo:.027,surf:.14,duet:.02,trumpet:.02,flute:.02,horn:.02,glow:.055,drive:.02
+}
 export type Note=(pitch:number,after:number,length:number,level:number,color?:Color,endPitch?:number,pan?:number)=>void
 export type Group='music'|'event'|'key'|'card'
 type Voice={source:AudioScheduledSourceNode,env:GainNode,group:Group,at:number}
@@ -82,7 +95,19 @@ export class Instruments{
           source.frequency.exponentialRampToValueAtTime(f,at+.033)
           source.frequency.exponentialRampToValueAtTime(f*1.008,at+length*.56)
           source.frequency.exponentialRampToValueAtTime(f*.962,at+length)
-        }else if(color==='flute'||color==='horn'||color==='zither'){
+        }else if(color==='trumpet'){
+          const f=hz(pitch+shift)
+          source.frequency.setValueAtTime(f*.966,at)
+          source.frequency.exponentialRampToValueAtTime(f,at+.018)
+        }else if(color==='silk'){
+          const f=hz(pitch+shift)
+          source.frequency.setValueAtTime(f*1.037,at)
+          source.frequency.exponentialRampToValueAtTime(f,at+.04)
+          if(length>.48){
+            source.frequency.linearRampToValueAtTime(f*1.032,at+.16)
+            source.frequency.linearRampToValueAtTime(f,at+.29)
+          }
+        }else if(color==='flute'||color==='horn'||color==='zither'||color==='fiddle'||color==='bamboo'){
           const f=hz(pitch+shift)
           source.frequency.setValueAtTime(f*(color==='zither'?1.023:.981),at)
           source.frequency.exponentialRampToValueAtTime(f,at+.029)
@@ -103,8 +128,8 @@ export class Instruments{
       const gain=env.gain
       gain.value=0
       const peak=volume*level
-      const swell=color==='flute'||color==='horn'||color==='glow'||color==='drive'
-      const attack=percussion?.001:swell?Math.min(color==='glow'?.055:.02,length*.18):
+      const swell=swells[color]
+      const attack=percussion?.001:swell?Math.min(swell,length*(color==='surf'?.4:.18)):
         color==='whistle'?.022:color==='brass'?.018:color==='noise'?.001:.004
       gain.setValueAtTime(0,at)
       gain.linearRampToValueAtTime(peak,at+attack)
@@ -112,7 +137,7 @@ export class Instruments{
       else if(percussion)gain.exponentialRampToValueAtTime(peak*.31,at+length*.38)
       else if(swell)gain.linearRampToValueAtTime(peak*.64,at+length*.61)
       else if(length>.13 && color!=='noise')
-        gain.exponentialRampToValueAtTime(peak*.55,at+length*(color==='pearl'||color==='tine'||color==='zither'?.13:.34))
+        gain.exponentialRampToValueAtTime(peak*.55,at+length*(color==='pearl'||color==='tine'||color==='zither'||color==='silk'?.13:.34))
       gain.exponentialRampToValueAtTime(.0001,at+length)
       const voice={source,env,group,at}
       this.voices.add(voice)

@@ -32,12 +32,32 @@ const marks=[
     <path d="M23 40h5m4 0h9"/></g>,
   <g><path fill="var(--ink1)" d="M8 49V29h6v6h6V24h24v11h6v-6h6v20Z"/>
     <path fill="var(--ink2)" d="M13 22q9 0 14-9h10q5 9 14 9l-5 4H18Z"/>
-    <path fill="var(--shine)" d="M25 49v-6a7 7 0 0 1 14 0v6Z"/><path d="M9 52h46M26 31h12M14 40h5m26 0h5M32 13V8h7l-4 3"/></g>
+    <path fill="var(--shine)" d="M25 49v-6a7 7 0 0 1 14 0v6Z"/><path d="M9 52h46M26 31h12M14 40h5m26 0h5M32 13V8h7l-4 3"/></g>,
+  <g><path d="M26 37 16 47q-9-3-7 4 0 5 6 3 4 7 8 1l-1-5 9-9"/>
+    <path fill="var(--ink1)" d="M22 36Q21 21 39 14C57 9 63 38 42 42L29 44Z"/><path d="M32 28q2-5 9-6m3 11 3-1M11 21l6 4m3-13 4 6"/></g>,
+  <g><path fill="var(--ink1)" d="M8 49h48M12 43a20 20 0 0 1 40 0Zm20-20v-6m-4 0h8"/><path d="M20 36q1-5 7-7"/>
+    <path fill="var(--ink2)" d="m46 10 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/></g>,
+  <g><path fill="var(--ink2)" d="m12 48 16-23 11 11-23 16Z"/><circle cx="39" cy="24" r="13" fill="var(--ink1)"/>
+    <path d="m31 15 17 17M16 53q3 7 13 0l8-6m-26-28 6 3m1-12 3 5m22 28 6-5v11q-8 5-6-1h5"/></g>,
+  <g><path fill="var(--ink1)" d="M10 50V31a22 22 0 0 1 44 0v19Z"/><path fill="var(--ink2)" d="M18 42V26q0-6 6-6h16q6 0 6 6v16Z"/>
+    <path d="M20 33h24M32 21v12M25 43l-7 12m21-12 7 12M23 49h18M24 38h2m12 0h2"/></g>,
+  <g><path fill="var(--ink1)" d="M7 46Q6 24 20 23q6-13 16-6 8-6 13 6 11 3 8 23l-9-6-10-2-11 1-11 4Z"/>
+    <path d="m19 24 6 14m11-21 1 21m11-15-4 15M11 51h42"/><path fill="var(--ink2)" d="M8 42q7-3 11-17l-3 18-9 3Z"/></g>,
+  <g><path fill="var(--ink1)" d="M8 30q24-26 48 0l-8 16H16Z"/><circle cx="32" cy="24" r="8" fill="var(--ink2)"/>
+    <path fill="var(--ink2)" d="M7 30h50Q50 56 32 51 14 55 7 30Z"/><path d="M19 51h26M14 36h36M34 17l12-9m-4 11 9-7"/></g>,
+  <g><path fill="var(--ink1)" d="M12 46 7 17l12 9 3-13 10 13 10-13 3 13 12-9-5 29Z"/>
+    <path d="M14 51h36M13 39h38M32 25V7m-7 6 7 5 7-5"/><path fill="var(--ink2)" d="m32 26 6 6-6 6-6-6Z"/></g>,
+  <g><path d="M7 39h50M16 43V19m32 24V19M8 33l8-10q16 23 32 0l8 10M24 32v7m16-7v7M9 50q5-6 11 0t11 0 11 0 11 0"/>
+    <path stroke="var(--ink1)" d="M32 8v5m0 8v5m-9-9h5m8 0h5m-16-7 3 3m8 8 3 3m-14 0 3-3m8-8 3-3"/></g>,
+  <g><path fill="var(--ink1)" d="M33 22C5 10 2 54 32 53 62 54 58 10 33 22Z"/>
+    <path fill="var(--ink2)" d="M33 21Q31 7 51 9q-3 13-18 12Z"/><path d="M26 25h12m-6 0-5-13M18 35l2-3m19 13 3-2m1-4h1"/></g>
 ]
 const ink=[
   ['#ec744d','#5ac7dc'],['#4aa597','#fcd271'],['#d86e94','#ffe17a'],['#ed7255','#f7bd4c'],
   ['#d78148','#f6d58d'],['#39aa93','#ef784d'],['#9b6fd4','#f7b444'],['#dd6dac','#5ce3d7'],
-  ['#ff9461','#3394b4'],['#ec6946','#ffd760'],['#b59bd4','#e8715a']
+  ['#ff9461','#3394b4'],['#ec6946','#ffd760'],['#b59bd4','#e8715a'],
+  ['#ef833c','#fbcc37'],['#9e76e4','#efa652'],['#ee72be','#59c7ef'],['#46abcf','#f4d774'],
+  ['#df8e42','#f6bd6d'],['#e25d42','#94cc75'],['#efb137','#44bdaf'],['#e877b3','#6d83e2'],['#fa912b','#63b16d']
 ]
 
 export function Stamp({city,level}:{city:number,level:number}){

@@ -1,3 +1,4 @@
+import {tempo} from './score.ts'
 import {bosses,panoramas} from './scenery.ts'
 import {grade,stars} from './progress.ts'
 import {Victory} from './Victory.tsx'
@@ -126,7 +127,7 @@ export function Airport({run,effect,power=0,cut,hit}:{hit?:(Verdict&{id:number})
       </div>
     </div>
     <div aria-hidden="true" className="arena">
-      {city>=3&&!still&&<div className="weather">{Array.from({length:city===8?3:16},(_,n)=>
+      {city>=3&&!still&&<div className="weather" style={{"--beat":60/tempo(stage%5===4?3:2,city)+"s"} as CSSProperties}>{Array.from({length:city===8||city===18?3:16},(_,n)=>
         <i key={n} style={{left:(n*43+12)%98+'%',animationDelay:-n*.43+'s'}}/>)}</div>}
       <div className="breeze"><i/><i/><i/><i/></div>
       {still && !adventure && !effect?.space && (effect?.action==='star'||effect?.action==='strike') &&

@@ -10,10 +10,10 @@ function render(song:number,city:number,level:number,bar=0){
   return notes
 }
 
-it('plays eight distinct district melodies and rhythms with valid notes over the whole loop',()=>{
-  expect(voyages).toHaveLength(8)
-  expect(new Set(voyages.map(t=>t.melody.join(''))).size).toBe(8)
-  expect(new Set(voyages.map(t=>t.bass)).size).toBe(8)
+it('plays seventeen distinct district melodies and rhythms with valid notes over the whole loop',()=>{
+  expect(voyages).toHaveLength(17)
+  expect(new Set(voyages.map(t=>t.melody.join(''))).size).toBe(17)
+  expect(new Set(voyages.map(t=>t.bass)).size).toBe(17)
   for(const [index,t] of voyages.entries()){
     const city=index+3
     expect(t.changes).toMatch(/^[1-6]{16}$/)
@@ -36,7 +36,7 @@ it('plays eight distinct district melodies and rhythms with valid notes over the
 })
 
 it('keeps percussion, counterpoint, boss and stamp cues audible without changing practice music',()=>{
-  for(let city=3;city<=10;city++){
+  for(let city=3;city<3+voyages.length;city++){
     const a=render(2,city,0),b=render(2,city,1),c=render(2,city,2)
     expect(b.filter(n=>n[4]==='cymbal').length).toBeGreaterThan(a.filter(n=>n[4]==='cymbal').length)
     expect(c.length).toBeGreaterThan(b.length)
@@ -47,4 +47,24 @@ it('keeps percussion, counterpoint, boss and stamp cues audible without changing
   signal((...args)=>notes.push(args),'stamp')
   expect(notes[0][1]).toBe(0)
   expect(notes.filter(n=>n[4]==='pearl').map(n=>n[0])).toEqual([74,81,86])
+})
+
+it('recalls Night Express at both entrances in Jeju, then develops a new answer',()=>{
+  function phrase(city:number,bar:number){
+    const melody:(number|undefined)[]=[]
+    for(let i=0;i<16;i++){
+      let onset:number|undefined
+      score(2,city,bar*16+i,0,(pitch,delay,_length,_level,color,_end,pan)=>{
+        if(!delay && !pan && (color==='lead'||color==='fiddle'))onset=pitch
+      })
+      melody.push(onset)
+    }
+    return melody
+  }
+  for(const entrance of [0,16]){
+    const motif=phrase(0,entrance)
+    expect(motif.filter(Boolean)).toHaveLength(6)
+    expect(phrase(19,entrance)).toEqual(motif)
+    expect(phrase(19,entrance+3)).not.toEqual(phrase(0,entrance+3))
+  }
 })
