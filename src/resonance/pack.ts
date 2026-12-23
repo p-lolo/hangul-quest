@@ -14,6 +14,7 @@ async function unpack(raw:ArrayBuffer){
    if(u(6)&9||start+len>raw.byteLength)throw Error()
    p=start+len
    if(!expected.some(([n])=>name==='references/'+n))continue
+   if(files.has(name.slice(11)))throw Error()
    const data=new Blob([raw.slice(start,p)])
    if(!method){files.set(name.slice(11),data);continue}
    if(method!==8||len>1400000)throw Error()
@@ -43,5 +44,5 @@ export async function openPack(input:File[]){
    return {key,blob:new Blob([bytes],{type:name.endsWith('.mp3')?'audio/mpeg':'audio/wav'})}
  }))
  return ready.map(({key,blob}):Clip=>({ko:lines[key][0],ja:lines[key][1],role:key==='lesson'?undefined:key,
-   file:URL.createObjectURL(blob),listening:true}))
+   trimDb:key==='lesson'?-6:0,file:URL.createObjectURL(blob),listening:true}))
 }

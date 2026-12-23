@@ -1,5 +1,8 @@
 # 한글 Quest
 
+## Resonance 試遊中
+設定から本人用の音声ZIPを選び、全消音を解除して教材・主人公・先生を試せます。参照音源を同梱せず、再読込で解除します。共鳴の聖堂は学校側の依存ブランチで検証中。[手順・配信条件](docs/resonance/README.md) ／ [検証記録](docs/resonance/QA.md)
+
 開発を再開する方は [AGENTS.md](AGENTS.md) → [現在地と次の作業](docs/CURRENT_STATUS.md) から。
 
 ## Chronicle 試遊版

@@ -12,6 +12,8 @@ export class AudioManager{
  private cache=new Map<string,Blob>()
  private clips=new Map(released.map(c=>[c.role??normalize(c.ko),c]))
  private playId=0
+ private deadline?:ReturnType<typeof setTimeout>
+ private owner?:symbol
  private prefs=defaults
  private active?:HTMLAudioElement
  private playing?:Clip
@@ -22,6 +24,10 @@ export class AudioManager{
  revision=0
  subscribe=(listener:()=>void)=>{this.listeners.add(listener);return ()=>{this.listeners.delete(listener)}}
  getRevision=()=>this.revision
+ get fraction(){
+   const a=this.active
+   return a&&a.duration>0?a.currentTime/a.duration:0
+ }
  get lessons(){return [...this.clips.values()].filter(c=>c.listening)}
  has(key:string){return this.clips.has(normalize(key))}
  install(clips:Clip[]){
@@ -40,7 +46,11 @@ export class AudioManager{
      else if(this.active)this.active.volume=v
    }
  }
- private volume(c:Clip){const p=this.prefs;return p.muted?0:p.master*(c.role?p.character:p.speech)/10000}
+ private volume(c:Clip){
+   const p=this.prefs
+   const gain=c.trimDb??0
+   return p.muted?0:Math.min(1,p.master*(c.role?p.character:p.speech)/10000*10**(gain/20))
+ }
  private load(url:string){
    const hit=this.cache.get(url)
    if(hit){this.cache.delete(url);this.cache.set(url,hit);return Promise.resolve(hit)}
@@ -74,6 +84,7 @@ export class AudioManager{
  }
  stop(state:Status='idle'){
    this.playId++
+   clearTimeout(this.deadline)
    if(this.active){
      this.active.onended=this.active.onerror=this.active.onplaying=null
      this.active.pause()
@@ -84,14 +95,17 @@ export class AudioManager{
    if(this.objectUrl)URL.revokeObjectURL(this.objectUrl)
    this.objectUrl=''
    this.playing=undefined
+   this.owner=undefined
    audio.duck(false)
    const callback=this.done
    this.done=undefined
    callback?.(state)
  }
+ stopFor(owner:symbol){if(this.owner===owner)this.stop()}
  leave(){this.stop();this.prepare([]);this.cache.clear()}
- speak(key:string,rate=1,notify:(state:Status)=>void=()=>{},automatic=false){
-   const clip=this.clips.get(normalize(key))
+ speak(key:string,rate=1,notify:(state:Status)=>void=()=>{},automatic=false,owner?:symbol,lesson=false){
+   const selected=this.clips.get(normalize(key))
+   const clip=selected&&lesson?{...selected,role:undefined}:selected
    if(!clip){notify('missing');return}
    if(!this.volume(clip)||document.hidden){notify('silent');return}
    if(clip.role&&automatic){
@@ -101,6 +115,7 @@ export class AudioManager{
    }
    this.stop()
    this.playing=clip
+   this.owner=owner
    this.done=notify
    notify('loading')
    const id=this.playId,url=source(clip)
@@ -113,7 +128,14 @@ export class AudioManager{
      player.src=this.objectUrl
      player.playbackRate=rate
      player.volume=this.volume(clip)
-     player.onplaying=()=>{if(id===this.playId){audio.duck(true);notify('playing')}}
+     this.deadline=setTimeout(fail,12000)
+     player.onplaying=()=>{
+       if(id!==this.playId)return
+       clearTimeout(this.deadline)
+       this.deadline=setTimeout(fail,35000)
+       audio.duck(true)
+       notify('playing')
+     }
      player.onerror=fail
      player.onended=()=>{if(id===this.playId)this.stop('complete')}
      return player.play()

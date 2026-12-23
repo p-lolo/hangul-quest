@@ -9,3 +9,6 @@
 button.pronounce,.console .toolbar button.pronounce{background:#251940;color:#ffebae;border:1px solid #dcb263;border-radius:9px;padding:5px 9px;font-size:clamp(11px,1.1vw,16px);white-space:nowrap}
 button.pronounce:disabled{opacity:.78;cursor:default}
 @media(max-width:720px){.toolbar .pronounce:disabled{display:none}}
+
+@media(max-width:960px){.playing>.voiceLine,.playing .voiceLine{top:9dvh}}
+@media(min-width:961px){.playing .battle .toolbar .pronounce{grid-column:1/-1}}

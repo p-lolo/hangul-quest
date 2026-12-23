@@ -20,4 +20,3 @@ export function Residence(){
     requestAnimationFrame(()=>door.source.isConnected&&door.source.focus({preventScroll:true}))
   }}/></Suspense>
 }
-

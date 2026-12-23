@@ -7,5 +7,5 @@ export const lines={
  encouragement:['괜찮아. 한 번 더 들어 보자.','大丈夫。もう一度聞いてみよう。']
 } as const
 export type Role=Exclude<keyof typeof lines,'lesson'>
-export type Clip={ko:string,ja:string,file:string,role?:Role,listening?:boolean}
+export type Clip={ko:string,ja:string,file:string,trimDb?:number,role?:Role,listening?:boolean}
 export const normalize=(s:string)=>s.normalize('NFC').trim().replace(/\s+/g,' ')
