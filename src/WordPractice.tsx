@@ -1,3 +1,4 @@
+import {Pronounce} from './resonance/Voice.tsx'
 import {HistoryRun} from './history.ts'
 import {useHistory} from './useHistory.ts'
 import {HistoryButton} from './Journal.tsx'
@@ -66,7 +67,7 @@ function Round({index,choose}:{index:number,choose:(i:number|null)=>void}) {
     </div>
     <progress aria-label="回答済み" value={count} max={total}/>
     <div className="practice">
-      <h1 lang="ko">{word.ko}</h1>
+      <h1 lang="ko">{word.ko}</h1><Pronounce ko={word.ko} correct={graded&&!!s.correct}/>
       <p>{word.ja}</p>
       <div className="keyline">
         {hint && [...word.ko].map((char,i)=><span key={i}>{char}　<b>{toKeys(char).toUpperCase().split('').join(' ')}</b></span>)}

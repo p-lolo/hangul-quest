@@ -1,14 +1,25 @@
 // Single-file preview, kept outside dist and the repository.
 import {readFileSync,writeFileSync, readdirSync} from 'node:fs'
-const read=name=>readFileSync('dist/'+name,'utf8')
+import {build} from 'vite'
+import {mkdtempSync,rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+let root='dist'
+if(readdirSync(root+'/assets').filter(n=>n.endsWith('.js')).length>1){
+  process.env.QUEST_SINGLE='1'
+  root=mkdtempSync(join(tmpdir(),'quest-bundle-'))
+  process.on('exit',()=>rmSync(root,{recursive:true,force:true}))
+  await build({build:{outDir:root},logLevel:'error'})
+}
+const read=name=>readFileSync(root+'/'+name,'utf8')
 let html=read('index.html')
-const dir=readdirSync('dist/assets')
+const dir=readdirSync(root+'/assets')
 const asset=ext=>read('assets/'+dir.find(x=>x.endsWith(ext)))
 let css=asset('.css'),js=asset('.js')
 const data={}
 for(const name of dir.filter(x=>/\.(png|webp|woff2)$/.test(x))){
   const type=name.endsWith('.woff2')?'font/woff2':name.endsWith('.webp')?'image/webp':'image/png'
-  const uri='data:'+type+';base64,'+readFileSync('dist/assets/'+name).toString('base64')
+  const uri='data:'+type+';base64,'+readFileSync(root+'/assets/'+name).toString('base64')
   const url='/hangul-quest/assets/'+name
   if(type==='font/woff2'){css=css.replaceAll(url,uri);continue}
   data[name]=uri

@@ -1,3 +1,4 @@
+import {Pronounce,Caption} from './resonance/Voice.tsx'
 import {useContext} from 'react'
 import {AtDesk,Earnings} from './RoomLinks.tsx'
 import {useScore,ScoreBar,ResultScore} from './ScorePanel.tsx'
@@ -243,11 +244,13 @@ export function Play({course,start,level,choose,home,finish,report,city=0,return
   if(extra)return <Recommended course={extra} home={home}/>
   return <>
     {course.battle?<Airport run={run} effect={effect} power={power} cut={cut} hit={hit}/>:<Lounge city={city}/>}
+    {course.battle&&(!done||!run.hp)&&<Caption role={done?'victory':cut?.tier===30&&!cut.charging?'spell':'opening'} paused={paused||visible}/>}
     <section className={course.battle?"console battle":"console quiet"} data-done={done} data-paused={paused} data-difficulty={score?.result().difficulty}>
       <div className="toolbar">
         <b><span>{course.stage!==undefined?route[course.stage].name:course.battle?'空港バトル':course.review?'誤答復習':course.reasons?'おすすめ練習':'ガイド練習'}</span>　<span>{run.completed}{course.count?' / '+course.count:''} 問完了</span></b>
         {done&&course.stage!==undefined&&<Earnings record={record}/>}
         {done&&passport&&<button aria-haspopup="dialog" onClick={passport}>旅のパスポート</button>}
+        {!done&&!paused&&level!==7&&<Pronounce ko={run.current.ko} battle={course.battle} next={course.battle?course.items.slice(run.completed+1,run.completed+3).map(q=>q.ko).join('|'):''}/>}
         {!done && <Controls/>}
         {done?<button onClick={home}>{report?'マップへ':desk?'勉強机に戻る':'ホームへ戻る'}</button>:<>
           <button onClick={()=>{judge(null);show(null);cast(0);setCut(value=>value?.charging?value:null);run.paused=!paused;refresh()}}>{paused?'再開':'一時停止'}</button>
