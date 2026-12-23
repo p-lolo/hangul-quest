@@ -3,6 +3,7 @@ import {split} from '../src/guided'
 import {airport} from '../src/travel'
 import {historyPrefix} from '../src/history'
 import {storage} from '../src/progress'
+import {growthKey} from '../src/growth'
 
 const click=(p:Page,name:string)=>p.getByRole('button',{name}).first().click()
 const entries=(p:Page)=>p.evaluate(prefix=>Object.keys(localStorage).filter(k=>k.startsWith(prefix))
@@ -57,6 +58,8 @@ test('backup preview, malformed file, cancel, reset, restore, duplicate, other t
   await click(page,'保存と復元')
   const before=await entries(page)
   const save=await page.evaluate(k=>localStorage.getItem(k),storage)
+  const growth=await page.evaluate(k=>localStorage.getItem(k),growthKey)
+  expect(growth).toBeTruthy()
   const download=page.waitForEvent('download')
   await click(page,'JSONを書き出す')
   const file=await (await download).path()
@@ -78,6 +81,7 @@ test('backup preview, malformed file, cancel, reset, restore, duplicate, other t
   await expect(page.locator('.journal')).toContainText('新規 1件')
   await click(page,'新規分を追加')
   await expect(tab.locator('.logTools')).toContainText('1回')
+  expect(await page.evaluate(k=>localStorage.getItem(k),growthKey)).toBe(growth)
   expect(await entries(page)).toEqual(before)
   await tab.close()
 })
