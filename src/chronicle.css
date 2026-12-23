@@ -164,3 +164,25 @@ body:has(.attic[open]){overflow:hidden}
  .terminal .titlemark div{font-size:12px;padding:3px 10px;margin:0}
  .terminal .departures{padding-bottom:10px}
 }
+/* Outline of the cherry sprig, pot and small plants on the window sill. */
+.attic .vase,.attic .windowGlow,.attic .lamplight{inset:0;pointer-events:none}
+.attic .vase{background:inherit;clip-path:polygon(39% 31%,42% 33%,44% 30%,47% 32%,47% 35%,45% 36%,44% 40%,44% 44%,47% 44%,47% 41%,50% 41%,50% 44%,52% 43%,52% 47%,39% 47%)}
+.attic .windowGlow{background:radial-gradient(ellipse 33% 65% at 52% 23%,#ffdea340,transparent);mix-blend-mode:screen}
+[data-night=true] .windowGlow{background:linear-gradient(135deg,#07032924,#0000 60%);mix-blend-mode:multiply}
+.attic .lamplight{background:radial-gradient(circle at 35.5% 13%,#ffde8499,transparent 4%),radial-gradient(circle at 77% 10%,#ffbd5b9c,transparent 6%),radial-gradient(circle at 92% 64%,#ffafd680,transparent 7%);mix-blend-mode:screen}
+.attic .prize .nova{width:min(79%,62dvh);opacity:.86}
+.prize[data-tier=UR] .nova{mask-image:radial-gradient(#000 20%,#0008 37%,transparent 70%);background:repeating-conic-gradient(#ff588c,#ffdc54,#4cf0ff,#9670ff,#ff588c 45deg)}
+.orbitRing{position:absolute;left:50%;top:34%;width:min(72%,43dvh);aspect-ratio:1;translate:-50% -50%;z-index:-1;border:2px solid var(--shine);box-shadow:0 0 15px var(--shine),inset 0 0 9px var(--shine);border-radius:50%;color:#fff5c6}
+.orbitRing:before{content:"";position:absolute;inset:6%;border:3px double currentColor;border-radius:50%}
+.orbitRing i{position:absolute;left:47%;top:0;height:100%;font: bold 2.5dvh serif;text-shadow:0 0 7px var(--shine)}
+.prize[data-tier=SR] .orbitRing:before{border-radius:0;rotate:45deg;inset:15%}
+.prize[data-tier=SSR] .orbitRing{border:5px double #ffdb5c}
+.prize[data-tier=UR] h3{color:#fff2af;text-shadow:-2px 1px #b02988,2px -1px #40949a}
+.chamber .prize h3{margin-top:1.35em;background:linear-gradient(90deg,transparent,#100929 25% 75%,transparent);position:relative}
+.attic .prize .rewardArt{filter:drop-shadow(0 3px 10px var(--shine))}
+@media(prefers-reduced-motion:no-preference){
+ .attic[data-animate=true] .lamplight{animation:ember 3.1s ease-in-out infinite alternate}
+ .attic[data-animate=true] .prize[data-skip=false] .orbitRing{animation:unlockRing .58s ease-out,glint 20s .58s linear infinite reverse}
+}
+@keyframes ember{from{opacity:.45}to{opacity:.95}}
+@keyframes unlockRing{0%{scale:.12}74%{scale:1.11}}

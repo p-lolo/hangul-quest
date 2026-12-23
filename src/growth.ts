@@ -13,7 +13,7 @@ export type Daily={n:number,solo:number,wins:number,goal:number}
 export type Growth={
   version:1,xp:number,solo:number,tickets:number,days:Record<string,Daily>,last:number,
   owned:number[],look:number,jewel:number,title:number,pin:number[],shelf:number[],
-  dates:Record<string,string>,seen:string
+  dates:Record<string,string>,seen:string,curated?:boolean
 }
 export const fresh=():Growth=>({version:1,xp:0,solo:0,tickets:0,days:{},last:0,owned:[],look:0,jewel:0,title:0,pin:[],shelf:[],dates:{},seen:''})
 const count=(a:number,max=1e9)=>Number.isSafeInteger(a)&&a>=0&&a<=max
@@ -25,7 +25,7 @@ export function decode(text:string|null):Growth{
   if(s.version!==1||!count(s.xp)||!count(s.solo,s.xp)||!count(s.tickets)||!count(s.last,19)||
     !list(s.owned,5)||!list(s.pin,19)||!list(s.shelf,19)||!count(s.look,3)||!count(s.jewel,3)||
     s.look&&!s.owned.includes(s.look+2)||s.jewel&&!s.owned.includes(s.jewel-1)||!count(s.title,titles.length-1)||
-    typeof s.seen!=='string'||s.dates?.constructor!==Object||!Object.values(s.dates).every(date)||
+    s.curated!==undefined&&typeof s.curated!=='boolean'||typeof s.seen!=='string'||s.dates?.constructor!==Object||!Object.values(s.dates).every(date)||
     s.days?.constructor!==Object||!Object.entries(s.days).every(([k,d])=>date(k)&&count(d.n)&&count(d.solo,d.n)&&count(d.wins)&&[12,25,50].includes(d.goal)))
     throw Error('保存形式を確認できません')
   return s

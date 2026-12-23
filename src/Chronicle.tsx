@@ -5,6 +5,7 @@ import {cities,route} from './route.ts'
 import {open,itinerary,loadBook,type RecordBook} from './progress.ts'
 import {postcards,maps,panoramas} from './scenery.ts'
 import {Stamp} from './Stamp.tsx'
+import {souvenir} from './passport.ts'
 import {Passport} from './Passport.tsx'
 import {Journal} from './Journal.tsx'
 import {useOptions} from './Options.tsx'
@@ -34,16 +35,16 @@ export function Residence(){
 
 // Each crop is anchored on a landmark. Interior scenes use the corresponding route panorama.
 const vistas=[
-  [0,25],[0,50],[0,90],[51],[23],[56],[49],[32],[64],[50],[52],[60],
+  [0],[0],[0],[51],[23],[56],[49],[32],[64],[50],[52],[60],
   [36],[51],[75],[48],[48],[58],[49],[37]
 ]
 const outdoor:Record<number,[number,number]>={4:[1,26],6:[1,68],12:[2,30],13:[2,51],15:[3,27]}
 function WindowView({city}:{city:number}){
-  const [x,y]=vistas[city]
+  const [x]=vistas[city]
   const area=outdoor[city]
   const style=city<3?{backgroundPosition:'center '+[2,50,99][city]+'%',backgroundSize:'auto 320%'}:
-    {backgroundImage:'url("'+(area?maps[area[0]]:panoramas[city])+'")',backgroundPosition:(area?area[1]:x)+'% '+(y??49)+'%',backgroundSize:area?'350% auto':'auto 100%'}
-  return <div className="glass" aria-label={cities[city].name+'の窓'} style={style}/>
+    {backgroundImage:'url("'+(area?maps[area[0]]:panoramas[city])+'")',backgroundPosition:(area?area[1]:x)+'% '+(area?22:50)+'%',backgroundSize:area?'350% auto':'auto 100%'}
+  return <><div className="glass" aria-label={cities[city].name+'の窓'} style={style}/><div className="vase"/><div className="windowGlow"/></>
 }
 
 function Wardrobe({s,close}:{s:Growth,close:()=>void}){
@@ -59,6 +60,7 @@ function Wardrobe({s,close}:{s:Growth,close:()=>void}){
 }
 function Lottery({s,close}:{s:Growth,close:()=>void}){
   const busy=useRef(false)
+  const {prefs}=useOptions()
   const [item,set]=useState(-1)
   const [skip,stop]=useState(false)
   async function spin(){
@@ -71,11 +73,13 @@ function Lottery({s,close}:{s:Growth,close:()=>void}){
     busy.current=false
   }
   if(item>=0)return <div className="prize" data-tier={tiers[item]} data-skip={skip}>
-    <div className="nova"/><div className="rewardArt"><Avatar look={item<3?s.look:item-2} jewel={item<3?item+1:s.jewel}/></div>
+    <div className="nova"/><div className="orbitRing" aria-hidden="true">
+      {Array.from({length:18},(_,i)=><i key={i} style={{rotate:(i*20)+'deg'}}>{i%3?'✦':'◇'}</i>)}
+    </div><div className="rewardArt"><Avatar look={item<3?s.look:item-2} jewel={item<3?item+1:s.jewel}/></div>
     <h3>{tiers[item]}　{prizes[item]}</h3>
     <button className="jade" onClick={async()=>{if(await edit(g=>{if(item<3)g.jewel=item+1;else g.look=item-2;return true}))close()}}>今すぐ装備</button>
     <button onClick={()=>{audio.stopPreview();set(-1)}}>あとで</button>
-    {!skip&&<button onClick={()=>{stop(true);audio.stopPreview()}}>演出スキップ</button>}
+    {!skip&&prefs.motion&&!prefs.effects&&<button onClick={()=>{stop(true);audio.stopPreview()}}>演出スキップ</button>}
   </div>
   const chance=odds(s)
   return <><h3>星のカプセル　／　切符 {s.tickets}枚</h3>
@@ -89,7 +93,7 @@ function Trophies({book,s}:{book:RecordBook,s:Growth}){
   const lv=level(s.xp)
   const items:[string,number,number,string?][]=[
     ['最初の称号',1,1],['レベル',lv,2],['自力で完成',s.solo,30],['レベル',lv,5],
-    ['街のボスを初撃破',places(book).filter(p=>p.won).length,1,places(book).flatMap(p=>p.clearDay?[p.clearDay]:[]).sort()[0]],
+    ['街のボスを初撃破',places(book).filter(p=>p.won).length,1,souvenir(0,book).clearDay],
     ['ステージクリア',earned,100]
   ]
   return <div className="sashes">{items.map(([name,n,max,day],i)=>
@@ -107,6 +111,8 @@ function Room({door,close}:{door:Door,close:()=>void}){
   const s=useGrowth()
   const [city]=useState(()=>door.city!==undefined&&open(book,door.city*5)?door.city:open(book,s.last*5)?s.last:0)
   const gifts=places(book)
+  const won=itinerary.filter(i=>gifts[i].won)
+  const visits=itinerary.filter(i=>gifts[i].level)
   const [hour,clock]=useState(()=>new Date().getHours())
   const night=hour<6||hour>=18
   const {open:settings,prefs}=useOptions()
@@ -135,7 +141,14 @@ function Room({door,close}:{door:Door,close:()=>void}){
     return ()=>{dialog.close();clearInterval(t);audio.change(old)}
   },[old])
   useEffect(()=>{
-    if(s.seen!==seen)void edit(g=>{g.seen=seen})
+    if(s.seen!==seen)void edit(g=>{
+      // The default layout follows the journey until the player first curates it.
+      if(!g.curated){
+        g.pin=won.slice(-4)
+        g.shelf=visits.slice(-2)
+      }
+      g.seen=seen
+    })
   },[s.seen,seen])
   useLayoutEffect(()=>{
     if(!practice)audio.change(6)
@@ -149,6 +162,7 @@ function Room({door,close}:{door:Door,close:()=>void}){
   }
   function decorate(id:number,kind:'pin'|'shelf'){
     void edit(g=>{
+      g.curated=true
       const list=g[kind]
       g[kind]=list.includes(id)?list.filter(c=>c!==id):[id,...list].slice(0,kind==='pin'?4:2)
     })
@@ -161,7 +175,7 @@ function Room({door,close}:{door:Door,close:()=>void}){
       <div className="light"/>
       <div className="pins">{s.pin.map(i=>gifts[i].won&&<img key={i} src={postcards[i]} alt={cities[i].name}/>)}</div>
       <div className="shelf">{s.shelf.map(i=>gifts[i].level>0&&<Stamp key={i} city={i} level={gifts[i].level}/>)}</div>
-      <div className="roomFriend"/><div className="roomHero"><Avatar/></div>
+      <div className="lamplight"/><div className="roomFriend"/><div className="roomHero"><Avatar/></div>
       <span className="welcomeHome">おかえり！</span>
       <div className="roomStatus plaque"><Progress s={s}/></div>
       <h2 className="plaque">✧　マイルーム　✧</h2>

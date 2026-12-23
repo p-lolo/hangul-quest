@@ -98,7 +98,14 @@ class Mixer{
       ring(n,i*.096,.39,.23,'pearl',undefined,i%2?.27:-.27)
       if(tier>=2)ring(n-12,i*.096,.29,.115,'tine')
     })
-    if(tier===3)[50,54,57,61].forEach(n=>ring(n,.86,1.1,.12,'reed'))
+    if(tier===3){
+      // A short 2-bar answer to the room melody, routed with the reward sound.
+      for(const n of [50,54,57,61])ring(n,.86,1.1,.11,'reed')
+      ;[81,78,74,76,78,85,83,81,86].forEach((n,i)=>{
+        ring(n,1.04+i*.158,i===8?.91:.24,.19,'tine',undefined,i%2?.32:-.32)
+        if(i%2===0)ring([45,43,40,45,50][i/2],1.04+i*.158,.44,.19,'bass')
+      })
+    }
   }
   change(scene:number){
     if(scene===1||scene===4){
