@@ -61,6 +61,16 @@ with sync_playwright() as pw:
         for j in range(1,5):
             click(f'#actions button:nth-child({j})')
             assert p.locator('.sprite img').first.evaluate('img=>img.decode().then(()=>img.naturalWidth)')==(384 if j==1 else 418)
+    for n in [1,7,11,18]:
+        choose('wear',n)
+        click('#actions button:nth-child(5)')
+        p.wait_for_timeout(1250)
+        assert '-stand-' in p.locator('.sprite img').first.get_attribute('src')
+        click('#play')
+        assert p.locator('.film strong').inner_text()
+    choose('wear',9)
+    click('#play')
+    assert 'fx-07' in p.locator('.film i').get_attribute('style')
     tab('head')
     for n in range(1,21):choose('head',n)
     click('#remove')
@@ -75,6 +85,12 @@ with sync_playwright() as pw:
         assert f'pet-{n:02}-' in p.locator('.pet').get_attribute('src')
         frames.append(image())
     sheet('friends',2,5,240,275,frames)
+    for group,selector,width in [('pet','.pet',320),('fx','.aura',512)]:
+        tab(group)
+        for ratio in (1,1.5):
+            click('#zoom')
+            assert p.locator(selector).evaluate('e=>e.clientWidth')==width*ratio
+        click('#stageMode')
     tab('room')
     frames=[]
     desk=[]
@@ -115,6 +131,11 @@ with sync_playwright() as pw:
             if group=='fx':assert '-still.webp' in p.locator('.aura').get_attribute('style')
             assert p.evaluate("document.querySelector('#actors').getAnimations({subtree:true}).length===0")
         p.emulate_media(reduced_motion='no-preference')
+    p.set_viewport_size({'width':390,'height':844})
+    for group in ['cut','fx']:
+        tab(group)
+        click('#play')
+        assert p.locator('#scene').bounding_box()['y']>=-1
     assert not errors,errors
     b.close()
 server.shutdown()

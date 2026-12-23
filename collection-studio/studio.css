@@ -102,3 +102,9 @@ h3{font-size:17px}.identity{gap:6px;flex-wrap:wrap}#code{font-size:11px}p{font-s
 .roomPanel:after{content:'';pointer-events:none;position:absolute;inset:0;box-shadow:inset 0 0 0 1px #ebcb81}
 .roomPanel .obj{filter:drop-shadow(0 0 .2cqw #fff2bd) drop-shadow(0 .5cqw .4cqw #21102280)}
 @media(min-width:951px) and (max-width:1270px){#actions button{font-size:13px;padding:7px}}
+#scene.inspect #actors .focusItem{display:block;position:relative;flex:none;inset:auto}
+#stageMode{font:600 13px Georgia;left:auto;right:5px;transform:none;border-radius:5px}
+#list:has(>.item){color:inherit}
+#scene.inspect #back{filter:brightness(.57)}
+#scene.inspect.day #back{filter:brightness(1.28)}
+@media(prefers-reduced-motion:reduce){button,select{transition:none}}

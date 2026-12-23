@@ -38,7 +38,7 @@ function div(cls,parent=actors){
 function after(delay,fn){timers.push(setTimeout(fn,delay))}
 function choose(i,scroll=false){
   current=i
-  if(mode!=='fit'&&tab!=='wear'&&tab!=='head')mode='fit'
+
   hidden=false
   special=false
   if(i.group in equip)equip[i.group]=i
@@ -77,6 +77,12 @@ function filter(){
   for(const b of document.querySelectorAll('.controls button'))b.disabled=!visible.length
   if(!visible.length){
     list.textContent='該当なし'
+    $('#code').textContent=$('#rank').textContent=''
+    $('#name').textContent='条件に合う素材はありません'
+    $('#design').textContent='系統またはレア度を変更してください'
+    actors.replaceChildren()
+    $('#actions').replaceChildren()
+    timers.forEach(clearTimeout)
     return
   }
   choose(visible.includes(equip[tab])?equip[tab]:visible[0],true)
@@ -106,7 +112,14 @@ function effect(i){
     })
     duration+=ms
   })
-  after(duration,()=>el.remove())
+  after(duration,()=>{
+    if(tab==='fx'&&mode!=='fit'){
+      el.style.backgroundImage='url("'+src(i,'still')+'")'
+      el.style.backgroundSize='contain'
+      el.style.backgroundPosition='center'
+      delete el.dataset.frame
+    }else el.remove()
+  })
 }
 function hero(){
   const {wear,pet,fx,head}=equip
@@ -167,6 +180,7 @@ function film(i){
 }
 function scale(){return mode==='zoom'?1.5:1}
 function draw(){
+  if(!visible.length)return
   timers.forEach(clearTimeout)
   timers=[]
   actors.replaceChildren()
@@ -176,11 +190,13 @@ function draw(){
   const actions=$('#actions')
   actions.replaceChildren()
   scene.classList.toggle('day',!night)
+  scene.setAttribute('aria-label',current.name+' '+current.id)
   scene.classList.toggle('room',room)
   $('#back').style.backgroundImage='url("'+path(studio.scenes[room?(study?'study':'attic'):'mirror'])+'")'
   $('#day').textContent=night?'☀ 昼':'☾ 夜'
-  const stage=$('#stageMode')
-  stage.hidden=true
+  const focusPart=mode!=='fit'&&!hidden&&['fx','pet'].includes(tab)
+  $('#stageMode').hidden=mode==='fit'
+  $('#stageMode').textContent=mode==='zoom'?'150%':'100%'
   $('#zoom').textContent={fit:'1:1 実寸',real:'＋ 拡大',zoom:'全体表示'}[mode]
   $('#remove').textContent=tab==='wear'?'初期衣装':'解除'
   $('#play').textContent=hidden?'もう一度表示':({wear:current.cut?'✦ 奥義を再生':current.illustration?'✦ 専用イラスト':'戦闘動作',head:'戦闘動作',pet:'ペアで試着',room:study?'部屋に置く':current.slots?.study?'机に置く':'昼夜を比較',fx:'✦ 魔法を再生',cut:'✦ 再生'})[tab]
@@ -199,10 +215,19 @@ function draw(){
     if(tab==='wear'&&current.illustration)button(current.action?'専用動作':'戦闘動作',sequence,actions)
     button('相棒',()=>{equip.pet=equip.pet?null:lastPet; if(tab==='pet')hidden=!equip.pet;draw()},actions,!!equip.pet)
   }
+  if(focusPart){
+    actors.querySelector('.sprite').remove()
+    if(tab==='pet'){
+      actors.querySelector('.aura')?.remove()
+    }else{
+      actors.querySelector('.pet')?.remove()
+    }
+  }
   if(mode!=='fit'){
-    const focus=actors.querySelector('.sprite,.film,.roomPanel')
-    const [w,h]=room?[1672,941]:movie?[960,400]:equip.wear.files[pose].size
+    const focus=actors.querySelector(focusPart?'.pet,.aura':'.sprite,.film,.roomPanel')
+    const [w,h]=focusPart?(tab==='pet'?[320,320]:[512,512]):room?[1672,941]:movie?[960,400]:equip.wear.files[pose].size
     Object.assign(focus.style,{width:w*scale()+'px',height:h*scale()+'px'})
+    focus.classList.add('focusItem')
     const center=room?current.slots[study?'study':'attic']:[.5,.5]
     actors.scrollLeft=focus.offsetLeft+focus.offsetWidth*center[0]-actors.clientWidth/2
     actors.scrollTop=focus.offsetTop+focus.offsetHeight*(center[1]-(room?center[2]/2:0))-actors.clientHeight/2
@@ -224,6 +249,7 @@ $('#play').onclick=()=>{
     if(current.slots.study)study=!study
     else night=!night
   }else if(tab==='pet'){
+    mode='fit'
     pose='stand'
     equip.wear=find(current.pair)
     equip.pet=current
@@ -235,6 +261,7 @@ $('#play').onclick=()=>{
   }
   draw()
 }
+$('#stageMode').onclick=()=>{mode='fit';draw()}
 $('#day').onclick=()=>{night=!night;draw()}
 $('#zoom').onclick=()=>{mode={fit:'real',real:'zoom',zoom:'fit'}[mode];draw()}
 $('#remove').onclick=()=>{
