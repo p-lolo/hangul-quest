@@ -13,7 +13,7 @@ export type Door={source:HTMLButtonElement,back:string,city?:number,panel?:Panel
 function enter(door:Door){window.dispatchEvent(new CustomEvent('quest-room',{detail:door}))}
 export const places=(book:RecordBook)=>cities.map((_,i)=>souvenir(i,book))
 export function news(s:Growth,book:RecordBook){
-  return [s.owned.length,level(s.xp),s.solo>=30,...places(book).map(x=>x.level)].join('.')
+  return [s.owned.length+(s.collection?.owned.length??0),level(s.xp),s.solo>=30,...places(book).map(x=>x.level)].join('.')
 }
 export function Notice(){
   const message=useSyncExternalStore(subscribe,warning)

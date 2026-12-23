@@ -1,3 +1,4 @@
+import {chances,validCollection,type Collection} from './collection.ts'
 import {localDay} from './trends.ts'
 
 export const growthKey='quest.chronicle.v1'
@@ -11,6 +12,7 @@ export const threshold=(lv:number)=>10*(lv-1)*(lv+6)
 
 export type Daily={n:number,solo:number,wins:number,goal:number}
 export type Growth={
+  collection?:Collection
   version:1,xp:number,solo:number,tickets:number,days:Record<string,Daily>,last:number,
   owned:number[],look:number,jewel:number,title:number,pin:number[],shelf:number[],
   dates:Record<string,string>,seen:string,curated?:boolean
@@ -22,7 +24,7 @@ const date=(s:string)=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&new Dat
 export function decode(text:string|null):Growth{
   if(text===null)return fresh()
   const s:Growth=JSON.parse(text)
-  if(s.version!==1||!count(s.xp)||!count(s.solo,s.xp)||!count(s.tickets)||!count(s.last,19)||
+  if(s.version!==1||(s.collection!==undefined&&!validCollection(s.collection))||!count(s.xp)||!count(s.solo,s.xp)||!count(s.tickets)||!count(s.last,19)||
     !list(s.owned,5)||!list(s.pin,19)||!list(s.shelf,19)||!count(s.look,3)||!count(s.jewel,3)||
     s.look&&!s.owned.includes(s.look+2)||s.jewel&&!s.owned.includes(s.jewel-1)||!count(s.title,titles.length-1)||
     s.curated!==undefined&&typeof s.curated!=='boolean'||typeof s.seen!=='string'||s.dates?.constructor!==Object||!Object.values(s.dates).every(date)||
@@ -67,11 +69,7 @@ export function credit(s:Growth,day:string,n:number,solo:number,win:boolean){
 }
 // Remove sold-out tiers before rolling. Split each tier's weight over its remaining items.
 export function odds(s:Growth){
-  const weights={R:55,SR:27,SSR:13,UR:5}
-  const values=tiers.map((tier,i)=>s.owned.includes(i)?0:
-    weights[tier]/tiers.filter((t,j)=>tier===t&&!s.owned.includes(j)).length)
-  const sum=values.reduce((a,b)=>a+b,0)
-  return values.map(v=>sum?v/sum:0)
+  return chances(tiers,i=>s.owned.includes(i))
 }
 export function draw(s:Growth,r:number){
   if(!s.tickets)return -1
