@@ -1,4 +1,4 @@
-import {AcademyLink} from './academy/Academy.tsx'
+import {AcademyLink} from './academy/AcademyLink.tsx'
 import {Pronounce} from './resonance/Voice.tsx'
 import {Earnings} from './RoomLinks.tsx'
 import {useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'

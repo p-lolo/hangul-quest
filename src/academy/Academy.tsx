@@ -1,6 +1,5 @@
 import {Student} from "./Weather.tsx"
-import {lazy,Suspense,useState,useLayoutEffect,useRef,type ReactNode} from 'react'
-import {createPortal} from 'react-dom'
+import {lazy,Suspense,useState,useLayoutEffect,useRef} from 'react'
 import {audio} from '../sound.ts'
 import {useOptions} from '../Options.tsx'
 import {categories,vocabulary} from '../vocabulary.ts'
@@ -11,14 +10,9 @@ import {Dashboard} from './Dashboard.tsx'
 import {Session} from './Session.tsx'
 
 const Chapel=lazy(()=>import('../resonance/Chapel.tsx'))
-type Entry='map'|'stats'|'study'|'weak'
-export function AcademyLink({entry='map',children,className}:{entry?:Entry,children:ReactNode,className?:string}){
- const [open,set]=useState(false)
- return <><button className={className} onClick={()=>set(true)} aria-haspopup="dialog">{children}</button>
- {open&&createPortal(<Academy entry={entry} exit={()=>set(false)}/>,document.body)}</>
-}
+export type Entry='map'|'stats'|'study'|'weak'
 const order=[5,7,6,1,0,2,3,4,8]
-function Academy({entry,exit}:{entry:Entry,exit:()=>void}){
+export function Academy({entry,exit}:{entry:Entry,exit:()=>void}){
  const [listen,open]=useState(false)
  const [id,pick]=useState(entry==='weak'?1:0)
  const [page,view]=useState(entry==='map'||entry==='stats'?entry:'intro')

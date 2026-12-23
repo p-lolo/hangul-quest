@@ -1,4 +1,4 @@
-import {AcademyLink} from './academy/Academy.tsx'
+import {AcademyLink} from './academy/AcademyLink.tsx'
 import {Board} from './RoomLinks.tsx'
 import {Avatar,Companion} from './Avatar.tsx'
 import {Passport} from './Passport.tsx'

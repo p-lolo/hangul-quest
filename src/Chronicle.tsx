@@ -1,4 +1,4 @@
-import {AcademyLink} from './academy/Academy.tsx'
+import {AcademyLink} from './academy/AcademyLink.tsx'
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {Wardrobe,Lottery} from './CollectionRoom.tsx'
 import {Avatar,useGrowth,Furniture,Companion} from './Avatar.tsx'

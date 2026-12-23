@@ -18,6 +18,7 @@ test.beforeEach(async({page})=>{
  await page.clock.install({time:new Date('2026-12-23T12:00:00Z')})
  await page.goto('./')
  await page.locator('.schoolPass').click()
+ await expect(school(page).locator(".campus [aria-pressed=true]")).toBeFocused()
  await page.clock.pauseAt(new Date('2026-12-23T12:01:00Z'))
 })
 test('keyboard-only map, active minute, retry and preserved selection',async({page:p})=>{
