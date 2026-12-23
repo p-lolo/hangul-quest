@@ -8,7 +8,7 @@
 .mapArt button{position:absolute;transform:translate(-50%,6%);background:#252750;border:2px solid white;box-shadow:0 3px 0 #1c204e80;font-size:clamp(11px,1.9cqw,18px);padding:.38em .85em;border-radius:14px;white-space:nowrap}
 .mapArt button[aria-pressed=true]{background:#ffdf7c;color:#322049;border-color:#673e30}
 .mapArt button span:last-child{display:block;font-size:.87em}
-.traveler{position:absolute;width:16cqw;aspect-ratio:1;bottom:85%;left:50%;transform:translateX(-50%);background:url(./airport/hero.png) 0 0/300% 200%}
+.traveler{position:absolute;width:16cqw;aspect-ratio:1;bottom:85%;left:50%;transform:translateX(-50%);background:url(./airport/hero.webp) 0 0/300% 200%}
 .legend{margin-top:16px;color:#355459;font-weight:600;font-size:14px;line-height:1.9}
 .voyage .dest{padding:18px}
 .dest h2{margin:4px 0;font-size:24px}
