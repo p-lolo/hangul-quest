@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星月の試着室 ｜ 한글 Quest</title>
+<link rel="stylesheet" href="studio.css">
+<main>
+<header>
+ <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M29 5a25 25 0 1 0 28 32A23 23 0 0 1 29 5M44 5l4 11 11 4-11 4-4 11-4-11-11-4 11-4Z"/></svg><div><small>한글 QUEST</small><h1>星月の試着室</h1></div></div>
+ <nav aria-label="分類"></nav>
+ <label class="motion"><input id="reduce" type="checkbox"> 動き軽減</label>
+</header>
+<div class="panes">
+ <section class="mirror">
+  <div id="scene">
+   <div id="back"></div>
+   <div id="actors"></div>
+   <div class="lights"><button id="day">☀ 昼</button><button id="zoom">＋ 拡大</button></div>
+   <button id="stageMode" hidden></button>
+  </div>
+  <div id="actions"></div>
+ </section>
+ <section class="shelf">
+  <div class="toolbar">
+   <h2 id="title"></h2><span id="count"></span>
+   <select aria-label="系統" id="series"></select>
+   <select aria-label="レア度" id="rarity"><option value="">全レア度</option><option>R</option><option>SR</option><option>SSR</option><option>UR</option></select>
+  </div>
+  <div id="list"></div>
+  <div class="detail">
+   <div class="identity" aria-live="polite"><span id="rank"></span><h3 id="name"></h3><small id="code"></small></div>
+   <p id="design"></p>
+   <div class="controls"><button id="prev" aria-label="前へ">❮</button><button id="remove">解除</button><button id="play">再生</button><button id="next" aria-label="次へ">❯</button></div>
+  </div>
+ </section>
+</div>
+</main>
+<script src="data.js"></script>
+<script src="studio.js"></script>
+</html>
