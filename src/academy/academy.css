@@ -237,3 +237,4 @@
  .academyHall:has(.campus){min-height:0}
  .campus+.faculty{position:relative;margin-top:-135px;width:86%}
 }
+.student .studyPet{position:absolute;right:0;top:12%;width:33%;aspect-ratio:1;filter:drop-shadow(0 2px 3px #241336)}

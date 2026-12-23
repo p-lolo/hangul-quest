@@ -7,7 +7,7 @@ import {useOptions} from '../Options.tsx'
 import {HintBar,hints,Keyboard} from '../Hints.tsx'
 import {physical,partial} from '../guided.ts'
 import {glyph} from '../questions.ts'
-import {StudyBackdrop} from './Weather.tsx'
+import {Student,StudyBackdrop} from './Weather.tsx'
 import {problem} from './mastery.ts'
 import {halls,icons,rank,ranks,type Training} from './training.ts'
 
@@ -31,7 +31,7 @@ function Result({g,retry,back}:Props){
  useGrowth()
  const xp=receipts.get(g),i=g.id
  const prev=g.previous.ghost.at(-1)
- return <div className="schoolPanel diploma"><i className="teacher"/><i className="student"/><div className="sealBurst">{g.official&&i===7?ranks[rank(g.axes)]:icons[i]}</div>
+ return <div className="schoolPanel diploma"><i className="teacher"/><Student/><div className="sealBurst">{g.official&&i===7?ranks[rank(g.axes)]:icons[i]}</div>
  {g.official&&<div aria-hidden="true" className="medalDust">{Array.from({length:16},(_,n)=><i key={n} style={{transform:'rotate('+n*22.5+'deg)'}}><span>{n%3?'✦':icons[i]}</span></i>)}</div>}
  <h2>{g.official?wins[i]:g.support&&i===5?'ヒント練習':'ここまでの練習'}　{g.official&&i===7&&ranks[rank(g.axes)]}</h2>
  {g.promoted&&<p>✦ 初昇級！　称号「{ranks[rank(g.axes)]}級魔法使い」獲得</p>}

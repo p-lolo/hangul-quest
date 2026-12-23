@@ -1,3 +1,4 @@
+import {Student} from "./Weather.tsx"
 import {lazy,Suspense,useState,useLayoutEffect,useRef,type ReactNode} from 'react'
 import {createPortal} from 'react-dom'
 import {audio} from '../sound.ts'
@@ -72,7 +73,7 @@ function Academy({entry,exit}:{entry:Entry,exit:()=>void}){
  <div className="faculty"><i className="teacher"/><div><span>校長先生　✦　{tip.msg}</span>
  <button onClick={()=>{choose(tip.k);select(0);visit(tip.id)}}>おすすめへ</button>
  <p>{goals[id]}</p><small>{times[id]}　{best===undefined?'初挑戦':'最高 '+best+(['文字','文字','打','連続','文字','文字','拍','文字','文字'][id])}　学校ランク {ranks[book.best]??'未受験'}</small></div>
- <button className="primary" onClick={()=>visit(id)}>{halls[id]} へ</button><i className="student"/></div>
+ <button className="primary" onClick={()=>visit(id)}>{halls[id]} へ</button><Student/></div>
  </>:page==='stats'?<Dashboard train={k=>{choose(k);visit(1)}}/>:
  <div className="hallIntro" data-hall={id}><div className="hallPlate"/>
  <div className="schoolPanel">
