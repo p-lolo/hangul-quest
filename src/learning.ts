@@ -193,6 +193,7 @@ export class Tutor {
       // Identify a previously missed/assisted jamo without retaining typed text.
       const prior=this.elements.find(e=>{
         const last=this.profile[this.mode][e.id]?.recent.at(-1)
+          ??this.profile[this.mode==='recall'?'fixed':'recall'][e.id]?.recent.at(-1)
         return last&&(last.help||!last.ok)
       })
       if(prior)this.breakthrough=prior.id

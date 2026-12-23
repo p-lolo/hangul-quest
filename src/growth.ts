@@ -26,12 +26,18 @@ export function decode(text:string|null):Growth{
     !list(s.owned,5)||!list(s.pin,19)||!list(s.shelf,19)||!count(s.look,3)||!count(s.jewel,3)||
     s.look&&!s.owned.includes(s.look+2)||s.jewel&&!s.owned.includes(s.jewel-1)||!count(s.title,titles.length-1)||
     s.curated!==undefined&&typeof s.curated!=='boolean'||typeof s.seen!=='string'||s.dates?.constructor!==Object||!Object.values(s.dates).every(date)||
-    s.days?.constructor!==Object||!Object.entries(s.days).every(([k,d])=>date(k)&&count(d.n)&&count(d.solo,d.n)&&count(d.wins)&&[12,25,50].includes(d.goal)))
+    s.days?.constructor!==Object||!Object.entries(s.days).every(([k,d])=>date(k)&&count(d.n)&&count(d.solo,d.n)&&count(d.wins)&&[5,6,12,25,50].includes(d.goal)))
     throw Error('保存形式を確認できません')
   return s
 }
 export function today(s:Growth,day=localDay()):Daily{
-  return s.days[day]??{n:0,solo:0,wins:0,goal:s.xp>=500?50:s.xp>=80?25:12}
+  if(s.days[day])return s.days[day]
+  // Practice days, not calendar streaks. The no-hint alternative must also
+  // fit a normal session (including a ten-question guided warm-up).
+  const recent=Object.keys(s.days).filter(k=>k<day).sort().slice(-7).map(k=>s.days[k].n).sort((a,b)=>a-b)
+  const n=recent[Math.floor(recent.length/2)]??10
+  const goal=n>=100?50:n>=50?25:n>=24?12:n>=12?6:5
+  return {n:0,solo:0,wins:0,goal}
 }
 export function missions({n,solo,wins,goal}:Daily){
   const target=Math.ceil(goal/5)

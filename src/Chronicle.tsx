@@ -192,7 +192,7 @@ function Room({door,close}:{door:Door,close:()=>void}){
         <div className="panelHead"><h2>✦ {panel}</h2><button className="panelBack" onClick={back}>部屋へ戻る ×</button></div>
         {panel==='メニュー'&&<div className="sashes">{panels.slice(0,-1).map(p=><button key={p} onClick={()=>set(p)}>{p}</button>)}<button onClick={settings}>設定</button></div>}
         {panel==='着せ替え'&&<Wardrobe s={s} close={back}/>}
-        {panel==='今日の旅'&&<><Goals s={s}/><p>端末の現地日付で更新。全達成の切符は自動で届きます。休んでも獲得品は残ります。</p><button onClick={()=>set('魔法書')}>成長を見る</button></>}
+        {panel==='今日の旅'&&<><Goals s={s}/><p>直近7練習日の文字数を参考に、端末の現地日付で更新。全達成の切符は自動で届きます。休んでも獲得品は残ります。</p><button onClick={()=>set('魔法書')}>成長を見る</button></>}
         {panel==='魔法書'&&<><Progress s={s}/><h3>合計 {s.xp} EXP　／　自力 {s.solo}文字</h3>
           <p>完成した文字ごとに1 EXP。初回にヒントなしで完成した音節には、さらに1 EXP。Lvが上がるたびに切符1枚。</p>
           <p>Lv.2　{lv>=2?'解放済':'あと '+(80-s.xp)+' EXP'}　翡翠の光跡</p>

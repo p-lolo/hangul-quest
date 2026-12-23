@@ -38,7 +38,7 @@ export function Goals({s}:{s:Growth}){
   const d=today(s,useDay())
   return <span className="dailyList"><b>✦ 今日の旅　{complete(d)?'達成！':'全達成で切符1枚'}</b>
     {missions(d).map(m=><span key={m.text} data-won={m.value===m.max}>{m.value===m.max?'✓':'◇'} {m.text}</span>)}
-    <span>完成 {d.n}　/　自力 {d.solo}　/　冒険 {d.wins}面</span></span>
+    <span>完成 {d.n}/{d.goal}　自力 {d.solo}/{Math.ceil(d.goal/5)}　冒険 {d.wins}面</span></span>
 }
 export function Board({book}:{book:RecordBook}){
   const s=useGrowth()
@@ -54,7 +54,7 @@ export function Board({book}:{book:RecordBook}){
 }
 export function RoomButton({city,back='冒険'}:{city?:number,back?:string}){
   const s=useGrowth()
-  const book=loadBook()
+  const [book]=useState(loadBook)
   return <button className="roomLink" aria-haspopup="dialog" onClick={e=>enter({source:e.currentTarget,back,city})}>マイルーム{s.seen!==news(s,book)&&' ✦'}</button>
 }
 export const AtDesk=createContext(false)
@@ -75,7 +75,7 @@ export function Earnings({record}:{record:Receipt}){
     <Avatar/>
     {reward?.xp?<span>自力 {reward.solo}文字　<b>+{reward.xp} EXP</b>　{reward.up?'LEVEL UP! ':''}Lv.{level(s.xp)}　次まで {threshold(level(s.xp)+1)-s.xp}
       {reward.tickets>0&&<b>　{reward.daily?'今日の旅 達成！ ':''}切符 +{reward.tickets}</b>}
-      {reward.example&&<span>　{reward.example} を今回は自力で完成！</span>}</span>:<span>Lv.{level(s.xp)}　次まで {threshold(level(s.xp)+1)-s.xp} EXP</span>}
+      {reward.example&&<span>　{reward.example}　前はヒント・打ち直しあり → 今回は自力！</span>}</span>:<span>Lv.{level(s.xp)}　次まで {threshold(level(s.xp)+1)-s.xp} EXP</span>}
     {!desk&&<RoomButton city={city} back="結果"/>}<Notice/>
   </div>
 }
