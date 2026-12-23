@@ -29,7 +29,7 @@ HQ-39〜41 は [PO の指示](https://github.com/p-lolo/hangul-quest/blob/docs/q
 
 [Adventure Score 指示書](Hangul-Quest-Adventure-Score.md) で AS-01〜05 を承認し [#44](https://github.com/p-lolo/hangul-quest/pull/44) で統合。
 
-[Voyage 指示書](Hangul-Quest-Voyage.md) で VY-01〜06 を承認。本人試遊と統合まで In Progress。韓国生活・地方遠征の続きは評価待ちで未採用。
+[Voyage 指示書](Hangul-Quest-Voyage.md) で VY-01〜06 を承認。本人試遊と統合まで In Progress。当時の生活・遠征の保留は下記のVoyage IIで解除。
 
 ## 既存計画と候補
 
@@ -77,3 +77,7 @@ HQ-39〜41 は [PO の指示](https://github.com/p-lolo/hangul-quest/blob/docs/q
 | HQ-36 | 3-I | P2 | Done | #37 | 連続打鍵の魔法 → 達成を祝う | 10・20・30打ごとに一度、ミス後再獲得、最終打と勝利を統合、採点不変 | HQ-34, HQ-35 |
 
 完了は上記の統合範囲。過去の実機試験の証跡や現行の公開状態は別途 [CURRENT_STATUS](CURRENT_STATUS.md) で確認する。
+
+## [Voyage II](Hangul-Quest-Voyage-II.md) ｜ PO追加決定
+
+V2-01〜05｜PO指定・実装待ち。#46の統合と試遊所感を受け、韓国生活4エリア・地方遠征5エリアの評価待ちを解除。進行・教材・専用素材・収集・回帰を一括実装する。
