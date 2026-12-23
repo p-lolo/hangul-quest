@@ -76,6 +76,15 @@ export function Passport({book,city,close,award=false}:Props){
     pick(itinerary[index])
     if(reveal)scroll.current?.scrollTo(0,0)
   }
+  // A page turn may remove the focused stamp, picture or translation.
+  // Restore focus during commit so the very next key still reaches the dialog.
+  const focusStamp=useRef(false)
+  useLayoutEffect(()=>{
+    if(focusStamp.current||document.activeElement===document.body){
+      dialog.current?.querySelector<HTMLButtonElement>('.stampGrid [aria-pressed=true]')?.focus()
+    }
+    focusStamp.current=false
+  },[picked])
   function keyboard(e:KeyboardEvent<HTMLDialogElement>){
     if(zoom||e.ctrlKey||e.metaKey||e.altKey)return
     const by={ArrowLeft:-1,ArrowRight:1,ArrowUp:-3,ArrowDown:3,PageUp:-perPage,PageDown:perPage}
@@ -83,10 +92,10 @@ export function Passport({book,city,close,award=false}:Props){
     e.preventDefault()
     e.stopPropagation()
     const next=Math.max(0,Math.min(cities.length-1,position+by[e.key as keyof typeof by]))
-    select(next)
-    if((e.target as Element).closest('.stampGrid'))requestAnimationFrame(()=>{
-      dialog.current?.querySelector<HTMLButtonElement>('.stampGrid [aria-pressed=true]')?.focus()
-    })
+    if(next!==position){
+      focusStamp.current=true
+      select(next)
+    }
   }
   return createPortal(<dialog className="passport" ref={dialog} aria-label="旅のパスポート"
     data-animate={prefs.motion&&!prefs.effects} onKeyDown={keyboard}
@@ -103,10 +112,10 @@ export function Passport({book,city,close,award=false}:Props){
           <div className="stampPage">
             <h3 className="folioTitle">スタンプ帳</h3>
             <div className="stampGrid" role="group" aria-label="エリアのスタンプ">
-              {itinerary.slice(page*perPage,(page+1)*perPage).map(i=>{
+              {itinerary.slice(page*perPage,(page+1)*perPage).map((i,slot)=>{
                 const {name}=cities[i]
                 const level=places[i].level
-                return <button key={i} onClick={e=>select(i,!!e.detail)} aria-pressed={i===picked} data-award={opened&&i===city}
+                return <button key={i} onClick={e=>select(page*perPage+slot,!!e.detail)} aria-pressed={i===picked} data-award={opened&&i===city}
                   aria-label={name+'　'+stampNames[level]}>
                   <Stamp city={i} level={level}/>
                   <span>{name}</span>

@@ -29,7 +29,10 @@ test('legacy stamps, hidden souvenirs, keyboard zoom and an upgrade from another
   await expect(dialog).toBeVisible()
   await page.keyboard.press('PageDown')
   await page.keyboard.press('PageDown')
+  await expect(dialog.locator('.stampFlip')).toContainText('3 / 4')
+  await expect(dialog.locator('.stampGrid [aria-pressed=true]')).toBeFocused()
   await dialog.getByRole('button',{name:/水原/}).click()
+  await expect(dialog.locator(".diaryTitle")).toContainText("水原")
   await expect(dialog.locator('.stampStats')).toContainText('未訪問')
   await expect(dialog.locator('.diaryPicture img,.diaryNote')).toHaveCount(0)
 
@@ -48,4 +51,19 @@ test('legacy stamps, hidden souvenirs, keyboard zoom and an upgrade from another
   await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden()
   await expect(trigger).toBeFocused()
+})
+
+test('every page button reads the same city as the stamp, even when route and save order differ',async({page})=>{
+  await page.goto('./')
+  await page.getByRole('button',{name:'旅のパスポート'}).first().click()
+  const stamp=page.locator('.stampGrid button')
+  for(let n=0;n<4;n++){
+    if(n)await page.getByRole('button',{name:/次のページ/}).click()
+    for(const button of await stamp.all()){
+      const label=await button.locator('span').innerText()
+      await button.click()
+      await expect(button).toHaveAttribute('aria-pressed','true')
+      await expect(page.locator('.diaryTitle')).toContainText(label)
+    }
+  }
 })
