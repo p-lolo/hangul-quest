@@ -24,9 +24,10 @@ export function earned(book:RecordBook,city:number){
 export const lines=[
   {name:'旅の始まり',stops:[0,1,2]},
   {name:'ソウル観光',stops:[3,4,5,6,7,8]},
-  {name:'韓国生活',stops:[9]},
-  {name:'地方遠征',stops:[10]}
+  {name:'韓国生活',stops:[9,11,12,13,14]},
+  {name:'地方遠征',stops:[10,15,16,17,18,19]}
 ]
+export const itinerary=lines.flatMap(line=>line.stops)
 export const lineOf=(city:number)=>lines.findIndex(line=>line.stops.includes(city))
 export function previous(city:number){
   const stops=lines[lineOf(city)]?.stops

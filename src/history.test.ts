@@ -112,7 +112,7 @@ it('imports only validated new records, rejects conflicting duplicates and leave
   expect(exportHistory()).toBe(first)
   const row=readHistory()[0]
   const invalid=[{...row,id:'abc'},{...row,active:-1},{...row,active:123},{...row,day:'2026-02-30'},
-    {...row,keys:{A:1}},{...row,keys:{A:10,text:'답'}},{...row,stage:55},{...row,guide:2},
+    {...row,keys:{A:1}},{...row,keys:{A:10,text:'답'}},{...row,stage:100},{...row,guide:2},
     {...row,recall:{...row.recall,solo:2}},{...row,recall:{...row.recall,groups:{}}},
     {...row,text:'personal data'},{...row,correct:20},{...row,ime:true},{...row,scope:'raw content'}]
   for(const bad of ['','{','null','{"version":2}',JSON.stringify({version:1,count:2,entries:[row]}),

@@ -1,6 +1,6 @@
-import {LineMap,arrows} from './RailMap.tsx'
+import {LineMap,arrows,Story} from './RailMap.tsx'
 import {bosses} from './scenery.ts'
-import {lineOf,advice,earned,open,percent,resume,stars,type RecordBook} from './progress.ts'
+import {lines,lineOf,advice,earned,open,percent,resume,stars,type RecordBook} from './progress.ts'
 import {cities,code,route} from './route.ts'
 import {useEffect,useState} from 'react'
 import {bestFor,historyPrefix,readHistory} from './history.ts'
@@ -75,15 +75,15 @@ export function MapView({book,city,select,jump,airport,difficulty,choose,retry}:
   const unlocked=open(book,first)
   const target=retry??(Math.floor(current/5)===city||!unlocked?current:next.index)
   const highlighted=preview??target
-  const message=!unlocked?'前の街でボス撃破 ＋ ★10 で解放':
+  const message=!unlocked?cities[Math.floor(current/5)].name+'から順に進もう。次の街はボス撃破 ＋ ★10':
     !open(book,boss)?'ボス解放　4面クリア ＋ ★8':
     total===15?'全5面で星3つ！':book[boss]&&total>=10?'街をクリア！':
-      (city===2?'第1章クリア':[8,9,10].includes(city)?'ルート攻略':'次の街')+'　ボス撃破 ＋ ★10'
+      (city===2?'第1章クリア':lines[line].stops.at(-1)===city?'ルート攻略':'次の街')+'　ボス撃破 ＋ ★10'
   return <div className="atlas">
     <div className="stationMap">
       <div className="mapArt" onKeyDown={e=>arrows(e,'.port')}>
         {line?<><LineMap book={book} line={line} city={city} select={select}/>
-          {unlocked&&<div className="story">{route[highlighted].intro}</div>}</>:<>
+          {unlocked&&<div className="story"><Story text={route[highlighted].intro}/></div>}</>:<>
         <LineArt/>
         {cities.slice(0,3).map(({name},i)=>{
           const here=i===Math.floor(current/5)
@@ -128,7 +128,7 @@ export function MapView({book,city,select,jump,airport,difficulty,choose,retry}:
         </div>
         <div className="boarding">
           <div id="timingNote">時間でスコアは下がります。0点でも最後まで打てます。<br/>1ミスごとにその文字の時間点から20%引きます。</div>
-          <button onClick={()=>jump(target)}>冒険を続ける　{code(target)} →</button>
+          <button onClick={()=>jump(target)}>冒険を続ける　{!unlocked&&cities[Math.floor(target/5)].name+' '}{code(target)} →</button>
         </div>
       </div>
     </div>

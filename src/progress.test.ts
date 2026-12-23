@@ -2,7 +2,7 @@ import {it,expect,vi,afterEach} from 'vitest'
 import {Guided,split} from './guided.ts'
 import {airport} from './travel.ts'
 import {route,courseFor} from './route.ts'
-import {blank,stars,open,earned,advice,grade,resume,update,loadBook,persist,cleared} from './progress.ts'
+import {allClear,blank,stars,open,earned,advice,grade,resume,update,loadBook,persist,cleared} from './progress.ts'
 
 const score=(right:number,crown=false)=>({right,total:10000,crown})
 it.each([[8999,1],[9000,2],[9699,2],[9700,3],[10000,3]])('scores %i first hits without rounding', (right,n)=>{
@@ -54,7 +54,7 @@ it('never loses crowns or unlocks and ends even when the last star comes from a 
   expect(earned(b,2)).toBe(10)
 })
 it('defines distinct playable pools, correct quotas and a fixed first course',()=>{
-  expect(route).toHaveLength(55)
+  expect(route).toHaveLength(100)
   expect(courseFor(0,true).items).toEqual(airport.items)
   route.forEach((s,i)=>{
     const pool=[...s.words,...s.lines]
@@ -97,4 +97,35 @@ it('does not replace a damaged or future save, or lose independent branch update
   for(const stage of [50,45,15])expect(combined[stage]).toEqual(score(9900))
   expect([1,2,3].map(line=>resume(combined,line))).toEqual([16,46,51])
   expect(open(combined,20)).toBe(false)
+})
+
+it.each([[9,55,75],[10,75,55]])('advances only route %i after a legacy boss gains the tenth star',(city,next,other)=>{
+  const b=blank().fill(score(9700),0,15)
+  b.fill(score(9000),city*5,city*5+4)
+  b[city*5+4]=score(8000)
+  expect(open(b,next)).toBe(false)
+  const won=update(b,city*5,score(9700))
+  expect(open(won,next)).toBe(true)
+  expect(open(won,other)).toBe(false)
+})
+
+it('keeps the 55 legacy results, joins independent replays and reaches both new termini',()=>{
+  const best=Array(55).fill(score(10000,true))
+  let raw=JSON.stringify({version:1,best})
+  vi.stubGlobal('localStorage',{getItem:()=>raw,setItem:(_:string,v:string)=>raw=v})
+  const old=loadBook()
+  expect(old.slice(0,55)).toEqual(best)
+  expect(old.slice(55)).toEqual(Array(45).fill(null))
+  expect([2,3].map(n=>resume(old,n))).toEqual([55,75])
+  expect(allClear(old)).toBe(false)
+  for(const [first,end] of [[75,100],[55,75]]){
+    let tab=old
+    for(let i=first;i<end;i++)tab=update(tab,i,score(10000,true))
+    expect(persist(tab)).toBe(true)
+  }
+  const full=loadBook()
+  expect(allClear(full)).toBe(true)
+  expect(full.filter(b=>b?.crown)).toHaveLength(100)
+  expect([2,3].map(n=>resume(full,n))).toEqual([74,99])
+  expect(full.reduce((a,b)=>a+stars(b),0)).toBe(300)
 })

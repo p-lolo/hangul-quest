@@ -121,10 +121,10 @@
 .diaryPicture img{display:block;position:absolute;inset:0;object-fit:cover}
 .diaryNote h4{
   display:flex;align-items:center;justify-content:center;gap:.8em;margin:0 auto .4em;
-  color:#8c442a;font-size:1.05em;letter-spacing:.2em
+  white-space:nowrap;color:#8c442a;font-size:1.05em;letter-spacing:.2em
 }
 .diaryNote h4:before,.diaryNote h4:after{
-  content:"✦";font-size:.9em;line-height:1;color:#a45e32;width:26%;
+  content:"✦";font-size:.9em;line-height:1;color:#a45e32;width:18%;
   background:linear-gradient(transparent 45%,#af7848 45% 55%,transparent 55%)
 }
 .stampStats span{white-space:nowrap}
@@ -213,3 +213,9 @@
   .diaryTitle .folioTitle:before,.diaryTitle .folioTitle:after{display:none}
   .diaryTitle .folioTitle span{white-space:nowrap}
 }
+/* The final spread has two coastal stamps. Keep the pair centred. */
+.stampGrid:has(>button:nth-child(2):last-child){
+  grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;
+  align-content:center;gap:1em
+}
+.stampGrid:has(>button:nth-child(2):last-child) button{padding-block:1em}

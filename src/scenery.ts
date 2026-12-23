@@ -1,5 +1,6 @@
+import {cities} from './route.ts'
 const files=import.meta.glob('./voyage/*.webp',{eager:true,query:'?url',import:'default'}) as Record<string,string>
-const assets=(prefix:string)=>Array.from({length:11},(_,i)=>files['./voyage/'+prefix+i+'.webp'])
+const assets=(prefix:string)=>Array.from({length:cities.length},(_,i)=>files['./voyage/'+prefix+i+'.webp'])
 export const postcards=assets('card')
 export const panoramas=assets('view')
 export const maps=assets('map')

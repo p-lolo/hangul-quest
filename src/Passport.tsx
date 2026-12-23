@@ -1,6 +1,6 @@
 import {useLayoutEffect,useMemo,useRef,useState,type KeyboardEvent} from 'react'
 import {createPortal} from 'react-dom'
-import type {RecordBook} from './progress.ts'
+import {itinerary,type RecordBook} from './progress.ts'
 import {cities,code} from './route.ts'
 import {postcards} from './scenery.ts'
 import {historyPrefix,readHistory} from './history.ts'
@@ -67,25 +67,35 @@ export function Passport({book,city,close,award=false}:Props){
     return ()=>window.removeEventListener('storage',changed)
   },[])
   const place=places[picked],area=cities[picked]
-  const page=Math.floor(picked/perPage)
+  const position=itinerary.indexOf(picked)
+  const page=Math.floor(position/perPage)
   const pages=Math.ceil(cities.length/perPage)
   const [ko,ja,...notes]=diary[picked]
   function select(index:number,reveal=false){
-    if(index!==picked)turnPage(false)
-    pick(index)
+    if(itinerary[index]!==picked)turnPage(false)
+    pick(itinerary[index])
     if(reveal)scroll.current?.scrollTo(0,0)
   }
+  // A page turn may remove the focused stamp, picture or translation.
+  // Restore focus during commit so the very next key still reaches the dialog.
+  const focusStamp=useRef(false)
+  useLayoutEffect(()=>{
+    if(focusStamp.current||document.activeElement===document.body){
+      dialog.current?.querySelector<HTMLButtonElement>('.stampGrid [aria-pressed=true]')?.focus()
+    }
+    focusStamp.current=false
+  },[picked])
   function keyboard(e:KeyboardEvent<HTMLDialogElement>){
     if(zoom||e.ctrlKey||e.metaKey||e.altKey)return
     const by={ArrowLeft:-1,ArrowRight:1,ArrowUp:-3,ArrowDown:3,PageUp:-perPage,PageDown:perPage}
     if(!Object.hasOwn(by,e.key))return
     e.preventDefault()
     e.stopPropagation()
-    const next=Math.max(0,Math.min(cities.length-1,picked+by[e.key as keyof typeof by]))
-    select(next)
-    if((e.target as Element).closest('.stampGrid'))requestAnimationFrame(()=>{
-      dialog.current?.querySelector<HTMLButtonElement>('.stampGrid [aria-pressed=true]')?.focus()
-    })
+    const next=Math.max(0,Math.min(cities.length-1,position+by[e.key as keyof typeof by]))
+    if(next!==position){
+      focusStamp.current=true
+      select(next)
+    }
   }
   return createPortal(<dialog className="passport" ref={dialog} aria-label="旅のパスポート"
     data-animate={prefs.motion&&!prefs.effects} onKeyDown={keyboard}
@@ -102,10 +112,10 @@ export function Passport({book,city,close,award=false}:Props){
           <div className="stampPage">
             <h3 className="folioTitle">スタンプ帳</h3>
             <div className="stampGrid" role="group" aria-label="エリアのスタンプ">
-              {cities.slice(page*perPage,(page+1)*perPage).map(({name},j)=>{
-                const i=page*perPage+j
+              {itinerary.slice(page*perPage,(page+1)*perPage).map((i,slot)=>{
+                const {name}=cities[i]
                 const level=places[i].level
-                return <button key={i} onClick={e=>select(i,!!e.detail)} aria-pressed={i===picked} data-award={opened&&i===city}
+                return <button key={i} onClick={e=>select(page*perPage+slot,!!e.detail)} aria-pressed={i===picked} data-award={opened&&i===city}
                   aria-label={name+'　'+stampNames[level]}>
                   <Stamp city={i} level={level}/>
                   <span>{name}</span>
@@ -122,9 +132,9 @@ export function Passport({book,city,close,award=false}:Props){
           <div className="spiral" aria-hidden="true">{Array.from({length:8},(_,i)=><i key={i}/>)}</div>
           <div className="diaryPage" data-unlocked={place.won} data-award={opened}>
             <div className="diaryTitle">
-              <button aria-label="前のエリア" disabled={picked===0} onClick={()=>select(picked-1)}>‹</button>
+              <button aria-label="前のエリア" disabled={position===0} onClick={()=>select(position-1)}>‹</button>
               <h3 className="folioTitle" aria-live="polite">{area.name}　<span lang="ko">{area.ko}</span></h3>
-              <button aria-label="次のエリア" disabled={picked===cities.length-1} onClick={()=>select(picked+1)}>›</button>
+              <button aria-label="次のエリア" disabled={position===cities.length-1} onClick={()=>select(position+1)}>›</button>
             </div>
             {place.won?<button className="diaryPicture" aria-haspopup="dialog" aria-label={area.name+'の記念絵を拡大'} onClick={()=>enlarge(true)}>
               <img alt={area.name+'の記念絵'} src={postcards[picked]}/>

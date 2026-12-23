@@ -12,8 +12,8 @@ afterEach(()=>{
 })
 
 it('keeps the original IDs and supplies four scenes plus a review in each new area',()=>{
-  expect(cities.map(c=>c.ko)).toEqual(['인천공항','서울역','명동','광장시장','성수','경복궁','홍대','강남','한강','편의점','수원'])
-  expect(route).toHaveLength(55)
+  expect(cities.map(c=>c.ko)).toEqual(['인천공항','서울역','명동','광장시장','성수','경복궁','홍대','강남','한강','편의점','수원','치킨집','호텔','노래방','지하철','대전','전주','경주','부산','제주도'])
+  expect(route).toHaveLength(100)
   expect([0,14,15,44,45,50,54].map(code)).toEqual(['1-1','3-5','4-1','9-5','10-1','11-1','11-5'])
   for(const [i,s] of route.entries()){
     if(i>=15){
@@ -44,10 +44,13 @@ it('keeps the original IDs and supplies four scenes plus a review in each new ar
   }
 })
 
-it('rotates opening words and covers all four stops on every boss replay with fixed randomness',()=>{
-  let seed=20261223
+// Keep each batch small even under parallel browser tests on two-core runners.
+const batches=Array.from({length:Math.ceil(route.length/20)},(_,n)=>n*20)
+it.each(batches)('rotates opening words and covers each boss scene, batch starting at %i',start=>{
+  let seed=20261223+start
   vi.spyOn(Math,'random').mockImplementation(()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32))
-  for(const [i,s] of route.entries()){
+  for(let i=start;i<Math.min(start+20,route.length);i++){
+    const s=route[i]
     const counts=new Map([...s.words,...s.lines].map(p=>[p,0]))
     let prior:Course|undefined
     const runs=600
@@ -72,7 +75,7 @@ it('rotates opening words and covers all four stops on every boss replay with fi
   }
 })
 
-it('types, scores and restores all 55 stages in all three difficulties',()=>{
+it.each(batches)('types, scores and restores all difficulties, batch starting at %i',start=>{
   // Isolate each stage to keep this test independent of the cost of a long journal.
   const store=new Map<string,string>()
   vi.stubGlobal('localStorage',{
@@ -83,7 +86,8 @@ it('types, scores and restores all 55 stages in all three difficulties',()=>{
     removeItem:(key:string)=>store.delete(key)
   })
   vi.spyOn(Math,'random').mockReturnValue(.317)
-  for(const [i,s] of route.entries()){
+  for(let i=start;i<Math.min(start+20,route.length);i++){
+    const s=route[i]
     store.clear()
     const course=courseFor(i,false)
     const pool=[...s.words,...s.lines].map(p=>p.ko)
@@ -125,4 +129,29 @@ it('types, scores and restores all 55 stages in all three difficulties',()=>{
     for(const d of ['Easy','Normal','Hard'] as const)
       expect(bestFor(rows,i,d)).toMatchObject({rank:'SSS',points:expected*100,max:expected*100})
   }
+})
+
+it('uses 360 distinct new prompts and minimizes immediate repeats without changing quotas',()=>{
+  const known=new Set(route.slice(0,55).flatMap(s=>[...s.words,...s.lines].map(p=>p.ko)))
+  const added=new Set<string>()
+  vi.spyOn(Math,'random').mockReturnValue(.325)
+  for(let i=55;i<route.length;i++){
+    const {words,lines,count,lineCount}=route[i]
+    if(i%5!==4){
+      expect(words.length+lines.length).toBe(10)
+      for(const {ko} of [...words,...lines]){
+        expect(known.has(ko)||added.has(ko),ko).toBe(false)
+        added.add(ko)
+      }
+    }
+    const first=courseFor(i,false)
+    const again=courseFor(i,false,first)
+    expect(again.items[0]).not.toBe(first.items[0])
+    for(const [pool,n] of [[words,count-lineCount],[lines,lineCount]] as const){
+      const picked=again.items.filter(p=>pool.includes(p))
+      expect(picked).toHaveLength(n)
+      expect(picked.filter(p=>first.items.includes(p))).toHaveLength(Math.max(0,2*n-pool.length))
+    }
+  }
+  expect(added.size).toBe(360)
 })
