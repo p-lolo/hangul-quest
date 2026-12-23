@@ -9,6 +9,32 @@ const list=$('#list'), actors=$('#actors'), scene=$('#scene')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const reduce=$('#reduce')
 reduce.checked=reduced.matches
+// The sound switch is local to this visit. A blocked audio device must never block fitting.
+const sound=$('#sound')
+let audio,voice
+function chime(){
+  if(!sound.checked)return
+  try{
+    audio??=new AudioContext()
+    if(audio.state==='suspended')audio.resume().catch(()=>{sound.checked=false})
+    voice?.disconnect()
+    voice=audio.createGain()
+    voice.connect(audio.destination)
+    const start=audio.currentTime
+    for(const [offset,hz,level] of [[0,784,.055],[.056,1174.66,.035],[.09,1568,.014]]){
+      const tone=audio.createOscillator(),volume=audio.createGain()
+      const t=start+offset
+      tone.frequency.value=hz
+      volume.gain.setValueAtTime(0,t)
+      volume.gain.linearRampToValueAtTime(level,t+.009)
+      volume.gain.exponentialRampToValueAtTime(.0001,t+.25)
+      tone.connect(volume).connect(voice)
+      tone.start(t)
+      tone.stop(t+.26)
+    }
+  }catch{sound.checked=false}
+}
+sound.onchange=()=>{if(sound.checked)chime();else voice?.disconnect()}
 let lastPet=all('pet')[0]
 const equip={wear:all('wear')[0],head:null,fx:null,pet:all('pet')[0]}
 let tab='wear', current=equip.wear, pose='stand', night=true, mode='fit', study=false
@@ -36,20 +62,28 @@ function div(cls,parent=actors){
   return node
 }
 function after(delay,fn){timers.push(setTimeout(fn,delay))}
+function syncCards(){
+  for(const card of list.children)card.setAttribute('aria-pressed',!hidden&&card.id===current.id)
+}
+function showPreview(){
+  if(matchMedia('(max-width:950px)').matches){
+    $('#play').scrollIntoView({block:'nearest',behavior:'instant'})
+  }
+  scene.scrollIntoView({block:'nearest',behavior:'instant'})
+}
 function choose(i,scroll=false){
   current=i
 
   hidden=false
   special=false
-  if(i.group in equip)equip[i.group]=i
+  if(i.group in equip&&equip[i.group]!==i){
+    equip[i.group]=i
+    chime()
+  }
   if(tab==='pet')lastPet=i
   if(tab==='wear')pose='stand'
   if(tab==='room'&&!i.slots.study)study=false
-  if(tab==='cut')equip.wear=find(i.compat[0])
-  for(const card of list.children){
-    card.setAttribute('aria-pressed',card.id===i.id)
-    if(scroll&&card.id===i.id)list.scrollTop=card.offsetTop-list.offsetTop-12
-  }
+  if(scroll)list.scrollTop=$('#'+i.id).offsetTop-list.offsetTop-12
   $('#name').textContent=i.name
   $('#code').textContent=i.id
   $('#rank').textContent=$('#rank').dataset.rank=i.rarity
@@ -62,7 +96,7 @@ function filter(){
   $('#count').textContent=visible.length+' 点'
   list.replaceChildren()
   for(const i of visible){
-    const b=button('',()=>{choose(i);scene.scrollIntoView({block:'nearest',behavior:'instant'})},list,false)
+    const b=button('',()=>{choose(i);showPreview()},list,false)
     b.className='item'
     b.id=i.id
     b.title=i.name+'　'+i.id
@@ -85,7 +119,9 @@ function filter(){
     timers.forEach(clearTimeout)
     return
   }
-  choose(visible.includes(equip[tab])?equip[tab]:visible[0],true)
+  // Browsing a cut-in previews its own illustration without equipping the matching outfit.
+  const preferred=tab==='cut'?find(equip.wear.cut):equip[tab]
+  choose(visible.includes(preferred)?preferred:visible[0],true)
 }
 function change(g){
   if(g==='pet'||g==='fx')pose='stand'
@@ -121,13 +157,10 @@ function effect(i){
     }else el.remove()
   })
 }
-function hero(){
-  const {wear,pet,fx,head}=equip
-  const active=fx || (wear.effect && tab==='wear'?find(wear.effect):null)
-  if(active)effect(active)
-  const el=div('sprite'+(pose==='stand'?'':' battle'))
+function model(pose,parent){
+  const {wear,head}=equip
+  const el=div(parent?'roomHero':'sprite'+(pose==='stand'?'':' battle'),parent)
   const [w,h]=wear.files[pose].size
-  if(mode!=='fit')el.style.height=h*scale()+'px'
   pic(wear,pose+'-body',el)
   pic(wear,pose+'-base',el)
   if(head){
@@ -138,6 +171,12 @@ function hero(){
     const acc=pic(head,'part',el,'ornament')
     Object.assign(acc.style,{left:(x+dx*d-a*size/2)/w*100+'%',top:(y+dy*d-b*size)/h*100+'%',width:a*size/w*100+'%'})
   }
+}
+function hero(){
+  const {wear,pet,fx}=equip
+  const active=fx || (wear.effect && tab==='wear'?find(wear.effect):null)
+  if(active)effect(active)
+  model(pose)
   if(pet)pic(pet,'friend',actors,'pet')
 }
 function furnish(){
@@ -149,6 +188,7 @@ function furnish(){
   bg.alt=study?'自習室':'マイルーム'
   bg.style.filter=night?'brightness(.72) saturate(1.1)':'brightness(1.18)'
   panel.append(bg)
+  if(!study)model('stand',panel)
   if(hidden)return
   const [x,y,h]=current.slots[where]
   const obj=pic(current,'item',panel,'obj')
@@ -157,6 +197,26 @@ function furnish(){
 }
 function film(i){
   const panel=div('film')
+  if(i.rarity==='UR'){
+    const [color,symbol]={
+      'csb-cut-01':['#ffadc5','✿'],'csb-cut-03':['#82ffff','♫'],
+      'csb-cut-04':['#ffda74','✦'],'csb-cut-06':['#a7dbff','❄']
+    }[i.id]
+    panel.style.setProperty('--glow',color)
+    panel.classList.add('signature')
+    const orbit=div('orbit',panel)
+    orbit.setAttribute('aria-hidden','true')
+    for(let j=0;j<9;j++){
+      const mark=document.createElement('span')
+      mark.textContent=j%2?'✧':symbol
+      mark.style.left=(4+j*11)+'%'
+      mark.style.top=(12+19*Math.sin(j*1.65)**2)+'%'
+      orbit.append(mark)
+      if(!reduce.checked)mark.animate(
+        [{translate:'0 4cqw',opacity:0},{translate:'0 -1cqw',opacity:1},{translate:'0 0',opacity:.82}],
+        {duration:610,delay:140+j*44,fill:'backwards'})
+    }
+  }
   const sparks=document.createElement('i')
   sparks.style.backgroundImage='url("'+src(find(i.effect),'still')+'")'
   panel.append(sparks)
@@ -181,6 +241,7 @@ function film(i){
 function scale(){return mode==='zoom'?1.5:1}
 function draw(){
   if(!visible.length)return
+  syncCards()
   timers.forEach(clearTimeout)
   timers=[]
   actors.replaceChildren()
@@ -213,7 +274,7 @@ function draw(){
       button(name,()=>{pose=key;draw()},actions,pose===key)
     }
     if(tab==='wear'&&current.illustration)button(current.action?'専用動作':'戦闘動作',sequence,actions)
-    button('相棒',()=>{equip.pet=equip.pet?null:lastPet; if(tab==='pet')hidden=!equip.pet;draw()},actions,!!equip.pet)
+    button('相棒',()=>{equip.pet=equip.pet?null:lastPet; if(tab==='pet')hidden=!equip.pet;chime();draw()},actions,!!equip.pet)
   }
   if(focusPart){
     actors.querySelector('.sprite').remove()
@@ -243,7 +304,7 @@ function sequence(){
   show(0)
 }
 $('#play').onclick=()=>{
-  scene.scrollIntoView({block:'nearest',behavior:'instant'})
+  showPreview()
   if(hidden){choose(current);return}
   if(tab==='room'){
     if(current.slots.study)study=!study
@@ -251,6 +312,7 @@ $('#play').onclick=()=>{
   }else if(tab==='pet'){
     mode='fit'
     pose='stand'
+    if(current.pair!==equip.wear.id)chime()
     equip.wear=find(current.pair)
     equip.pet=current
   }else if(tab==='wear'&&current.illustration){
@@ -265,11 +327,15 @@ $('#stageMode').onclick=()=>{mode='fit';draw()}
 $('#day').onclick=()=>{night=!night;draw()}
 $('#zoom').onclick=()=>{mode={fit:'real',real:'zoom',zoom:'fit'}[mode];draw()}
 $('#remove').onclick=()=>{
-  if(tab==='wear'){equip.wear=all('wear')[0];change('wear');return}
-  else if(tab in equip)equip[tab]=null
+  if(tab==='wear'){
+    if(equip.wear!==all('wear')[0])chime()
+    equip.wear=all('wear')[0]
+    change('wear')
+    return
+  }
+  if(tab in equip&&equip[tab]){equip[tab]=null;chime()}
   hidden=true
   special=false
-  for(const b of list.children)b.setAttribute('aria-pressed',false)
   draw()
 }
 function step(by){choose(visible[(visible.indexOf(current)+by+visible.length)%visible.length],true)}

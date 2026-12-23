@@ -43,6 +43,9 @@ with sync_playwright() as pw:
             f.thumbnail((w-3,h-3))
             page.paste(f,(n%cols*w,n//cols*h))
         page.save(dest/(name+'.webp'),quality=91)
+    def separated(first,second):
+        a,b=(p.locator(q).bounding_box() for q in (first,second))
+        assert a['x']+a['width']<=b['x'] or b['x']+b['width']<=a['x'],(a,b)
     image().save(dest/'default.png')
     for width,height in [(320,720),(390,844),(960,680),(1280,720),(1920,1080),(1280,800)]:
         p.set_viewport_size({'width':width,'height':height})
@@ -56,10 +59,36 @@ with sync_playwright() as pw:
     click('#prev')
     assert p.locator('#code').inner_text()=='csb-wear-24'
     click('#next')
+    # A cut-in can be previewed independently, including when the wearer has no cut-in.
+    for n in [11,2]:
+        choose('wear',n)
+        tab('cut')
+        if n==11:assert p.locator('#code').inner_text()=='csb-cut-04'
+        choose('cut',6)
+        click('#play')
+        click('#actions button')
+        assert p.locator('#code').inner_text()==f'csb-wear-{n:02}'
+        tab('cut')
+        choose('cut',3)
+        tab('head')
+        assert f'wear-{n:02}-' in p.locator('.sprite img').first.get_attribute('src')
+        tab('wear')
+    # Web Audio stays inactive until explicitly enabled, and can be muted again.
+    assert p.evaluate('!audio')
+    click('#sound')
+    p.wait_for_function("audio?.state==='running'")
+    p.evaluate("window.previousVoice=voice")
+    choose('wear',11)
+    assert p.evaluate("voice!==window.previousVoice")
+    click('#sound')
+    p.evaluate("window.previousVoice=voice")
+    choose('wear',7)
+    assert p.evaluate("voice===window.previousVoice")
     for i in range(1,25):
         choose('wear',i)
         for j in range(1,5):
             click(f'#actions button:nth-child({j})')
+            if j>1:separated('.sprite','.pet')
             assert p.locator('.sprite img').first.evaluate('img=>img.decode().then(()=>img.naturalWidth)')==(384 if j==1 else 418)
     for n in [1,7,11,18]:
         choose('wear',n)
@@ -68,6 +97,7 @@ with sync_playwright() as pw:
         assert '-stand-' in p.locator('.sprite img').first.get_attribute('src')
         click('#play')
         assert p.locator('.film strong').inner_text()
+        assert p.locator('.signature .orbit span').count()==9
     choose('wear',9)
     click('#play')
     assert 'fx-07' in p.locator('.film i').get_attribute('style')
@@ -80,8 +110,12 @@ with sync_playwright() as pw:
     for n in range(1,11):
         choose('pet',n)
         click('#play')
-        click('#actions button:last-child')
-        click('#actions button:last-child')
+        for off in ['#remove','#actions button:last-child']:
+            click(off)
+            assert not p.locator('.item[aria-pressed=true],.pet').count()
+            click('#actions button:last-child')
+            assert p.locator('.item[aria-pressed=true]').evaluate('el=>el.id')==f'csb-pet-{n:02}'
+            assert p.locator('#play').inner_text()=='ペアで試着'
         assert f'pet-{n:02}-' in p.locator('.pet').get_attribute('src')
         frames.append(image())
     sheet('friends',2,5,240,275,frames)
@@ -97,10 +131,12 @@ with sync_playwright() as pw:
     for n in range(1,31):
         choose('room',n)
         for _ in range(2):
+            separated('.roomHero','.obj')
             frames.append(image('.roomPanel'))
             click('#day')
         if n>10:
             click('#play')
+            assert not p.locator('.roomHero').count()
             desk.append(image('.roomPanel'))
             click('#play')
     sheet('rooms',15,4,320,180,frames)
@@ -136,6 +172,15 @@ with sync_playwright() as pw:
         tab(group)
         click('#play')
         assert p.locator('#scene').bounding_box()['y']>=-1
+    for width,height in [(320,568),(390,844),(768,1024)]:
+        p.set_viewport_size(dict(width=width,height=height))
+        tab('head')
+        choose('head',6)
+        for selector in ('#scene','#code','#play'):
+            box=p.locator(selector).bounding_box()
+            assert box['y']>=-1 and box['y']+box['height']<=height+1,(width,selector,box)
+        assert p.evaluate('document.body.scrollWidth<=innerWidth')
+        p.screenshot(path=dest/f'controls-{width}.png')
     assert not errors,errors
     b.close()
 server.shutdown()

@@ -107,3 +107,29 @@ h3{font-size:17px}.identity{gap:6px;flex-wrap:wrap}#code{font-size:11px}p{font-s
 #scene.inspect #back{filter:brightness(.57)}
 #scene.inspect.day #back{filter:brightness(1.28)}
 @media(prefers-reduced-motion:reduce){button,select{transition:none}}
+.motion label{cursor:pointer}
+@media(min-width:951px) and (max-width:1270px){.motion{display:grid;font-size:13px;gap:3px}header{gap:8px}}
+@media(max-width:950px){
+  .detail{order:-1;border:0;border-bottom:1px solid #af86568c;padding:12px 0}
+  #scene{height:min(91vw,51dvh)}
+  .motion{font-size:12px}
+}
+@media(max-width:580px){
+  .detail{padding:8px 0}
+  .detail p{margin:2px 0 7px}
+  header{padding:8px 0}
+  .brand{gap:4px}
+  .brand svg{width:29px}
+  .motion input{margin:0}
+  .motion label+label{margin-left:4px}
+  #actions button{min-height:36px}
+}
+@media(max-width:369px){.motion{display:grid;gap:3px}.motion label+label{margin-left:0}}
+#scene:not(.inspect) .battle:has(~.pet){translate:-13.5cqw;height:min(78cqh,69cqw)}
+#scene:not(.inspect) .battle~.pet{right:2%;bottom:22%;width:min(26cqw,38cqh)}
+.roomHero{position:absolute;left:48%;bottom:12%;height:44%;aspect-ratio:3/4;translate:-50%;filter:drop-shadow(0 .45cqw .14cqw #310f3066)}
+.signature{background:radial-gradient(ellipse at 33% 45%,color-mix(in srgb,var(--glow) 55%,#341252),#251a49 62%,#0e1035)}
+.signature strong{color:var(--glow);border-color:var(--glow)}
+.signature .beam{filter:drop-shadow(0 0 .6cqw var(--glow))}
+.orbit{position:absolute;inset:0;pointer-events:none}
+.orbit span{position:absolute;color:var(--glow);font:3cqw Georgia,serif;text-shadow:0 0 .85cqw currentColor}

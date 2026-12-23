@@ -96,7 +96,7 @@ def objects():
             elif category=='room':
                 floor=n<10
                 source(i,art,'部屋','1点仮置き。座標は室内左上からの比率。',[])
-                i['slots']={'attic':[.47,.866,.37] if floor else [.385,.572,.138]}
+                i['slots']={'attic':[.758,.915,.29] if floor else [.342,.574,.118]}
                 if not floor:
                     i['slots']['study']=[.50,.82,.52]
                 im=place(fit(raw,370,364),(384,384),192,376)
