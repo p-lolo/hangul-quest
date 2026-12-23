@@ -1,3 +1,5 @@
+import {Board} from './RoomLinks.tsx'
+import {Avatar} from './Avatar.tsx'
 import {Passport} from './Passport.tsx'
 import {useState} from 'react'
 import {recommend} from './recommend.ts'
@@ -42,14 +44,14 @@ export function Terminal({book,visit,study,label}:{book:RecordBook,visit:Go,stud
       <b>★ {book.slice(0,15).reduce((n,b)=>n+stars(b),0)} / 45</b><div className="switches"><button aria-haspopup="dialog" onClick={()=>show(true)}>旅のパスポート</button><HistoryButton practice={practice} range={code(i)+' '+route[i].name}/><Controls/></div></header>
     {passport&&<Passport city={city} book={book} close={()=>show(false)}/>}
     <div className="platform">
-      <div className="titlemark"><h1><img src={logo} alt="한글 Quest" fetchPriority="high"/></h1>
+      <Board book={book}/><div className="titlemark"><h1><img src={logo} alt="한글 Quest" fetchPriority="high"/></h1>
         <div>現在地　{cities[city].name}　·　<span lang="ko">{cities[city].ko}</span></div></div>
       <div className="platformLights" aria-hidden="true">
         {Array.from({length:24},(_,n)=><i key={n} style={{
           left:(n*73%100)+'%',top:12+n*57%69+'%',animationDelay:-n*.43+'s'
         }}>✦</i>)}
       </div>
-      <div className="waiting" aria-hidden="true"><i className="passenger"/><i className="mascot"/></div>
+      <div className="waiting" aria-hidden="true"><i className="passenger"><Avatar/></i><i className="mascot"/></div>
       <div className="departures">
         <div>
           <button className="pass" onClick={()=>visit(finished?'マップ':'冒険')}>

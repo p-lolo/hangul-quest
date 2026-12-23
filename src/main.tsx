@@ -25,6 +25,9 @@ import {Controls,OptionsProvider,useOptions} from './Options.tsx'
 import './options.css'
 import './book.css'
 import './outcome.css'
+import {Residence} from './Chronicle.tsx'
+import './chronicle.css'
+
 
 function Assembly({text,code,offset,letters}:{letters:boolean,text:string,code:string,offset:number}) {
   const {initial,open} = decompose(text)
@@ -242,4 +245,4 @@ function Physical({s,set,finish,level,changeLevel,replay}:{replay:()=>void,level
       : 'PCのキーボードを半角英数に切り替えてください。時間制限・減点はありません。'}</footer>
   </>
 }
-createRoot(document.getElementById('root')!).render(<OptionsProvider><App/></OptionsProvider>)
+createRoot(document.getElementById('root')!).render(<OptionsProvider><App/><Residence/></OptionsProvider>)

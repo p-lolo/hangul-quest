@@ -60,7 +60,7 @@ function Word({run,refresh,record}:{run:Run,refresh:()=>void,record:HistoryRun})
         if(document.hidden||composing||run.graded!==null)return
         const now=performance.now()
         run.answer(value,composing,now)
-        if(run.graded!==null)record.answer(run.graded)
+        if(run.graded!==null)record.answer(run.graded,word.ko)
         if(run.finish)record.finish(undefined,now)
         refresh()
       }}>回答する</button>}
@@ -142,7 +142,7 @@ export function Practice({plan,controls,remember}:{plan:Plan,controls:Controls,r
       <div className="toolbar">
         <b>{plan.name}</b>{paused && <Controls/>}
         <button onClick={()=>{run.pause(performance.now());if(run.finish)record.finish(tutor);refresh()}}>{paused?'▶ 再開':'Ⅱ 一時停止'}</button>
-        <button onClick={()=>{run.stop(performance.now())
+        <button onClick={()=>{run.stop(performance.now());record.reward(tutor)
           if(run.finish==='時間終了'||(!run.limit&&!count))record.finish(tutor)
           refresh()}}>終了</button>
       </div>

@@ -1,3 +1,5 @@
+import {useContext} from 'react'
+import {AtDesk,Earnings} from './RoomLinks.tsx'
 import {useScore,ScoreBar,ResultScore} from './ScorePanel.tsx'
 import type {Verdict} from './adventureScore.ts'
 import {HistoryRun} from './history.ts'
@@ -122,6 +124,7 @@ export function Play({course,start,level,choose,home,finish,report,city=0,return
   passport?:()=>void,
   onDifficulty?:()=>void,
   city?:number,returning?:boolean,finish?:(run:Guided,historySaved:boolean)=>void|'unlock',report?:(run:Guided)=>React.ReactNode,course:Course,start:(c:Course)=>void,level:number,choose:(n:number)=>void,home:()=>void}){
+  const desk=useContext(AtDesk)
   const [run]=useState(()=>{
     const session=new Guided(course)
     session.usedHint=level!==6
@@ -187,7 +190,7 @@ export function Play({course,start,level,choose,home,finish,report,city=0,return
   useLayoutEffect(()=>{
     if(paused||done||visible) return
     function input(e:KeyboardEvent){
-      if(document.hidden || document.querySelector('dialog[open]'))return
+      if(document.hidden || document.querySelector('dialog[open]:not(.attic:has(.deskPractice))'))return
       if(e.target instanceof HTMLElement && e.target.closest('input,textarea,select,[contenteditable]')) return
       if(e.code==='Space' && e.target instanceof HTMLButtonElement) return
       if(e.code==='Slash' && level>1 && (!score||recall) && accept(e)){
@@ -243,11 +246,12 @@ export function Play({course,start,level,choose,home,finish,report,city=0,return
     <section className={course.battle?"console battle":"console quiet"} data-done={done} data-paused={paused} data-difficulty={score?.result().difficulty}>
       <div className="toolbar">
         <b><span>{course.stage!==undefined?route[course.stage].name:course.battle?'空港バトル':course.review?'誤答復習':course.reasons?'おすすめ練習':'ガイド練習'}</span>　<span>{run.completed}{course.count?' / '+course.count:''} 問完了</span></b>
+        {done&&course.stage!==undefined&&<Earnings record={record}/>}
         {done&&passport&&<button aria-haspopup="dialog" onClick={passport}>旅のパスポート</button>}
         {!done && <Controls/>}
-        {done?<button onClick={home}>{report?'マップへ':'ホームへ戻る'}</button>:<>
+        {done?<button onClick={home}>{report?'マップへ':desk?'勉強机に戻る':'ホームへ戻る'}</button>:<>
           <button onClick={()=>{judge(null);show(null);cast(0);setCut(value=>value?.charging?value:null);run.paused=!paused;refresh()}}>{paused?'再開':'一時停止'}</button>
-          <button onClick={()=>{if(returning){home();return}if(!course.count)record.finish(tutor);judge(null);show(null);cast(0);setCut(null);run.done=true;refresh()}}>{returning?'結果へ戻る':'終了'}</button>
+          <button className={desk?"endDesk":undefined} onClick={()=>{record.reward(tutor);if(returning){home();return}if(!course.count)record.finish(tutor);judge(null);show(null);cast(0);setCut(null);run.done=true;refresh()}}>{returning?'結果へ戻る':'終了'}</button>
         </>}
       </div>
       {done?<>{score&&<ResultScore record={record}/>}{report?report(run):<Report run={run} start={start}/>}

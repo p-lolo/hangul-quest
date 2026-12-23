@@ -1,3 +1,6 @@
+import {localDay} from './trends.ts'
+import {RoomButton} from './RoomLinks.tsx'
+import {edit} from './growth.ts'
 import {Junction,Story} from './RailMap.tsx'
 import {audio} from './sound.ts'
 import {prepare} from './scenery.ts'
@@ -111,6 +114,7 @@ export function Adventure({book,setBook,home,direct,hint,saved,airport}:{airport
       load(false)
     }
     visit(place,book)
+    void edit(s=>{s.last=place})
     setRetry(null)
     setReturned(false)
     warn(false)
@@ -120,6 +124,7 @@ export function Adventure({book,setBook,home,direct,hint,saved,airport}:{airport
   function finish(run:Guided){
     const i=run.course.stage!
     const next=update(book,i,grade(run))
+    if(next[i]&&!book[i])void edit(s=>{if(i%5===4&&!book.some((b,n)=>b&&n%5===4))s.dates[4]=localDay();if(next.every(Boolean))s.dates[5]=localDay()})
     if(i%5===4&&next[i]&&!book[i]){
       firstClear(city,book)
       wait(true)
@@ -165,7 +170,7 @@ export function Adventure({book,setBook,home,direct,hint,saved,airport}:{airport
       <>
         <header><strong>한글 Quest　旅行マップ</strong><button onClick={home}>ホームへ戻る</button>
           {cleared(book)&&<button onClick={()=>branch(true)}>旅程図</button>}
-          <button onClick={read} aria-haspopup="dialog">旅のパスポート</button></header>
+          <RoomButton city={city}/><button onClick={read} aria-haspopup="dialog">旅のパスポート</button></header>
         <MapView book={book} city={city} select={value=>{setRetry(null);select(value)}} jump={jump} airport={airport}
           retry={retry} difficulty={difficulty} choose={choose}/>
       </>}

@@ -89,6 +89,7 @@ function totals(){
 export const stageAt=(elapsed:number)=>Math.min(3,Math.floor(Math.max(0,elapsed)/2000))
 export class Tutor {
   session={recall:totals(),fixed:totals()}
+  breakthrough=''
   private original=snapshot()
   profile=loadProfile(this.original)
   // Never overwrite a newer save, including a reset made in another tab.
@@ -188,6 +189,15 @@ export class Tutor {
     out.gaps+=this.gap
     out.intervals+=this.tries-1
     add({all:out.all},'all',{ok:!this.errors.size,help:!!this.assisted.size,ms:this.first[0]})
+    if(!this.errors.size&&!this.assisted.size&&!this.breakthrough){
+      // Identify a previously missed/assisted jamo without retaining typed text.
+      const prior=this.elements.find(e=>{
+        const last=this.profile[this.mode][e.id]?.recent.at(-1)
+          ??this.profile[this.mode==='recall'?'fixed':'recall'][e.id]?.recent.at(-1)
+        return last&&(last.help||!last.ok)
+      })
+      if(prior)this.breakthrough=prior.id
+    }
     for(const stats of this.review?[out.stats]:[out.stats,this.profile[this.mode]]){
       for(const e of this.elements){
         const s={ok:true,help:this.assisted.has(e.role),ms:this.first[e.role]}

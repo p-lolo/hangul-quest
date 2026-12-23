@@ -1,3 +1,4 @@
+import {Avatar} from './Avatar.tsx'
 import {memo,useEffect,type CSSProperties} from 'react'
 import type {Card,Cut} from './magic.ts'
 import './cutin.css'
@@ -66,6 +67,6 @@ export const Cutin=memo(function Cutin({cut,win,settle}:{cut:Cut,win:boolean,set
       </svg>:<><i/><i/></>}
       <b>✦</b>
     </div>}
-    <div className="call"><small>{win?'FINISH':card==='30R'?'RAINBOW':tier===30?'SPECIAL':tier===20?'MAGIC':'ASSIST'}</small>{names[card]}</div>
+    <div className="call"><Avatar/><small>{win?'FINISH':card==='30R'?'RAINBOW':tier===30?'SPECIAL':tier===20?'MAGIC':'ASSIST'}</small>{names[card]}</div>
   </div>
 })

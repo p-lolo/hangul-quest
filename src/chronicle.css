@@ -1,0 +1,214 @@
+/* Shared portrait strip, one cell per wardrobe set. */
+.avatar{display:inline-block;position:relative;flex:none;vertical-align:middle;height:3em;aspect-ratio:.75;background:url('./chronicle/looks.webp') no-repeat 0 0/400% 100%;container-type:size}
+.charm{position:absolute;top:48%;left:55%;color:#7ffaff;text-shadow:0 0 2px white,0 2px 2px #381850,0 0 9px #1ee3ff;font:900 11cqh/1 sans-serif;transform:translate(-50%,-50%)}
+.charm[data-gem="2"]{color:#ffa4c8;text-shadow:0 1px #9d1352,0 0 4px white}
+.charm[data-gem="3"]{color:#ffda73}
+.quest .waiting .passenger{background:none;display:grid;justify-items:center}
+.passenger .avatar{height:100%}
+.sky .wizard.dressed{background:url('./chronicle/costumes.webp') 0 0 /300% 300%}
+.sky .caster .charm{left:calc(var(--sprite) * .06);top:calc(var(--sprite) * -.34);font-size:calc(var(--sprite) * .095)}
+.sky .medallion:has(.avatar){overflow:hidden;display:flex;justify-content:center}
+.sky .medallion .avatar{height:188%;margin-top:-8%}
+.passportTop .avatar{height:2.6em}
+.sky .cutin .call .avatar{height:2.3em;position:absolute;right:102%;bottom:0;filter:drop-shadow(0 0 2px #ffe596)}
+[data-magic="2"] .comet{filter:hue-rotate(100deg) drop-shadow(0 0 5px #6ff)}
+[data-magic="3"] .comet{filter:drop-shadow(0 -3px 2px #ff74bb) drop-shadow(0 3px 2px #66fffc)}
+.questBoard{position:absolute;inset:3% 2% auto;display:flex;justify-content:space-between;align-items:start;pointer-events:none;z-index:2;font-size:clamp(13px,1.13vw,21px)}
+.quest .plaque,.attic button,.attic .plaque,.earnings{
+  border:2px solid #ffe19d;color:#fff5dc;background:linear-gradient(115deg,#302052f7,#171130f7 52%,#282149fa);
+  box-shadow:inset 0 0 0 2px #2a193d,inset 0 0 0 3px #b58247,0 3px 0 #422034,0 5px 14px #15072a80;
+  font-weight:bold;border-radius:12px;text-shadow:0 2px 2px #100b2c;line-height:1.45
+}
+.quest .questBoard button{pointer-events:auto;text-align:left;padding:.82em 1.2em;font-size:inherit}
+.traveller{display:flex;align-items:center;gap:.5em}
+.traveller .avatar{height:3.8em}
+.traveller b,.dailyList b,.earnings b{color:#ffde87}
+.traveller b{font-size:1.27em}
+.xpLine{color:#92ffdd;display:flex;font:700 .85em system-ui;gap:.45em;align-items:center}
+.xpLine progress{width:7em;margin:0;height:.75em;border:1px solid #fbd795;border-radius:5px;overflow:hidden}
+.xpLine progress::-webkit-progress-bar{background:#110d2a}
+.xpLine progress::-webkit-progress-value{background:linear-gradient(#fffcd7,#53ffc4,#13bbaf)}
+.roomTag{display:block;background:linear-gradient(#a3ffe2,#57d8d4);border-radius:6px;color:#181331;text-shadow:none;text-align:center;margin-top:.5em;padding:.25em}
+.dailyList{display:grid;gap:.22em}
+.dailyList span[data-won=true],.dailyList span:last-child{color:#8dfcdf}
+.dailyList span:last-child{border-top:1px solid #b88a62;padding-top:.28em;font-size:.94em}
+.quest .junctionHead .roomLink{margin-left:auto;margin-right:.65em}
+.quest .roomLink{color:#a6ffe8}
+.quest .earnings{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;padding:.28em 1em;margin:6px auto;gap:.6em;font-size:clamp(14px,2dvh,20px);width:100%;max-width:980px}
+.quest .earnings:before{display:none}
+.earnings .avatar{height:2.5em}
+.saveWarning{background:#681540;color:white;padding:6px;z-index:8;font-size:15px}
+.attic>.saveWarning{position:absolute;bottom:0}
+body:has(.attic[open]){overflow:hidden}
+.attic{max-width:none;max-height:none;width:100%;height:100dvh;padding:0;border:0;background:radial-gradient(ellipse,#382655,#0c0922);color:#fff4cf;overflow:auto;overscroll-behavior:contain}
+.attic[open]{display:grid;place-items:center}
+.attic::backdrop{background:#120e29}
+.attic .canvas{background:#301f38 url('./chronicle/room.webp') center/100% 100%;width:min(100vw,177.78dvh);aspect-ratio:16/9;position:relative;container-type:size;isolation:isolate}
+.attic h2,.attic h3{font-family:Georgia,"Yu Mincho",serif;color:#ffde90;letter-spacing:.05em;margin:0}
+.attic .canvas>*{position:absolute}
+.glass{inset:7.4% 27.5% 56% 39.8%;clip-path:polygon(13% 0,76% 0,81% 31%,87% 48%,100% 71%,97% 100%,3% 100%,0 70%,7% 44%);background:url('./airport/nightStages.png') center/cover;opacity:.99}
+.glass:after{content:"";position:absolute;inset:0;background:
+ linear-gradient(90deg,transparent 0 20%,#311b33 20.3% 22%,transparent 22% 40%,#381f39 40.3% 42%,transparent 42% 65%,#351731 65.5% 67.4%,transparent 67.4%),
+ linear-gradient(transparent 8%,#372137 8.5% 10%,transparent 10% 28%,#33192e 28.4% 29.4%,transparent 30% 74%,#311d30 75% 76%,transparent 76%),linear-gradient(120deg,#ffeace40,transparent 55%)}
+.light{inset:0;background:linear-gradient(116deg,transparent 31%,#fff9b94d 45%,#fff6d31a 54%,#ffe1a543 64%,transparent 66%);mix-blend-mode:screen;pointer-events:none}
+[data-night=true] .light{background:radial-gradient(circle at 28% 53%,#ffae45a3,transparent 10%),radial-gradient(circle at 84% 55%,#ffbf5b77,transparent 12%),radial-gradient(circle at 77% 9%,#ffe77a6e,transparent 9%)}
+[data-night=true] .glass{filter:saturate(1.2) brightness(.82)}
+.attic .roomHero{height:44%;bottom:12%;left:48%;translate:-50%;filter:drop-shadow(0 .45cqw .14cqw #310f3066)}
+.roomHero .avatar{height:100%}
+.roomFriend{width:12%;aspect-ratio:1;left:59%;top:40%;background:url('./airport/dokkaebi.png') left top/200% 200%}
+.attic .roomStatus,.attic .canvas h2,.attic .canvas button,.attic .windowName,.welcomeHome{font-size:1.5cqw;padding:.34em 1em;white-space:nowrap}
+.attic .roomStatus{left:1.3%;top:2%;font-size:1.14cqw}
+.attic .canvas h2,.windowName{left:50%;translate:-50%;top:2%}
+.attic .canvas h2{font-size:2.18cqw;border-radius:1.2em .4em}
+.attic .windowName{top:12%;font-size:1.05cqw}
+.attic .hotspots{inset:0;pointer-events:none;display:contents}
+.hotspots .spot{position:absolute;translate:-50%;pointer-events:auto}
+.attic .spot:not(.spot7,.spot8):after{content:'';position:absolute;left:50%;top:100%;width:.7em;height:.7em;background:#231837;border:solid #ffdf92;border-width:0 2px 2px 0;transform:translate(-50%,-42%) rotate(45deg)}
+.spot0{top:15%;left:14%}.spot1{top:20%;left:31%}.spot2{top:59%;left:31%}.spot3{top:60%;left:62%}.spot4{top:14%;left:85%}.spot5{top:33%;left:89%}.spot6{top:50%;left:92%}.spot7{top:2%;left:88%}.spot8{bottom:3%;left:8%}
+.attic button.goBack{bottom:2%;left:50%;translate:-50%;font-size:1.85cqw}
+.attic button.goBack,.attic button.jade,.attic button[aria-pressed=true]{color:#141432;text-shadow:0 1px #fff;background:linear-gradient(#efffdf,#7bfada 42%,#4cdbba)}
+.attic button:hover:not(:disabled),.questBoard button:hover{filter:brightness(1.22);border-color:white}
+.attic button:focus-visible,.questBoard button:focus-visible{outline:3px solid #9efff9;outline-offset:4px}
+.roomFriend,.roomHero,.welcomeHome,.pins,.shelf{pointer-events:none}
+.welcomeHome{top:41%;left:53%;background:#fff2d7;color:#452546;font-weight:900;border-radius:2em 2em 2em 0;border:2px solid #77436d}
+.pins{inset:28% 64% 55% 25.7%;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:50%;gap:2%}
+.pins img{width:100%;height:100%;object-fit:cover;object-position:center 42%;border:.32cqw solid #fff3df;border-bottom-width:.7cqw;rotate:-7deg;box-shadow:0 .2cqw #523347}
+.pins img:nth-child(even){rotate:9deg}
+.shelf{inset:41% 2.7% 50.8% 87%;display:flex}
+.shelf svg{height:100%;width:auto;--local1:#bd417e;--local2:#295675}
+.veil{position:absolute;inset:0;display:grid;place-items:center;background:#130e2db5;backdrop-filter:blur(4px);padding:2%;z-index:4}
+.chamber{width:min(760px,96vw);max-height:90dvh;overflow:auto;overscroll-behavior:contain;background:radial-gradient(ellipse at 50% 0,#462860,#161335 70%);border:4px double #fbd383;border-radius:18px;padding:0 3% 2%;box-shadow:0 15px 60px #050019;font-size:clamp(15px,1.4vw,20px);line-height:1.7}
+.panelHead{display:flex;align-items:center;justify-content:space-between;padding:.7em 0;position:sticky;top:0;z-index:4;background:#241944;border-bottom:1px solid #be905b;margin-bottom:.75em}
+.panelHead h2{font-size:1.3em}
+.attic .chamber button{font-size:inherit;margin:.28em;padding:.55em .95em}
+.attic .chamber button:disabled{opacity:.57;cursor:default}
+.chamber h3{font-size:1.22em;margin:1em 0 .5em}
+.chamber .dailyList{padding:1em}
+.chamber .traveller{font-size:1.25em}
+.sashes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.sashes button span{display:block;font-size:.83em}
+.closet{display:grid;grid-template-columns:36% 1fr;align-items:center;text-align:center}
+.closet .avatar,.rewardArt .avatar{height:min(34dvh,250px);filter:drop-shadow(0 0 18px #e18cff6b)}
+.pool,.souvenirList{display:grid;grid-template-columns:repeat(3,1fr);gap:.4em;text-align:center}
+.pool>div,.souvenirList>div{background:#53457b4a;border:1px solid #bc927484;border-radius:10px;padding:.3em;font-size:.9em}
+.pool .avatar{display:block;height:4em;margin:auto}
+.souvenirList img,.souvenirList svg{width:4em;height:4em;object-fit:cover;margin:auto;--local1:#e2a045;--local2:#b02e63}
+.prize{position:relative;isolation:isolate;overflow:hidden;text-align:center;padding:1em 0;--shine:#48a8ff}
+.prize[data-tier=SR]{--shine:#c36bff}.prize[data-tier=SSR]{--shine:#ffd445}.prize[data-tier=UR]{--shine:#ff8cb3}
+.nova{position:absolute;top:34%;left:50%;translate:-50% -50%;aspect-ratio:1;width:min(66%,50dvh);border-radius:50%;background:repeating-conic-gradient(transparent 0deg 8deg,var(--shine) 10deg 12deg);box-shadow:0 0 60px var(--shine);mask-image:radial-gradient(#000,transparent 70%);z-index:-1}
+.prize[data-tier=UR] .nova{background:conic-gradient(#ff8b96,#ffe782,#58ffbc,#5adfff,#c193ff,#ff8b96)}
+.prize[data-tier=SR] .nova{border:8px double var(--shine);mask-image:none;opacity:.55}
+.prize h3{color:var(--shine);font-size:1.55em}
+.attic .deskPractice{position:absolute;inset:0;z-index:5;background:var(--cream);overflow:auto}
+@media(prefers-reduced-motion:no-preference){
+ .attic[data-animate=true] .roomHero{animation:teleport .53s ease-out,cosy 4s .55s infinite}
+ .attic[data-animate=true] .roomFriend{animation:cosy 3s infinite}
+ .attic[data-animate=true] .welcomeHome{animation:hello 3s both}
+ .attic[data-animate=true] .prize[data-skip=false] .nova{animation:glint 5s infinite linear}
+ .attic[data-animate=true] .prize[data-skip=false] .rewardArt{animation:teleport .6s}
+ .attic[data-animate=true] .prize[data-tier=SSR][data-skip=false] .rewardArt{animation:goldRush .72s ease-out}
+}
+@keyframes goldRush{0%{translate:-100%;filter:brightness(2)}60%{translate:5%;filter:drop-shadow(0 0 24px gold)}}
+@keyframes glint{to{rotate:360deg}}
+@keyframes teleport{from{scale:.36;filter:brightness(2) drop-shadow(0 0 18px #fff)}}
+@keyframes cosy{50%{transform:translateY(-3%)}}
+@keyframes hello{0%,100%{opacity:0}15%,81%{opacity:1}}
+@media(max-width:990px){
+ .terminal .titlemark h1{width:min(44vw,70dvh)}
+ .questBoard{font-size:12px}
+ .quest .questBoard button{padding:.6em}
+ .terminal .goals{max-width:25vw}
+ .junctionHead>div{top:55px}
+}
+@media(max-width:760px){
+ .terminal .platform{grid-template-rows:auto auto 1fr auto}
+ .terminal .questBoard{position:static;width:100%;padding:6px;gap:5px;align-items:stretch}
+ .terminal .goals{max-width:none;flex:1}
+ .terminal .titlemark h1{width:min(59vw,42dvh)}
+ .questBoard .profile .avatar{display:none}
+ .questBoard .profile .xpLine progress{width:4em}
+ .quest .junctionHead button{padding:.55em;font-size:12px}
+ .attic .hotspots{position:static;display:grid;grid-template-columns:repeat(3,1fr);padding:8px 4px;gap:6px}
+ .attic .canvas{margin-bottom:168px}
+ .attic .canvas button.spot{position:static;translate:none;font-size:13px;padding:9px 2px}
+ .attic .canvas button.spot:after{display:none}
+ .attic .canvas button.goBack{font-size:14px}
+ .attic .canvas .roomStatus,.attic .windowName{font-size:9px}
+ .attic .canvas h2{display:none}
+ .attic .windowName{top:2%;left:76%}
+ .attic .canvas .hotspots{position:absolute;top:100%;width:100%}
+ .pool,.souvenirList{grid-template-columns:1fr 1fr}
+ .closet{grid-template-columns:1fr}
+ .closet .avatar{height:18dvh}
+ .attic .chamber button{padding:.55em}
+}
+
+.terminal .questBoard{width:96%;justify-self:stretch}
+.terminal .waiting .passenger{height:min(94%,45vw);width:min(19vw,28dvh);display:flex;align-items:end;justify-content:center;bottom:3%}
+.terminal .waiting .mascot{height:min(62%,30vw);left:calc(50% + min(13vw,14dvh))}
+.terminal .waiting .passenger .avatar{max-height:100%;height:min(31dvh,42vw)}
+.terminal .waiting .passenger:after{display:none}
+@media(max-width:760px){.terminal .questBoard{width:100%}.terminal .waiting .passenger{left:42%}.terminal .waiting .mascot{left:74%}}
+.quest .battle .toolbar .earnings{font-size:14px;gap:.5em;flex:0 1 auto;width:auto;max-width:59%;margin:0;padding:0 6px;border:none;box-shadow:none}
+.quest .battle .toolbar .earnings b{color:var(--gold);font-size:inherit;white-space:normal}
+.quest .battle .toolbar .earnings button{font-size:14px}
+.quest .battle .toolbar .earnings span{color:#fff7ea;letter-spacing:0;font-size:inherit}
+@media(max-width:990px){.quest .battle .toolbar .earnings{order:3;max-width:none;width:100%}}
+@media(min-width:761px){.terminal .titlemark h1{max-width:44vw}.terminal .waiting{min-height:165px}}
+@media(max-width:760px){
+ .terminal .questBoard .goals .dailyList span:not(:last-child){display:none}
+ .terminal .questBoard .goals .dailyList b{line-height:1.8}
+ .terminal .questBoard .goals .dailyList span:last-child{font-size:12px}
+ .terminal .questBoard .goals{padding:6px}
+ .terminal .waiting{min-height:95px}
+ .terminal .titlemark div{font-size:12px;padding:3px 10px;margin:0}
+ .terminal .departures{padding-bottom:10px}
+}
+/* Outline of the cherry sprig, pot and small plants on the window sill. */
+.attic .vase,.attic .windowGlow,.attic .lamplight{inset:0;pointer-events:none}
+.attic .vase{background:inherit;clip-path:polygon(39% 31%,42% 33%,44% 30%,47% 32%,47% 35%,45% 36%,44% 40%,44% 44%,47% 44%,47% 41%,50% 41%,50% 44%,52% 43%,52% 47%,39% 47%)}
+.attic .windowGlow{background:radial-gradient(ellipse 33% 65% at 52% 23%,#ffdea340,transparent);mix-blend-mode:screen}
+[data-night=true] .windowGlow{background:linear-gradient(135deg,#07032924,#0000 60%);mix-blend-mode:multiply}
+.attic .lamplight{background:radial-gradient(circle at 35.5% 13%,#ffde8499,transparent 4%),radial-gradient(circle at 77% 10%,#ffbd5b9c,transparent 6%),radial-gradient(circle at 92% 64%,#ffafd680,transparent 7%);mix-blend-mode:screen}
+.attic .prize .nova{width:min(79%,62dvh);opacity:.86}
+.prize[data-tier=UR] .nova{mask-image:radial-gradient(#000 20%,#0008 37%,transparent 70%);background:repeating-conic-gradient(#ff588c,#ffdc54,#4cf0ff,#9670ff,#ff588c 45deg)}
+.orbitRing{position:absolute;left:50%;top:34%;width:min(72%,43dvh);aspect-ratio:1;translate:-50% -50%;z-index:-1;border:2px solid var(--shine);box-shadow:0 0 15px var(--shine),inset 0 0 9px var(--shine);border-radius:50%;color:#fff5c6}
+.orbitRing:before{content:"";position:absolute;inset:6%;border:3px double currentColor;border-radius:50%}
+.orbitRing i{position:absolute;left:47%;top:0;height:100%;font: bold 2.5dvh serif;text-shadow:0 0 7px var(--shine)}
+.prize[data-tier=SR] .orbitRing:before{border-radius:0;rotate:45deg;inset:15%}
+.prize[data-tier=SSR] .orbitRing{border:5px double #ffdb5c}
+.prize[data-tier=UR] h3{color:#fff2af;text-shadow:-2px 1px #b02988,2px -1px #40949a}
+.chamber .prize h3{margin-top:1.35em;background:linear-gradient(90deg,transparent,#100929 25% 75%,transparent);position:relative}
+.attic .prize .rewardArt{filter:drop-shadow(0 3px 10px var(--shine))}
+@media(prefers-reduced-motion:no-preference){
+ .attic[data-animate=true] .lamplight{animation:ember 3.1s ease-in-out infinite alternate}
+ .attic[data-animate=true] .prize[data-skip=false] .orbitRing{animation:unlockRing .58s ease-out,glint 20s .58s linear infinite reverse}
+}
+@keyframes ember{from{opacity:.45}to{opacity:.95}}
+@keyframes unlockRing{0%{scale:.12}74%{scale:1.11}}
+@media(max-width:540px){
+ .terminal .departures{grid-template-columns:1fr 1fr;display:grid;gap:6px}
+ .terminal .departures .pass{padding:8px 4px;min-height:108px;justify-content:center}
+ .terminal .pass strong{font-size:clamp(14px,4.4vw,18px);white-space:normal}
+ .terminal .pass span{font-size:12px}
+ .terminal .pass .stamps{display:none}
+ .terminal .departures>div{gap:6px}
+ .terminal .more{padding:6px 3px}
+}
+.quest .battle .toolbar .earnings b{display:inline;width:auto;padding:0;text-align:inherit}
+.quest .battle .toolbar .earnings>span:not(.avatar){flex:1;min-width:0;text-align:left;line-height:1.36}
+@media(max-width:600px){
+ .quest .playing .battle[data-done=true][data-difficulty] .toolbar{row-gap:4px}
+ .quest .playing .console.battle[data-done=true][data-difficulty]{gap:6px;padding-top:4px}
+ .quest .battle .toolbar .earnings{gap:4px;padding:3px 0;font-size:13px}
+ .quest .battle .toolbar .earnings button{font-size:13px;padding:8px 5px}
+ .quest .playing .battle[data-done=true][data-difficulty] .trophy h2{font-size:19px}
+ .quest .playing .battle[data-done=true][data-difficulty] .trophy .gold{line-height:1.12;font-size:30px}
+ .quest .playing .battle[data-done=true][data-difficulty] .trophy .actions button{padding:7px;font-size:15px}
+ .quest .playing .battle[data-done=true][data-difficulty] .reflectionBand{padding:6px 8px;gap:4px}
+ .quest .playing .battle[data-done=true][data-difficulty] .resultScore{row-gap:1px;padding-block:3px}
+}
+@media(min-width:991px){
+ .quest .playing .console.battle[data-done=true]>.toolbar{width:min(98%,1580px)}
+ .quest .battle .toolbar .earnings{width:54%;max-width:850px}
+}
