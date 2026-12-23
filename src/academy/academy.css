@@ -63,7 +63,7 @@
 .sceneCast{position:absolute;inset:16% 0 42%;pointer-events:none}
 .runner,.schoolMonster{position:absolute;bottom:0;height:90%;filter:drop-shadow(0 0 8px #ffdb6b)}
 .runner .avatar{height:100%}
-.schoolMonster{right:9%;aspect-ratio:1;background:url(../airport/mimic.png) 0 0/200% 200%}
+.schoolMonster{right:9%;aspect-ratio:1;background:url(../airport/mimic.webp) 0 0/200% 200%}
 .ghostRun{bottom:32%;filter:brightness(1.7) hue-rotate(215deg);opacity:.72}
 [data-hall="4"] .runner{height:64%;transition:left .26s}
 .sceneCast>b{position:absolute;right:3%;top:0}

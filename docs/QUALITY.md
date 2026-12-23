@@ -82,3 +82,6 @@ Encore は [指示書](Hangul-Quest-Encore.md) と [検証記録](Encore.md) を
 ## 魔法学校（担当A・試遊中）
 
 [指示書](academy/Mastery-Training.md) と [条件別判定](academy/MEASURES.md) に従う。src/academy/academy.test.ts の固定日・乱数・100面×3難易度、tests/academy.spec.ts のキーボード経路・IMEイベント・時間・報酬・旧保存に加え、初回・弱点・ゴーストの隔離版で全施設を試遊する。実際の韓国語IME、端末遅延、長期定着はブラウザの模擬値と区別。[比較と残件](academy/STATUS.md) を参照。
+
+## Resonance の回帰
+[検証記録](resonance/QA.md)と[生成手順](resonance/README.md)参照。通常CIでは外部生成禁止。100面×3難易度、初回MP3ゼロ、旧音量の継承、消音・F8・IME、遷移後の古い再生、欠損、本人試聴版と配信物の分離を確認。音声を配る場合は許諾、全件デコード、原文との聴き比べ、曖昧な聴取問題の除外を別途確認する。

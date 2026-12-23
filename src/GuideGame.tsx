@@ -250,9 +250,9 @@ export function Play({course,start,level,choose,home,finish,report,city=0,return
   },[run,paused,done,course,level,finish,temporary,tutor,record,score,visible,adventure,recall])
   if(extra)return <Recommended course={extra} home={home}/>
   return <>
-    {course.battle?<Airport run={run} effect={effect} power={power} cut={cut} hit={hit}/>:<Lounge city={city}/>}
-    {!done&&!course.battle&&<StudyBackdrop n={tutor.session.fixed.all.n+tutor.session.recall.all.n}/>}
     {course.battle&&(!done||!run.hp)&&<Caption role={done?'victory':cut?.tier===30&&!cut.charging?'spell':'opening'} paused={paused||visible}/>}
+    {!done&&!course.battle&&<StudyBackdrop n={tutor.session.fixed.all.n+tutor.session.recall.all.n}/>}
+    {course.battle?<Airport run={run} effect={effect} power={power} cut={cut} hit={hit}/>:<Lounge city={city}/>}
     <section className={course.battle?"console battle":"console quiet"} data-done={done} data-paused={paused} data-difficulty={score?.result().difficulty}>
       <div className="toolbar">
         <b><span>{course.stage!==undefined?route[course.stage].name:course.battle?'空港バトル':course.review?'誤答復習':course.reasons?'おすすめ練習':'ガイド練習'}</span>　<span>{run.completed}{course.count?' / '+course.count:''} 問完了</span></b>

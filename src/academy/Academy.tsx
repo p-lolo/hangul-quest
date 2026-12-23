@@ -1,4 +1,4 @@
-import {useState,useLayoutEffect,useRef,type ReactNode} from 'react'
+import {lazy,Suspense,useState,useLayoutEffect,useRef,type ReactNode} from 'react'
 import {createPortal} from 'react-dom'
 import {audio} from '../sound.ts'
 import {useOptions} from '../Options.tsx'
@@ -9,6 +9,7 @@ import {advise,goals,halls,icons,records,times,tracks,Training,ranks} from './tr
 import {Dashboard} from './Dashboard.tsx'
 import {Session} from './Session.tsx'
 
+const Chapel=lazy(()=>import('../resonance/Chapel.tsx'))
 type Entry='map'|'stats'|'study'|'weak'
 export function AcademyLink({entry='map',children,className}:{entry?:Entry,children:ReactNode,className?:string}){
  const [open,set]=useState(false)
@@ -17,6 +18,7 @@ export function AcademyLink({entry='map',children,className}:{entry?:Entry,child
 }
 const order=[5,7,6,1,0,2,3,4,8]
 function Academy({entry,exit}:{entry:Entry,exit:()=>void}){
+ const [listen,open]=useState(false)
  const [id,pick]=useState(entry==='weak'?1:0)
  const [page,view]=useState(entry==='map'||entry==='stats'?entry:'intro')
  const [list,toggle]=useState(()=>innerWidth<600)
@@ -53,16 +55,16 @@ function Academy({entry,exit}:{entry:Entry,exit:()=>void}){
  }
  function visit(n:number){pick(n);view('intro')}
  const best=book.scores[id===8&&ime?'ime':id]
- return <dialog className="academyHall" data-still={!prefs.motion||!!prefs.effects} ref={dialog} aria-label="魔法学校" onCancel={e=>{e.preventDefault();if(!game)back()}}
+ return <dialog className="academyHall" data-still={!prefs.motion||!!prefs.effects} ref={dialog} aria-label="魔法学校" onCancel={e=>{e.preventDefault();if(listen)open(false);else if(!game)back()}}
  onKeyDown={e=>{
-   if(game||page!=='map')return
+   if(listen||game||page!=='map')return
    const delta=({ArrowUp:-3,ArrowDown:3,ArrowLeft:-1,ArrowRight:1} as Record<string,number>)[e.key]
    if(delta){e.preventDefault();pick(order[(order.indexOf(id)+delta+9)%9])}
    if(e.key==='Enter'&&e.target instanceof HTMLElement&&e.target.closest('.campus')){e.preventDefault();visit(id)}
  }}>
- {game?<Session g={game} retry={start} back={back}/>:<>
+ {listen?<Suspense fallback={<button onClick={()=>open(false)}>校内へ</button>}><Chapel exit={()=>open(false)} study={()=>{open(false);select(0);visit(0)}}/></Suspense>:game?<Session g={game} retry={start} back={back}/>:<>
  <div className="academyBar"><h2>✦ {page==='map'?'魔法学校':page==='stats'?'習熟度':halls[id]}</h2>
- {page==='map'&&<><button onClick={()=>toggle(!list)}>{list?'地図':'一覧'}</button><button onClick={()=>view('stats')}>習熟度</button></>}
+ {page==='map'&&<><button className="gateLink" onClick={()=>open(true)}>♫ 共鳴の聖堂</button><button onClick={()=>toggle(!list)}>{list?'地図':'一覧'}</button><button onClick={()=>view('stats')}>習熟度</button></>}
  <button onClick={()=>update({muted:!prefs.muted})}>音 {prefs.muted?'なし':'あり'}</button>
  <button onClick={back}>{page==='map'?'戻る':'校内へ'}</button></div>
  {page==='map'?<>
