@@ -54,9 +54,14 @@ function Listen({clip,mode,next,back}:{clip:Clip,mode:number,next:()=>void,back:
    tick()
    return ()=>cancelAnimationFrame(frame)
  },[state])
- useEffect(()=>()=>speech.leave(),[])
+ useEffect(()=>{
+   // Preserve the typed prefix but start a new timing interval after a tab switch.
+   const interrupt=()=>{timing.current.last=0}
+   document.addEventListener('visibilitychange',interrupt)
+   return ()=>{document.removeEventListener('visibilitychange',interrupt);speech.leave()}
+ },[])
  function press(input:string){
-   if(!input||state!=='complete'||done)return
+   if(document.hidden||!input||state!=='complete'||done)return
    const t=timing.current,now=performance.now()
    if(t.last)t.total+=Math.min(now-t.last,10000)
    t.last=now

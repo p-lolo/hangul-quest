@@ -1,14 +1,12 @@
-// Node 24. A renderer is an explicitly approved local executable, never an API in the game.
+// Node 24. No credentials, arbitrary text or renderer paths from the browser.
+import {engine,config,authorize,chars,renderer,reserve,retries} from './azure.mjs'
 import {inventory} from '../src/resonance/catalog.ts'
 import {createHash} from 'node:crypto'
-import {mkdirSync,existsSync,readFileSync,renameSync,writeFileSync} from 'node:fs'
-import {spawnSync,execFile} from 'node:child_process'
-import {promisify} from 'node:util'
-const run=promisify(execFile)
+import {mkdirSync,existsSync,readFileSync,renameSync,writeFileSync,rmdirSync,unlinkSync} from 'node:fs'
+import {spawnSync} from 'node:child_process'
 const hash=data=>createHash('sha256').update(data).digest('hex')
 const mode=process.argv[2]??'plan'
-if(!['plan','generate','inspect','release'].includes(mode))throw Error('plan | generate | inspect | release')
-const config={language:'ko-KR',voice:'SunHiNeural',rate:'-5%',pitch:'+0Hz',volume:'+0%',format:'mp3/24000/mono/48',version:1}
+if(!['plan','sample','generate','inspect','release'].includes(mode))throw Error('plan | sample | generate | inspect | release')
 const school=existsSync('src/academy/training.ts')?(await import('../src/academy/training.ts')).voiceSources:undefined
 const refs=inventory(school)
 const tasks=new Map(),counts={}
@@ -38,52 +36,66 @@ function validate(task,file){
  if(samples.some(n=>Math.abs(n)>=32760))throw Error('clipping')
  if([samples.slice(0,120),samples.slice(-120)].some(a=>a.some(n=>Math.abs(n)>400)))throw Error('edge')
  const bytes=readFileSync(file)
+ if(readFileSync('src/resonance/pack.ts','utf8').includes(hash(bytes)))throw Error('private reference')
  return {sha256:hash(bytes),bytes:bytes.length,seconds}
 }
+const total=[...tasks.values()].reduce((n,t)=>n+chars(t.text),0)
+console.log({total,maxUnits:total*retries})
 if(mode==='plan'){
- save(plan+'/manifest.ndjson',{config,counts,unique:tasks.size,excluded:refs.filter(r=>r.exclude).length})
+ save(plan+'/manifest.ndjson',{config,total,counts,unique:tasks.size,excluded:refs.filter(r=>r.exclude).length})
  writeFileSync(plan+'/index.ndjson',refs.map(r=>JSON.stringify(r)).join('\n')+'\n')
  writeFileSync(plan+'/pending.ndjson',[...tasks.values()].map(r=>JSON.stringify(r)).join('\n')+'\n')
 }else{
  mkdirSync(directory,{recursive:true})
+ const render=mode==='sample'||mode==='generate'
  const approval=mode==='inspect'?{}:load(directory+'/rights.json')
- if(mode!=='inspect'&&(approval.batch!==true||approval.store!==true||!approval.evidence||!approval.engine))throw Error('batch and storage permission required')
- if(mode==='release'&&(approval.web!==true||approval.download!==true))throw Error('distribution not approved')
- const queue=[...tasks.values()]
- async function worker(){
-  while(queue.length){
-   const task=queue.shift(),base=directory+'/'+task.key,mp3=base+'.mp3',record=base+'.json'
-   let previous
-   try{previous=load(record)}catch{/* missing or interrupted */}
-   const binding=previous?.text===task.text&&previous.key===task.key&&previous.source===(approval.engine??previous.source)
-   try{
-     const checked=validate(task,mp3)
-     if(!binding||checked.sha256!==previous.sha256)throw Error('binding')
-     Object.assign(task,checked,{source:previous.source,state:'checked',reason:'needs-human-review'})
-     continue
-   }catch(error){task.reason=error.message}
-   if(mode!=='generate')continue
-   for(let attempt=0;attempt<3;attempt++){
-    const temp=base+'.part.mp3'
-    try{
-      await run(approval.renderer,[JSON.stringify({...config,text:task.text}),temp],{timeout:45000})
-      const checked=validate(task,temp)
-      renameSync(temp,mp3)
-      Object.assign(task,checked,{source:approval.engine,state:'checked',reason:'needs-human-review'})
-      break
-    }catch{task.state='failed';task.reason='render-or-decode';await new Promise(r=>setTimeout(r,300*(attempt+1)))}
-   }
-   save(record,task)
-  }
+ if(mode!=='inspect')authorize(approval,mode)
+ const lock=directory+'/active'
+ mkdirSync(lock)
+ process.once('exit',()=>rmdirSync(lock))
+ const ledger=directory+'/spent.json'
+ const representative='저는 일본 사람입니다.'
+ const queue=[...tasks.values()].filter(t=>mode!=='sample'||t.text===representative)
+ if(!queue.length)throw Error('no sample')
+ if(mode==='generate'){
+   const sample=queue.find(t=>t.text===representative)
+   const review=load(directory+'/reviews.json')[sample.key]
+   const checked=validate(sample,directory+'/'+sample.key+'.mp3')
+   if(review?.pronunciation!==true||review.sha256!==checked.sha256||review.text!==sample.text||
+      load(directory+'/'+sample.key+'.json').source!==engine)throw Error('sample approval mismatch')
  }
- await Promise.all([worker(),worker()])
+ const allowed=new Map(queue.map(t=>[t.key,t.text]))
+ const speak=render?renderer({region:approval.region,key:process.env.AZURE_SPEECH_KEY,allowed,
+   charge:text=>save(ledger,reserve(approval,existsSync(ledger)?load(ledger):undefined,text))}):null
+ let missing=0
+ for(const task of queue){
+   const base=directory+'/'+task.key,mp3=base+'.mp3',record=base+'.json'
+   try{
+     const previous=load(record),checked=validate(task,mp3)
+     if(previous.text!==task.text||previous.key!==task.key||previous.source!==engine||checked.sha256!==previous.sha256)throw Error('binding')
+     Object.assign(task,checked,{source:engine,state:'checked',reason:'needs-human-review'})
+     continue
+   }catch(error){task.reason=existsSync(record)?(error instanceof SyntaxError?'binding':error.message):'missing'}
+   missing+=chars(task.text)
+   if(!render)continue
+   const temp=base+'.part.mp3'
+   try{
+     const bytes=await speak(task)
+     writeFileSync(temp,bytes)
+     const checked=validate(task,temp)
+     renameSync(temp,mp3)
+     Object.assign(task,checked,{source:engine,state:'checked',reason:'needs-human-review'})
+     save(record,task)
+   }finally{if(existsSync(temp))unlinkSync(temp)}
+ }
+ console.log({cached:queue.length?queue.reduce((n,t)=>n+chars(t.text),0)-missing:0,needed:missing,worst:missing*retries})
  const seen=new Map()
  for(const t of tasks.values())if(t.sha256){
    const duplicate=seen.get(t.sha256)
    if(duplicate)for(const row of [t,duplicate])Object.assign(row,{state:'failed',reason:'same-file-different-text'})
    seen.set(t.sha256,t)
  }
- save(directory+'/status.json',[...tasks.values()])
+ save(directory+(mode==='sample'?'/sample.json':'/status.json'),queue)
  if(mode==='release'){
    const reviews=load(directory+'/reviews.json')
    const clips=[]
@@ -98,6 +110,6 @@ if(mode==='plan'){
    if(!clips.length)throw Error('no reviewed clips')
    writeFileSync('src/resonance/released.ts',"import type {Clip} from './lines.ts'\nexport const released:Clip[]="+JSON.stringify(clips)+'\n')
  }
- if([...tasks.values()].some(t=>t.state!=='checked'))process.exitCode=1
+ if(queue.some(t=>t.state!=='checked'))process.exitCode=1
 }
 console.log({counts,refs:refs.length,unique:tasks.size,excluded:refs.filter(r=>r.exclude).length})
