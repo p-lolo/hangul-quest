@@ -1,5 +1,12 @@
 # 再開メモ
 
+## 2026-12-23　Resonance の再開点
+RS-01 は main 566a66d から分離した feat/resonance。#49 の変更と聖堂画面は別の feat/resonance-school。 #47・48・45 は main に統合済み。#49・50・51 には書き込まない。
+
+[試遊と台帳](resonance/README.md) → [検証](resonance/QA.md)。次は本人による3音源の聴感確認と一括生成・保存・配布権の確認。公開音声0件、追加台詞3件とExpert未収録。RS-01と#49が統合された後でRS-02の基点を再照合し、共通分の重複を除いて台帳を再生成する。人間の承認までDraft。既存記録は下記の各作業時点のもの。
+
+## 前回までの記録
+
 最終更新 2026-12-23（日本時間） · [開発ルール](../AGENTS.md) → 本書 → [目標](VISION.md) → [計画](ROADMAP.md) → [作業表](BACKLOG.md)
 
 **基点**　main 7afa35d で [Voyage #46](https://github.com/p-lolo/hangul-quest/pull/46) が統合済み。本人の前作評価を受けて生活・地方の続きを採用。[Dialogue #45](https://github.com/p-lolo/hangul-quest/pull/45) は別系統。作業ツリー、実行環境、データを混ぜない。

@@ -61,12 +61,21 @@ class Mixer{
       }else {this.onBlocked(false);this.sync()}
     }catch{this.onBlocked(true)}
   }
+  private ducked=false
+  duck(active:boolean){
+    if(this.ducked===active)return
+    this.ducked=active
+    if(!this.ctx||!this.out)return
+    const g=this.out.music.gain,t=this.ctx.currentTime
+    g.cancelScheduledValues(t)
+    g.setTargetAtTime(this.prefs.muted?0:this.prefs.music/100*(active?.22:1),t,active?.023:.09)
+  }
   apply(p:Options){
     this.prefs=p
     if(!this.ctx || !this.out)return
     for(const key of Object.keys(this.out) as Bus[]){
       const gain=this.out[key].gain
-      const target=p.muted?0:p[key]/100
+      const target=p.muted?0:p[key]/100*(key==='music'&&this.ducked?.22:1)
       const now=this.ctx.currentTime
       if(typeof gain.cancelAndHoldAtTime==='function')gain.cancelAndHoldAtTime(now)
       else {

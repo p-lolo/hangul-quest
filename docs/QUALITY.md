@@ -78,3 +78,6 @@ Encore は [指示書](Hangul-Quest-Encore.md) と [検証記録](Encore.md) を
 - 釜山選択 → 部屋 → 抽選・装備 → 冒険に戻る → 同じ面 → 結果 → 部屋 → 結果 → 次戦。途中終了でも結果の成長欄は1個。机 → 記録 → Esc → 苦手練習の往復。狭い画面と大画面で次戦と「詳しく」を確認。
 - `src/growth.test.ts`、`tests/chronicle.spec.ts` で日付、同時操作、失敗、復帰を担保。Node 24 の `node --experimental-transform-types scripts/chronicle-sim.mjs` で日次条件と抽選分布を再現。製品には試遊用データや固定乱数を含めない。
 - [素材台帳](chronicle/ASSETS.md) を参照し昼夜・服・カットイン・音量設定を点検。単体版の起動負荷は、同一環境で前版と交互に3回測り中央値を比較する。
+
+## Resonance の回帰
+[検証記録](resonance/QA.md)と[生成手順](resonance/README.md)参照。通常CIでは外部生成禁止。100面×3難易度、初回MP3ゼロ、旧音量の継承、消音・F8・IME、遷移後の古い再生、欠損、本人試聴版と配信物の分離を確認。音声を配る場合は許諾、全件デコード、原文との聴き比べ、曖昧な聴取問題の除外を別途確認する。

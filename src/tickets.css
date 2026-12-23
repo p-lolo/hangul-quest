@@ -18,8 +18,8 @@ button{font-weight:700}
 .titlemark div{display:inline-block;border-radius:30px;background:#14254eee;color:white;padding:7px 22px;margin-top:1.4dvh;font-weight:750;font-size:clamp(14px,1.65dvh,21px)}
 .waiting{align-self:stretch;position:relative;width:min(100%,1100px);min-height:190px;container-type:size}
 .passenger,.mascot{display:block;position:absolute;aspect-ratio:1;pointer-events:none}
-.passenger{height:min(116cqh,55cqw);left:46%;bottom:-7%;transform:translateX(-50%);background:url(./airport/hero.png) 0 0/300% 200%}
-.mascot{aspect-ratio:1261/1247;left:62%;height:min(66cqh,30cqw);bottom:-7%;transform:translateX(-50%);background:url(./airport/dokkaebi.png) 0 0/200% 200%}
+.passenger{height:min(116cqh,55cqw);left:46%;bottom:-7%;transform:translateX(-50%);background:url(./airport/hero.webp) 0 0/300% 200%}
+.mascot{aspect-ratio:1261/1247;left:62%;height:min(66cqh,30cqw);bottom:-7%;transform:translateX(-50%);background:url(./airport/dokkaebi.webp) 0 0/200% 200%}
 .departures{align-self:end;align-items:stretch;gap:clamp(16px,2vw,42px);width:min(90%,1320px);padding-bottom:3dvh}
 .departures>div{display:flex;flex:1;flex-direction:column;align-items:center;gap:clamp(12px,2dvh,26px)}
 .pass,.onward{background:var(--gold);color:var(--ink);border:3px solid #fff4cc;box-shadow:0 6px #bb6325,0 10px 20px #0d204a55}
@@ -32,7 +32,7 @@ button{font-weight:700}
 .sealMark{display:inline-block;border:2px solid;border-radius:18px;color:#8c351e;font-size:.8em;margin:0 4px;padding:2px 7px;transform:rotate(-4deg)}
 .more,.classic,.school header button,.studyMenu header button,.voyage header button{background:var(--navy);color:white;padding:8px 20px;border:1px solid #fff9}
 .more{font-size:clamp(15px,1.8dvh,21px)}
-.lounge{background:linear-gradient(#104342ab,#0c3941bf),url(./airport/nightStages.png) center var(--scene)/100% 301%;color:#f0fffb;padding:0 10vw;font-size:clamp(18px,2.4dvh,32px);position:relative;height:clamp(76px,13dvh,150px);container-type:size}
+.lounge{background:linear-gradient(#104342ab,#0c3941bf),url(./airport/nightStages.webp) center var(--scene)/100% 301%;color:#f0fffb;padding:0 10vw;font-size:clamp(18px,2.4dvh,32px);position:relative;height:clamp(76px,13dvh,150px);container-type:size}
 .lounge .mascot{left:83%;height:138cqh;bottom:-28%;clip-path:inset(0 0 21%)}
 .studyMenu>div+div{max-width:980px;padding:12px 3vw 30px;margin:auto}
 .studyMenu h2{margin:12px 0}
