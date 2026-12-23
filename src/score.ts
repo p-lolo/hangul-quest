@@ -65,6 +65,7 @@ const tunnel=[
 ]
 
 export function tempo(song:number,city:number){
+  if(song===6)return 78
   const track=voyages[city-3]
   if(track&&(song===2||song===3))return track.bpm+(song===3?8:0)
   return song===2?[150,156,160][city]:song===3?164:themes[song===4?1:0].bpm
@@ -79,6 +80,21 @@ export function keyOffset(song:number,city:number){
 export function score(song:number,city:number,tick:number,level:number,play:Note){
   const step=15/tempo(song,city)
   const bar=Math.floor(tick/16)%32,i=tick%16,j=i>>1
+  if(song===6){
+    // Window seat. Slow compound arpeggios, with a flute answering the glass bells.
+    const chords=[[50,57,61,66],[49,57,64,69],[47,54,62,66],[45,52,61,66],
+      [43,50,59,66],[42,49,57,62],[40,47,55,62],[45,52,59,61]]
+    const chord=chords[bar%8]
+    const tune=[[78,0,76,74],[73,69,0,71],[74,0,78,81],[76,0,0,73],
+      [71,74,78,0],[76,74,69,0],[67,71,76,78],[73,71,69,0]]
+    if(i%2)return
+    const offset=j%2?.035:0
+    play(chord[[0,1,2,3,1,2,3,2][j]],offset,.88,j===0?.16:.094,j?'tine':'bass',undefined,j%2?.26:-.24)
+    const top=tune[bar%8][j>>1]
+    if(j%2===0&&top)play(top,0,.61,.14,bar%16<8?'pearl':'flute')
+    if(bar>=16&&j===5)play(chord[2]+12,.03,.6,.08,'zither')
+    return
+  }
   if(song===1||song===4){
     if(i%2)return
     const cafe=song===4

@@ -1,3 +1,5 @@
+import {Residence} from './Chronicle.tsx'
+import './chronicle.css'
 import {HistoryRun} from './history.ts'
 import {useHistory} from './useHistory.ts'
 import {HistoryButton} from './Journal.tsx'
@@ -242,4 +244,4 @@ function Physical({s,set,finish,level,changeLevel,replay}:{replay:()=>void,level
       : 'PCのキーボードを半角英数に切り替えてください。時間制限・減点はありません。'}</footer>
   </>
 }
-createRoot(document.getElementById('root')!).render(<OptionsProvider><App/></OptionsProvider>)
+createRoot(document.getElementById('root')!).render(<OptionsProvider><App/><Residence/></OptionsProvider>)

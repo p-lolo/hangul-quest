@@ -1,3 +1,4 @@
+import {Avatar} from './Avatar.tsx'
 import {useLayoutEffect,useMemo,useRef,useState,type KeyboardEvent} from 'react'
 import {createPortal} from 'react-dom'
 import {itinerary,type RecordBook} from './progress.ts'
@@ -100,7 +101,7 @@ export function Passport({book,city,close,award=false}:Props){
   return createPortal(<dialog className="passport" ref={dialog} aria-label="旅のパスポート"
     data-animate={prefs.motion&&!prefs.effects} onKeyDown={keyboard}
     onCancel={e=>{e.preventDefault();if(e.target===dialog.current)close()}}>
-    <div className="passportTop">
+    <div className="passportTop"><Avatar/>
       <h2>旅のパスポート</h2>
       <span>{opened?'初クリア記念':'旅の思い出'}　{places.filter(p=>p.won).length} / {cities.length}</span>
       <button onClick={close}>{opened?'スキップ':'閉じる'}　×</button>

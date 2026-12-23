@@ -1,3 +1,4 @@
+import {RoomButton} from './Chronicle.tsx'
 import {souvenir} from './passport.ts'
 import {type KeyboardEvent} from 'react'
 import {lines,finishedLine,resume,open,earned,stars,allClear,type RecordBook} from './progress.ts'
@@ -27,7 +28,7 @@ export function Junction({book,choose,home,passport,focus}:{book:RecordBook,choo
     <div className="junctionHead">
       <button onClick={home}>ホームへ戻る</button>
       <div><h1>明洞発　星の鉄道</h1><span>{allClear(book)?'全旅程クリア！':'旅程図　行き先を選ぼう'}　★ {book.reduce((n,b)=>n+stars(b),0)} / {route.length*3}　王冠 {book.filter(b=>b?.crown).length}/{route.length}</span></div>
-      <button aria-haspopup="dialog" onClick={passport}>旅のパスポート</button>
+      <RoomButton/><button aria-haspopup="dialog" onClick={passport}>旅のパスポート</button>
     </div>
     <svg className="junctionRail" aria-hidden="true" viewBox="0 0 1200 720" preserveAspectRatio="none">
       {['M600 478Q558 418 380 430T200 372','M600 478V372','M600 478Q642 418 820 430T1000 372'].map((d,i)=>

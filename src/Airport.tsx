@@ -1,3 +1,4 @@
+import {Avatar,useGrowth,Charm} from './Avatar.tsx'
 import {tempo} from './score.ts'
 import {bosses,panoramas} from './scenery.ts'
 import {grade,stars} from './progress.ts'
@@ -47,6 +48,11 @@ function Frame({src,frame,cols=2,name,feet=[50,50]}:{
 }
 
 function Wizard({pose}:{pose:number}){
+  const s=useGrowth()
+  if(s.look)return <div className="frame wizard dressed" style={{
+    backgroundPosition:[0,50,100,50,0,100][pose]+'% '+(s.look-1)*50+'%',
+    transform:'translate(-'+[55,43,45,43,55,45][pose]+'%,-'+(s.look===1?87:84)+'%)'
+  }}/>
   return <Frame name="wizard" src={hero} cols={3} frame={pose}
     feet={[[52,87],[41,87],[46,86],[42,86],[52,85],[47,80]][pose]}/>
 }
@@ -112,7 +118,7 @@ export function Airport({run,effect,power=0,cut,hit}:{hit?:(Verdict&{id:number})
     {hit&&<Judgment key={hit.id} hit={hit}/>}
     <div className="flight">
       <div className="passCard">
-        <i className="medallion" style={{backgroundImage:'url("'+hero+'")'}}/>
+        <i className="medallion"><Avatar/></i>
         <span><b>한글 Quest</b><small>{code(stage)}　{cities[city].name} · {cities[city].ko}</small></span>
       </div>
       {run.combo>0 && <div className="combo">
@@ -137,7 +143,7 @@ export function Airport({run,effect,power=0,cut,hit}:{hit?:(Verdict&{id:number})
       {stage===9 && win && <div className="turnstile"><i/><b>↑</b><i/></div>}
       <div className="team">
         <div className={power===10?"partner help":"partner"}><Frame name="friend" src={companion} frame={pet} feet={[[52,77],[48,74],[45,80],[50,78]][pet]}/></div>
-        <div className="caster"><Wizard pose={pose}/></div>
+        <div className="caster"><Wizard pose={pose}/><Charm/></div>
         {!still && (step>0||fire) && !run.paused && <div className="ritual" data-step={step}>
           <Compass/><i key={effect?.id}/>
         </div>}

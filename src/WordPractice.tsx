@@ -101,7 +101,7 @@ function Round({index,choose}:{index:number,choose:(i:number|null)=>void}) {
             if(document.hidden)return
             const result=answer(s,text,composing)
             if(result===s||result.correct===null)return
-            record.answer(result.correct)
+            record.answer(result.correct,word.ko)
             if(last)record.finish()
             set(result)
           }}>回答する</button>}

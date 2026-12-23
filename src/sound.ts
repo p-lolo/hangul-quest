@@ -89,6 +89,17 @@ class Mixer{
     this.district=district
     if(this.active===2||this.active===3)this.sync()
   }
+  currentScene(){return this.scene}
+  chime(tier:number){
+    if(!this.ctx||!this.instruments||!this.out||this.prefs.muted||!this.prefs.master||!this.prefs.effectsVolume||document.hidden)return
+    const ring=this.instruments.instrument('event',this.out.effectsVolume,this.ctx.currentTime)
+    const tunes=[[71,78,83],[66,69,73,78,81],[62,69,74,78,81,86],[62,66,69,76,74,81,78,85,86,90],[69,73,76,81,85]]
+    tunes[tier].forEach((n,i)=>{
+      ring(n,i*.096,.39,.23,'pearl',undefined,i%2?.27:-.27)
+      if(tier>=2)ring(n-12,i*.096,.29,.115,'tine')
+    })
+    if(tier===3)[50,54,57,61].forEach(n=>ring(n,.86,1.1,.12,'reed'))
+  }
   change(scene:number){
     if(scene===1||scene===4){
       this.level=this.requested=0

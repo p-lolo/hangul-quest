@@ -1,3 +1,4 @@
+import {award} from './growth.ts'
 import {route} from './route.ts'
 import {rank,scoreVersion,type AdventureScore,type Difficulty} from './adventureScore.ts'
 import {groups,type Stat,type Tutor} from './learning.ts'
@@ -263,13 +264,22 @@ export class HistoryRun implements Receipt{
       this.clean=true
     }
   }
-  answer(ok:boolean){
+  private imeLetters=0
+  reward(tutor?:Tutor,win=false){
+    const n=(tutor?.session.recall.all.n??0)+(tutor?.session.fixed.all.n??0)
+    const solo=(tutor?.session.recall.all.solo??0)+(tutor?.session.fixed.all.solo??0)
+    award(this,this.base.ime?this.imeLetters:Math.max(n,this.completed),solo,win,tutor?.breakthrough)
+  }
+  answer(ok:boolean,word=''){
     if(this.entry)return
+    if(ok&&this.base.ime)this.imeLetters+=word.match(/[가-힣]/g)?.length??0
     this.completed++
     if(ok)this.correct++
   }
   finish(tutor?:Tutor,now=performance.now(),date=new Date(),score?:AdventureScore){
-    if(this.entry||!this.completed)return
+    if(this.entry)return
+    this.reward(tutor,!!score)
+    if(!this.completed)return
     this.running(false,now)
     const fixed=segment(tutor?.session.fixed)
     const recall=segment(tutor?.session.recall)
