@@ -23,6 +23,7 @@
 | Voyage・VY-01〜06 | 行き先を選び旅先の表現と絵を持ち帰る | Adventure Score → 旧記録保全、3路線、55面×3、11の思い出 | main #46 |
 | Voyage II・V2-01〜05 | 旅先の会話を日記で思い出す | Voyage → 旧55面の維持、生活・地方の9街、100面×3、20の絵と印 | [試遊・統合待ち](voyage-2/STATUS.md) |
 | Chronicle・CH-01〜05 | 旅の記念と昨日からの上達を確かめて次の練習へ | Voyage II → 20景色、短時間の成長、無償衣装、旧記録の保護、試遊 | [試遊・統合待ち](chronicle/STATUS.md) |
+| Mastery＋Training・AC-01〜04 | 苦手を見つけ、練習し、別の日に自力で再現する | Chronicle → 学校、自習室、個別評価、8特訓、保存互換、試遊 | [担当A・統合待ち](academy/STATUS.md)。B 素材は別途判断 |
 
 ## 次の進め方
 

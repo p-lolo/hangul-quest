@@ -1,3 +1,4 @@
+import {adaptive,load} from './academy/mastery.ts'
 import {airport,phrases} from './travel.ts'
 import {vocabulary} from './vocabulary.ts'
 import {lifeAreas} from './lifeLessons.ts'
@@ -121,6 +122,7 @@ export const route:Stage[]=[
 ]
 export function courseFor(i:number,first:boolean,previous?:Course):Course{
   if(i===0 && first) return {...airport,stage:i}
+  const progress=typeof window!=='undefined'?load():null
   const current=route[i]
   const {count,lineCount}=current
   function sample(options:Prompt[],n:number){
@@ -130,11 +132,14 @@ export function courseFor(i:number,first:boolean,previous?:Course):Course{
   // An immediate retry on the extension keeps the same quotas. Draw unseen
   // material first, then shuffle in only the repeats needed to fill the hand.
   const retry=i>=55&&previous?.stage===i?previous.items:null
+  function select(options:Prompt[],n:number){
+    return progress&&Object.keys(progress.keys).length?adaptive(options,n,progress):sample(options,n)
+  }
   function draw(options:Prompt[],n:number){
-    if(!retry)return sample(options,n)
+    if(!retry)return select(options,n)
     const fresh=options.filter(p=>!retry.includes(p))
-    if(fresh.length>=n)return sample(fresh,n)
-    const repeats=sample(options.filter(p=>retry.includes(p)),n-fresh.length)
+    if(fresh.length>=n)return select(fresh,n)
+    const repeats=select(options.filter(p=>retry.includes(p)),n-fresh.length)
     return sample([...fresh,...repeats],n)
   }
   // One word and one expression from each stop, in independently shuffled order.

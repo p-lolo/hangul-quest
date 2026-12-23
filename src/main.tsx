@@ -1,3 +1,5 @@
+import {material} from './academy/mastery.ts'
+import {useTracker} from './academy/useTracker.ts'
 import {HistoryRun} from './history.ts'
 import {useHistory} from './useHistory.ts'
 import {HistoryButton} from './Journal.tsx'
@@ -27,6 +29,7 @@ import './book.css'
 import './outcome.css'
 import {Residence} from './Chronicle.tsx'
 import './chronicle.css'
+import './academy/academy.css'
 
 
 function Assembly({text,code,offset,letters}:{letters:boolean,text:string,code:string,offset:number}) {
@@ -179,6 +182,8 @@ function toggleHint(s:State):State {
 
 function Physical({s,set,finish,level,changeLevel,replay}:{replay:()=>void,level:number,changeLevel:(n:number)=>void,s:State,set:React.Dispatch<React.SetStateAction<State>>,finish:()=>void}){
 
+  const {visible}=useOptions()
+  const tracker=useTracker('入門',visible,!s.queue.length)
   const stage=stages[s.stage]
   const text=(code:string)=>stage.targets.find(t=>t.code===code)?.text??''
   const [record]=useHistory(()=>new HistoryRun({
@@ -200,10 +205,12 @@ function Physical({s,set,finish,level,changeLevel,replay}:{replay:()=>void,level
         toggle()
       } else if(/^Key[A-Z]$/.test(e.code)){
         const now=performance.now()
+        const key=current.queue[0][current.offset].toLowerCase(),char=text(current.queue[0])
         const updated=play(current,e.code)
         const complete=updated.hits!==current.hits
         current=updated
         record.key(e.code.slice(3),!updated.wrong,complete)
+        tracker.press(key,e.code.slice(3).toLowerCase(),char,level,level<6||s.temporary||tutor.assistedHere,!updated.wrong,now,material(char),complete)
         tutor.attempt(!updated.wrong,now)
         if(!updated.queue.length||s.retry!==updated.retry)record.finish(tutor,now)
         else if(complete)tutor.begin(text(updated.queue[0]),level,now)

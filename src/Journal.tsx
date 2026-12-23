@@ -1,3 +1,4 @@
+import {AcademyLink} from './academy/Academy.tsx'
 import {Earnings} from './RoomLinks.tsx'
 import {useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {createPortal} from 'react-dom'
@@ -254,6 +255,7 @@ export function Journal({close,practice,range}:Practice&{close:()=>void}){
   }
   return createPortal(<dialog ref={ref} className="journal" aria-label="学習記録" onClose={close}>
     <div className="logHead">
+      <AcademyLink entry="stats">習熟度</AcademyLink>
       <h2>学習記録</h2>
       <div>{['成長','分析','履歴','保存と復元'].map(t=>
         <button key={t} aria-pressed={tab===t} onClick={()=>go(t)}>{t}</button>)}</div>

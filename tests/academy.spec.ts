@@ -1,0 +1,86 @@
+import {test,expect,type Page} from '@playwright/test'
+import {split} from '../src/guided'
+import {ledger} from '../src/academy/mastery'
+import {bookKey} from '../src/academy/training'
+
+const school=(page:Page)=>page.locator('.academyHall')
+const tap=(p:Page,name:string)=>school(p).getByRole('button',{name}).last().click()
+async function enter(page:Page,name:string){
+ const tile=school(page).locator('.campus button').filter({hasText:name})
+ await tile.click()
+ if(await school(page).locator('.faculty').count())await school(page).locator('.faculty .primary').click()
+}
+async function typeWord(p:Page){
+ const text=await school(p).locator('.incantation>div').innerText()
+ for(const c of split(text).code)await p.keyboard.press(c===' '?'Space':/[A-Z]/.test(c)?'Shift+Key'+c:'Key'+c.toUpperCase())
+}
+test.beforeEach(async({page})=>{
+ await page.clock.install({time:new Date('2026-12-23T12:00:00Z')})
+ await page.goto('./')
+ await page.locator('.schoolPass').click()
+ await page.clock.pauseAt(new Date('2026-12-23T12:01:00Z'))
+})
+test('keyboard-only map, active minute, retry and preserved selection',async({page:p})=>{
+ const a=school(p)
+ await p.keyboard.press('ArrowRight');await p.keyboard.press('Enter')
+ await expect(a.locator('.academyBar')).toContainText('魔力炉')
+ await p.keyboard.press('Enter');await typeWord(p)
+ await p.keyboard.press('Escape')
+ await p.clock.fastForward(65000)
+ await expect(a.locator('.diploma')).toHaveCount(0)
+ await p.keyboard.press('Escape');await p.clock.fastForward(60100)
+ await expect(a.locator('.diploma')).toContainText('大放出')
+ await p.keyboard.press('Enter')
+ await expect(a.locator('.incantation')).toBeVisible()
+ await tap(p,'終了');await tap(p,'戻る');await tap(p,'校内へ')
+ await expect(a.locator('.campus [aria-pressed=true]')).toContainText('魔力炉')
+})
+test('IME composition, confirmed Enter, draft preservation, spaces, no invented keys',async({page:p})=>{
+ await enter(p,'筆記');await tap(p,'韓国語IME');await tap(p,'はじめる')
+ const input=school(p).locator('.ink input')
+ const ask=school(p).locator('.incantation>div')
+ await input.fill('커피');await p.keyboard.press('Enter')
+ await expect(ask).toHaveText('커피를')
+ await input.dispatchEvent('compositionstart')
+ await input.fill('커필')
+ await input.dispatchEvent('keydown',{key:'Enter',isComposing:true,keyCode:229})
+ await input.fill('커피를');await input.dispatchEvent('compositionend')
+ await expect(ask).toHaveText('커피를')
+ await tap(p,'一時停止');await tap(p,'再開')
+ await expect(input).toHaveValue('커피를')
+ await p.keyboard.press('Enter');await expect(ask).toHaveText('커피를 마셔요')
+ await input.fill('커피를 마셔요x');await p.keyboard.press('Backspace');await p.keyboard.press('Enter')
+ await input.fill('같이 가요');await p.keyboard.press('Enter')
+ await expect(school(p).locator('.diploma')).toContainText('清書完成')
+ expect(await p.evaluate(k=>localStorage.getItem(k),ledger)).toBeNull()
+})
+test('mirror only persists timings, hint disqualifies stars, exam departure excluded',async({page:p})=>{
+ const book=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)!),bookKey)
+ const leave=async()=>{await tap(p,'戻る');await tap(p,'校内へ')}
+ await enter(p,'鏡');await tap(p,'はじめる')
+ for(let i=0;i<5;i++){await p.clock.fastForward(100);await typeWord(p)}
+ expect((await book()).ghost).toHaveLength(24)
+ await tap(p,'もう一度');await expect(school(p).locator('.ghostRun')).toBeVisible()
+ await tap(p,'終了');await leave()
+ await enter(p,'星空');await tap(p,'はじめる');await p.keyboard.press('Slash')
+ for(let i=0;i<5;i++)await typeWord(p)
+ expect((await book()).scores[5]).toBeUndefined()
+ await leave()
+ await enter(p,'大講堂');await tap(p,'はじめる');await typeWord(p);await tap(p,'終了')
+ expect((await book()).tests).toHaveLength(0)
+ await tap(p,'もう一度');await typeWord(p);await typeWord(p);await p.clock.fastForward(60100)
+ expect((await book()).tests).toHaveLength(1)
+ await expect(school(p).locator('.reportGrid')).toContainText('正打KPM')
+})
+test('legacy progress stays byte-identical during school study, three letter reward only once',async({page:p})=>{
+ const legacy=JSON.stringify({version:1,best:Array(90).fill({right:97,total:100,crown:false})})
+ await p.evaluate(v=>localStorage.setItem('quest.journey.v1',v),legacy)
+ await enter(p,'自習室')
+ await tap(p,'はじめる')
+ await typeWord(p);await typeWord(p)
+ await tap(p,'終了')
+ await expect(school(p).locator('.diploma')).toContainText('+3 EXP')
+ await tap(p,'戻る')
+ expect(await p.evaluate(()=>localStorage.getItem('quest.journey.v1'))).toBe(legacy)
+ expect(await p.evaluate(()=>JSON.parse(localStorage.getItem('quest.chronicle.v1')!).xp)).toBe(3)
+})

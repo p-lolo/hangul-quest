@@ -2,6 +2,8 @@
 
 最終更新 2026-12-23（日本時間） · [開発ルール](../AGENTS.md) → 本書 → [目標](VISION.md) → [計画](ROADMAP.md) → [作業表](BACKLOG.md)
 
+**担当A・試遊中**　#48 の f184f70 から分離した feat/mastery-academy。AC-01〜04 の [指示書](academy/Mastery-Training.md)、[検証結果・再開手順](academy/STATUS.md)、[計算例](academy/MEASURES.md)。学校記録は quest.academy.v1 と quest.academy.records.v1。B の素材制作は並行作業で未接続。次に #47 → #48 の統合状態を確認し、学校PRの基点・実機IME・先端CIを再確認。本人の試遊・統合前に Done にしない。
+
 **基点**　main 7afa35d で [Voyage #46](https://github.com/p-lolo/hangul-quest/pull/46) が統合済み。本人の前作評価を受けて生活・地方の続きを採用。[Dialogue #45](https://github.com/p-lolo/hangul-quest/pull/45) は別系統。作業ツリー、実行環境、データを混ぜない。
 
 **現在**　[Chronicle 指示書](Hangul-Quest-Chronicle.md) に基づく CH-01〜05 は feat/chronicle で試遊・レビュー待ち。[Voyage II #47](https://github.com/p-lolo/hangul-quest/pull/47) の fcfcb99 が基点。[5周の検証記録](chronicle/STATUS.md)・[素材](chronicle/ASSETS.md)。成長は quest.chronicle.v1 に隔離。学習履歴の読み込みで EXP を補わない。

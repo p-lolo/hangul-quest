@@ -15,6 +15,10 @@
 | CH-03 | Chronicle | P1 | In Progress | PO | 旅の思い出を飾る | 20街、昼夜、印・写真、称号、旧記録復元 | CH-01、V2-04 |
 | CH-04 | Chronicle | P1 | In Progress | PO | 新しい服で再戦する | 無償抽選4等級、装備、帰宅曲、重複と消失の防止 | CH-02 |
 | CH-05 | Chronicle | P1 | In Progress | PO | 安心して試遊できる | 5周の比較、隔離版、音付き動画、CI・本人受入 | CH-01〜04 |
+| AC-01 | Mastery | P1 | In Progress | PO | 習熟度と適応出題で練習先を決める | 33キー、混同・定着・条件別推移、100面互換の受入 | CH-02 |
+| AC-02 | Training | P1 | In Progress | PO | 駅・部屋から学校と自習室へ | 直行・９施設・景色・自由な支援を試遊 | CH-01 |
+| AC-03 | Training | P1 | In Progress | PO | 8種類の特訓と昇級試験 | ゴースト・拍・週比較・IME 実機確認 | AC-01, AC-02 |
+| AC-04 | Training | P1 | In Progress | PO | 保存隔離と品質確認 | [担当Aの検証](academy/STATUS.md)、本人試遊、先端CIと統合。Bは別作業 | AC-03 |
 | V2-01 | Voyage II | P1 | In Progress | PO | 生活と地方を延伸 → 旧55面から継続 | 独立した解放、100面、記録保全 | VY-06 |
 | V2-02 | Voyage II | P1 | In Progress | PO | 新しい9街の旅行会話 → 場面で表現を覚える | 360候補と9復習戦、教材相互点検 | V2-01 |
 | V2-03 | Voyage II | P1 | In Progress | PO | 景色と音で街を聞き分ける | 2地図、9背景、36ポーズ、9曲と変奏 | V2-01 |

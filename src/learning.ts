@@ -170,6 +170,10 @@ export class Tutor {
       this.stopped=null
     }
   }
+  get assistedHere(){
+    const part=this.elements.find(p=>this.offset<p.end)
+    return !!part&&this.assisted.has(part.role)
+  }
   attempt(ok:boolean,now:number,checkClock=true){
     const part=this.elements.find(p=>this.offset<p.end)
     if(!part || this.stopped!==null)return
