@@ -132,8 +132,8 @@ main.journey.voyage:has(.junction){padding:0;max-width:none;background:#100f2f}
 .railList button[aria-current=step] small:before{content:'▶ ';color:#e89610}
 .banter{display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:.3em}
 .banter span{display:flex;align-items:center;white-space:nowrap}
-.banter span:before{content:'';display:inline-block;background:#ffd6f2 url('./airport/hero.png') 2% 2%/325% auto;border-radius:50%;width:1.85em;height:1.85em;border:1px solid #df9551}
-.banter span+span:before{background:#98ffe0 url('./airport/dokkaebi.png') 0 0/200% auto}
+.banter span:before{content:'';display:inline-block;background:#ffd6f2 url('./airport/hero.webp') 2% 2%/325% auto;border-radius:50%;width:1.85em;height:1.85em;border:1px solid #df9551}
+.banter span+span:before{background:#98ffe0 url('./airport/dokkaebi.webp') 0 0/200% auto}
 [data-city="11"] .weather i{animation:steam 3.2s ease-out infinite;filter:blur(4px);width:5cqh;height:12cqh;border-radius:50%;background:#ffe5b7}
 [data-city="12"] .weather i,[data-city="15"] .weather i{animation:steam 6s infinite;width:1cqh;height:1cqh;box-shadow:0 0 7px 4px gold;background:white}
 [data-city="12"] .weather i{bottom:28%;animation:glimmer 4s infinite}

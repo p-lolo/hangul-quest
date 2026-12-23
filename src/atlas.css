@@ -23,7 +23,7 @@ main.voyage:has(.atlas){
   container-type:size;
   border-radius:0;
   box-shadow:none;
-  background:linear-gradient(#090b2b35,transparent 20% 75%,#100a3666 91%,#151136),url(./airport/nightAtlas.png) center/100% 100%;
+  background:linear-gradient(#090b2b35,transparent 20% 75%,#100a3666 91%,#151136),url(./airport/nightAtlas.webp) center/100% 100%;
 }
 .voyage:has(.atlas)>header,.voyage:has(.atlas) .tripOptions{
   position:absolute;
@@ -140,7 +140,7 @@ main.voyage:has(.atlas){
   top:16%;
   width:60%;
   aspect-ratio:1;
-  background:url(./airport/dokkaebi.png) 0 0/200% 200%;
+  background:url(./airport/dokkaebi.webp) 0 0/200% 200%;
 }
 .atlas .mapArt .port .traveler span{
   position:absolute;
@@ -266,11 +266,11 @@ main.voyage:has(.atlas){
 }
 .atlas .portrait{
   height:min(158cqh,84cqw);
-  background:url(./airport/mimic.png) 100% 0/200% 200%;
+  background:url(./airport/mimic.webp) 100% 0/200% 200%;
   filter:drop-shadow(0 5px 1px #140f39) drop-shadow(0 0 8px var(--aura));
 }
-.atlas [data-guardian=gate] .portrait{height:min(122cqh,100cqw);background-image:url(./airport/gate-golem.png)}
-.atlas [data-guardian=slime] .portrait{height:min(132cqh,100cqw);background-image:url(./airport/cosmetic-slime.png)}
+.atlas [data-guardian=gate] .portrait{height:min(122cqh,100cqw);background-image:url(./airport/gate-golem.webp)}
+.atlas [data-guardian=slime] .portrait{height:min(132cqh,100cqw);background-image:url(./airport/cosmetic-slime.webp)}
 .atlas .emblem i{position:absolute;font-size:clamp(13px,2.4dvh,25px);font-style:normal;color:#ffe8a1;text-shadow:0 0 6px var(--aura)}
 .atlas .dest h2{
   margin:0;
@@ -336,7 +336,7 @@ main.voyage:has(.atlas){
   position:absolute;
   inset:0 0 22%;
   z-index:-2;
-  background:linear-gradient(#0c134638,transparent 33% 83%,#130c2e),url(./airport/nightStages.png) center top/100% 302%;
+  background:linear-gradient(#0c134638,transparent 33% 83%,#130c2e),url(./airport/nightStages.webp) center top/100% 302%;
 }
 .terminal[data-city="1"] .platform:before{background-position:center,center 50%}
 .terminal[data-city="2"] .platform:before{background-position:center,center bottom}

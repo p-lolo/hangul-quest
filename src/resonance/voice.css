@@ -1,0 +1,14 @@
+.pack{padding:8px 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pack small,.clipShelf{width:100%}
+.clipShelf{display:flex;gap:8px;justify-content:center}
+.voiceLine{pointer-events:none;position:absolute;z-index:4;top:19%;left:50%;transform:translateX(-50%);background:#130f35e8;border:1px solid #edbd72;box-shadow:0 5px 18px #1a092c66;border-radius:1em;padding:.3em 1em;color:#ffe5ae;font:700 clamp(12px,1.22vw,19px)/1.4 Round,QuestKR,sans-serif;text-align:center;animation:subtitleIn .2s ease-out;white-space:nowrap}
+.voiceLine b{display:block;color:#fffbec;font-family:QuestKR,sans-serif}
+.voiceLine span{font-size:.84em}
+[data-motion=false] .voiceLine{animation:none}
+@keyframes subtitleIn{from{opacity:0;translate:0 3px}}
+button.pronounce,.console .toolbar button.pronounce{background:#251940;color:#ffebae;border:1px solid #dcb263;border-radius:9px;padding:5px 9px;font-size:clamp(11px,1.1vw,16px);white-space:nowrap}
+button.pronounce:disabled{opacity:.78;cursor:default}
+@media(max-width:720px){.toolbar .pronounce:disabled{display:none}}
+
+@media(max-width:960px){.playing>.voiceLine,.playing .voiceLine{top:9dvh}}
+@media(min-width:961px){.playing .battle .toolbar .pronounce{grid-column:1/-1}}

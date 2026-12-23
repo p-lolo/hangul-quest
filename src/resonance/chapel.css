@@ -1,0 +1,53 @@
+.chapel{min-height:100%;background:linear-gradient(#10082433,transparent 34%,#160b39ad),url(./chapel.webp) center/cover;display:grid;justify-items:center;align-items:end;padding:10dvh 0 3dvh;font-family:Round,QuestKR,sans-serif}
+.chapel .academyBar{background:linear-gradient(#100922b8,transparent)}
+.academyHall .gateLink{background:linear-gradient(#adffe6,#39d8c2);color:#152542;box-shadow:var(--frame);font-size:1.1em}
+.earGate,.echoDesk{position:relative;margin:auto;width:min(94vw,760px);padding:clamp(14px,2.2vh,28px);background:linear-gradient(135deg,#2c1749f5,#0d1436fa);border:4px double #ffe3a5;border-radius:32px 10px;box-shadow:0 3px 0 #a6693a,0 10px 30px #0c0218bf,inset 0 0 0 5px #120a32}
+.earGate{margin:29vh 0 3vh}
+.earGate h2,.echoDesk h2{font:900 clamp(24px,3.5vh,38px)/1.5 Georgia,"Yu Mincho",serif;letter-spacing:.07em;color:#ffe2a2}
+.earGate p,.echoDesk p{margin:.42em 0}
+.earGate .teacher{position:absolute;right:96%;bottom:-2%;width:min(24vw,330px);filter:drop-shadow(0 6px 5px #160e2b)}
+.earGate .voiceLine{top:auto;bottom:102%}
+.earGate .pack{justify-content:center}
+.earModes,.earStats,.echoActions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.earModes button{flex:1}
+.earModes button:disabled{opacity:.68;cursor:default}
+.earModes small{display:block;white-space:nowrap}
+.earModes button[aria-pressed=true] small{color:#143f43}
+.earStats{padding:.7em 0;font-size:.84em;color:#d5d0ed;gap:.4em 1.5em}
+.earStats b{color:#83ffe6}
+.echoPlay{width:100%;position:relative}
+.echoHint{margin:auto;background:#120b2de6;border:1px solid #edba73;border-radius:20px;color:#ffdc95;padding:.3em 1.3em;width:fit-content}
+.chapel button.orb{position:relative;border-radius:50%;width:12vh;height:12vh;min-width:70px;min-height:70px;margin:2.7vh auto;background:radial-gradient(#54fcdc,#105882 65%,#322158);color:white;text-shadow:0 2px 6px #05274a;padding:0;font-size:5vh;box-shadow:0 0 35px #92fff9,inset 0 0 0 4px #19264d;border:4px double #ffe98b}
+.orb:after,.orb:before{content:"";position:absolute;inset:-15%;border:2px dashed #ffefb5;border-radius:50%;box-shadow:0 0 12px #ffe3a5}
+.orb:before{inset:-25%;border:3px dotted #9efaff}
+[data-playing=true] .orb:before{animation:turnSong 4s linear infinite}
+[data-playing=true] .orb:after{animation:turnSong 2s linear infinite reverse}
+@keyframes turnSong{to{transform:rotate(360deg)}}
+.echoDesk{width:min(96vw,950px);font-size:clamp(15px,2.1vh,22px)}
+.echoDesk select option{color:white;background:#191439}
+.earPrompt{display:grid;align-content:center;min-height:7vh}
+.earPrompt b,.echoDesk [lang=ko]{font:800 clamp(19px,3vh,34px)/1.35 QuestKR,sans-serif}
+.typedEcho{white-space:pre-wrap;background:#fff0d6;color:#211338;border-radius:10px;border:3px double #d9a35f;padding:6px;min-height:6.4vh;margin:.3em}
+.typedEcho i{border-left:2px solid #291642}
+.typedEcho[data-miss=true]{box-shadow:0 0 12px #ee759f}
+.earKeys{margin-top:1vh}
+.earKeys div{display:flex;justify-content:center;gap:.24em;margin:.25em 0}
+.earKeys div button,.earKeys>button{position:relative;box-shadow:inset 0 0 0 3px #116e74,inset 0 0 11px #43ead5,0 3px 0 #95613a;background:linear-gradient(135deg,#157979,#023747 56%,#167879);border:2px solid #ffcf73;color:white;width:9%;height:6vh;min-height:35px;font:800 clamp(17px,3vh,32px)/1 QuestKR,sans-serif;padding:0}
+.earKeys div button[data-hit=true]{background:#1a967c;box-shadow:0 0 12px #95fff0}
+.earKeys small,.earKeys sup{position:absolute;font-size:.5em;top:12%;left:10%;color:#b4fff6}
+.earKeys sup{left:auto;right:9%;top:35%}
+.earKeys>button{width:40%;height:4vh;font-size:.9em}
+@media(max-width:900px){.earGate .teacher{display:none}.academyBar button.gateLink{font-size:14px;padding:8px}.earModes button{min-width:36%}.earKeys div button{border-radius:6px}.earKeys small,.earKeys sup{display:none}.echoDesk{padding:12px}.echoActions{gap:4px}.echoActions :is(button,select){font-size:14px;padding:.65em}.chapel .academyBar h2{font-size:14px}.chapel .academyBar{gap:5px}.chapel .academyBar button{font-size:13px;padding:.75em}}
+@media(prefers-reduced-motion:reduce){.orb:before,.orb:after{animation:none!important}}
+[data-still=true] .orb:before,[data-still=true] .orb:after{animation:none}
+
+.orb i{position:absolute;inset:-14%;background:conic-gradient(#ffe793,#fffcea var(--played,0turn),#50345899 var(--played,0turn));border-radius:50%;mask:radial-gradient(closest-side,transparent 89%,black 90%);pointer-events:none}
+.orb span{display:inline-block;animation:sing .55s ease-in-out infinite alternate}
+@keyframes sing{to{transform:scale(1.18);text-shadow:0 0 10px white}}
+[data-motion=false] .orb span,[data-motion=false] .orb:after,[data-motion=false] .orb:before{animation:none}
+@media(prefers-reduced-motion:reduce){.orb span{animation:none}}
+
+.earKeys>button[aria-pressed]{width:24%}
+.earKeys>button[aria-pressed=true]{color:#182848;background:#80ffe3}
+
+.echoDesk>.voiceLine{top:auto;bottom:102%}

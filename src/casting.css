@@ -5,7 +5,7 @@
  --wand:calc(var(--team) + var(--sprite) * .63);
  --height:calc(91% - var(--sprite) * .32);
  --gilt:#ffdf8c;--spark:#81fff4;
- background:url(./airport/nightStages.png) center 0%/100% 301% no-repeat #1f1445;
+ background:url(./airport/nightStages.webp) center 0%/100% 301% no-repeat #1f1445;
  border-bottom:3px solid #ffe292;box-shadow:inset 0 -2px #975630
 }
 .quest .playing .sky[data-city]{height:max(208px,36dvh)}
