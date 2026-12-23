@@ -179,3 +179,5 @@ main.journey.voyage:has(.junction){padding:0;max-width:none;background:#100f2f}
  .quest .sky[data-local=true] .foeCard b{font-size:clamp(10px,3.05cqw,13px);display:block;letter-spacing:-.045em}
  .quest .playing .sky[data-local=true] .flight .passCard small{max-width:27cqw}
 }
+.voyage .battle .toolbar b span{display:inline-block;max-width:100%}
+.voyage .battle .toolbar b span:first-child{overflow-wrap:anywhere}

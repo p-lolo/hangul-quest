@@ -242,7 +242,7 @@ export function Play({course,start,level,choose,home,finish,report,city=0,return
     {course.battle?<Airport run={run} effect={effect} power={power} cut={cut} hit={hit}/>:<Lounge city={city}/>}
     <section className={course.battle?"console battle":"console quiet"} data-done={done} data-paused={paused} data-difficulty={score?.result().difficulty}>
       <div className="toolbar">
-        <b>{course.stage!==undefined?route[course.stage].name:course.battle?'空港バトル':course.review?'誤答復習':course.reasons?'おすすめ練習':'ガイド練習'}　{run.completed}{course.count?' / '+course.count:''} 問完了</b>
+        <b><span>{course.stage!==undefined?route[course.stage].name:course.battle?'空港バトル':course.review?'誤答復習':course.reasons?'おすすめ練習':'ガイド練習'}</span>　<span>{run.completed}{course.count?' / '+course.count:''} 問完了</span></b>
         {done&&passport&&<button aria-haspopup="dialog" onClick={passport}>旅のパスポート</button>}
         {!done && <Controls/>}
         {done?<button onClick={home}>{report?'マップへ':'ホームへ戻る'}</button>:<>

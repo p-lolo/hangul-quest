@@ -127,10 +127,20 @@ export function courseFor(i:number,first:boolean,previous?:Course):Course{
     const draw=deck(options.map((_,index)=>String(index)))
     return Array.from({length:n},()=>options[Number(draw())])
   }
+  // An immediate retry on the extension keeps the same quotas. Draw unseen
+  // material first, then shuffle in only the repeats needed to fill the hand.
+  const retry=i>=55&&previous?.stage===i?previous.items:null
+  function draw(options:Prompt[],n:number){
+    if(!retry)return sample(options,n)
+    const fresh=options.filter(p=>!retry.includes(p))
+    if(fresh.length>=n)return sample(fresh,n)
+    const repeats=sample(options.filter(p=>retry.includes(p)),n-fresh.length)
+    return sample([...fresh,...repeats],n)
+  }
   // One word and one expression from each stop, in independently shuffled order.
   const review=i>=15&&i%5===4?route.slice(i-4,i):null
   function pick(field:'words'|'lines',n:number){
-    return review?sample(review.map(s=>sample(s[field],1)[0]),n):sample(current[field],n)
+    return review?sample(review.map(s=>draw(s[field],1)[0]),n):draw(current[field],n)
   }
   const items=[...pick('words',count-lineCount),...pick('lines',lineCount)]
   if(previous?.stage===i && previous.items[0]?.ko===items[0].ko){
