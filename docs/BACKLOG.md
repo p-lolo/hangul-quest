@@ -89,3 +89,9 @@ HQ-39〜41 は [PO の指示](https://github.com/p-lolo/hangul-quest/blob/docs/q
 | HQ-36 | 3-I | P2 | Done | #37 | 連続打鍵の魔法 → 達成を祝う | 10・20・30打ごとに一度、ミス後再獲得、最終打と勝利を統合、採点不変 | HQ-34, HQ-35 |
 
 完了は上記の統合範囲。過去の実機試験の証跡や現行の公開状態は別途 [CURRENT_STATUS](CURRENT_STATUS.md) で確認する。
+
+
+## 2026-12-23　[Resonance 音声計画](Hangul-Quest-Resonance.md)
+
+- RS-01 P1 Ready　PO依頼。教材とキャラ音声の台帳・差分生成・Pages遅延配信。初回不要音声ゼロ、許諾別に配布を分離。
+- RS-02 P1 Ready　PO依頼。共鳴の聖堂、再聴と学習記録。#49との整合を確認し、通信失敗を誤答にせず3〜5周改善。
