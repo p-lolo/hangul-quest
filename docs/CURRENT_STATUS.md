@@ -2,7 +2,7 @@
 
 最終更新 2026-12-23（日本時間） · [開発ルール](../AGENTS.md) → 本書 → [目標](VISION.md) → [計画](ROADMAP.md) → [作業表](BACKLOG.md)
 
-**現在**　main 566a66d で Voyage II #47、Dialogue #45、Chronicle #48 の統合を確認。別作業の Mastery #49 と素材制作 #50 に直接変更なし。COLL-02 は feat/collection-live でレビュー待ち。[使い方と検査](COLLECTION.md)。本番公開・受入は未確認。
+**統合作業中**　main 2162910 は #51 を統合済み。#49 の魔法学校と自習室を取り込み、#52 → #53 の順で検証。
 
 **注意**　quest.chronicle.v1 の所持番号と装備を維持し、星月の品を任意の collection に保存。未所持のものだけを抽選。装備は見た目専用。学習履歴と旅程は別管理。正式版とメモリ限定の試遊版を混同しないこと。
 

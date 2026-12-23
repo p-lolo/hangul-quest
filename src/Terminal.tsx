@@ -1,3 +1,4 @@
+import {AcademyLink} from './academy/Academy.tsx'
 import {Board} from './RoomLinks.tsx'
 import {Avatar,Companion} from './Avatar.tsx'
 import {Passport} from './Passport.tsx'
@@ -62,6 +63,9 @@ export function Terminal({book,visit,study,label}:{book:RecordBook,visit:Go,stud
           <button className="more" onClick={()=>visit('マップ')}>旅行マップ</button>
         </div>
         <div>
+          <AcademyLink className="pass schoolPass"><strong>✦ 魔法学校</strong><span>自習室と8つの特訓 →</span></AcademyLink>
+          <AcademyLink entry="stats" className="more">習熟度</AcademyLink>
+        </div><div>
           <button className="pass mint" onClick={study}><strong>✎ もくもく学習</strong>
             <span>{label} →</span></button>
           <button className="more" onClick={()=>visit('練習')}>練習を選ぶ</button>
