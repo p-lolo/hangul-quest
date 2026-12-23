@@ -1,4 +1,5 @@
-import {Avatar,useGrowth,Charm} from './Avatar.tsx'
+import {paint} from './collectionArt.ts'
+import {Avatar,useGrowth,Charm,Hat} from './Avatar.tsx'
 import {tempo} from './score.ts'
 import {bosses,panoramas} from './scenery.ts'
 import {grade,stars} from './progress.ts'
@@ -38,22 +39,26 @@ const magic=new URL('./airport/magic.png',import.meta.url).href
 const hero=new URL('./airport/hero.png',import.meta.url).href
 
 // 元画像のセル境界は比率で指定し、端数を保持する。
-function Frame({src,frame,cols=2,name,feet=[50,50]}:{
-  src:string,frame:number,cols?:number,name:string,feet?:number[]
+function Frame({src,frame,cols=2,name,feet=[50,50],children}:{
+  src:string,frame:number,cols?:number,name:string,feet?:number[],children?:React.ReactNode
 }){
   const style:CSSProperties={backgroundImage:'url("'+src+'")',backgroundSize:cols*100+'% 200%',
     backgroundPosition:(frame%cols)*100/(cols-1)+'% '+Math.floor(frame/cols)*100+'%',
     transform:'translate(-'+feet[0]+'%,-'+feet[1]+'%)'}
-  return <div className={'frame '+name} style={style}/>
+  return <div className={'frame '+name} style={style}>{children}</div>
 }
 
 function Wizard({pose}:{pose:number}){
   const s=useGrowth()
-  if(s.look)return <div className="frame wizard dressed" style={{
+  const gear=s.collection?.equipped??{}
+  const part=(['idle','attack','jump','attack','idle','jump'] as const)[pose]
+  const ornament=<Hat gear={gear} pose={part} look={s.look}/>
+  if(gear.wear||s.look)return <div className="frame wizard dressed" data-wear={gear.wear} style={{
     backgroundPosition:[0,50,100,50,0,100][pose]+'% '+(s.look-1)*50+'%',
-    transform:'translate(-'+[55,43,45,43,55,45][pose]+'%,-'+(s.look===1?87:84)+'%)'
-  }}/>
-  return <Frame name="wizard" src={hero} cols={3} frame={pose}
+    ...(gear.wear?{background:paint(gear.wear,part)+' center/contain no-repeat'}:{}),
+    transform:'translate(-'+[55,43,45,43,55,45][pose]+'%,-'+(!gear.wear&&s.look===1?87:84)+'%)'
+  }}>{ornament}</div>
+  return <Frame children={ornament} name="wizard" src={hero} cols={3} frame={pose}
     feet={[[52,87],[41,87],[46,86],[42,86],[52,85],[47,80]][pose]}/>
 }
 
@@ -85,6 +90,7 @@ function useShots(effect:Effect|null,disabled:boolean){
 
 export function Airport({run,effect,power=0,cut,hit}:{hit?:(Verdict&{id:number})|null,run:Guided,effect:Effect|null,power?:number,cut?:Cut|null}){
   const {prefs}=useOptions()
+  const gear=useGrowth().collection?.equipped
   const reduce=useSyncExternalStore(subscribe,()=>reduced.matches)
   const still=reduce || !prefs.motion || prefs.effects!==0
   const stage=run.course.stage??0
@@ -142,7 +148,11 @@ export function Airport({run,effect,power=0,cut,hit}:{hit?:(Verdict&{id:number})
       {adventure && win && <Victory count={stars(grade(run))}/>}
       {stage===9 && win && <div className="turnstile"><i/><b>↑</b><i/></div>}
       <div className="team">
-        <div className={power===10?"partner help":"partner"}><Frame name="friend" src={companion} frame={pet} feet={[[52,77],[48,74],[45,80],[50,78]][pet]}/></div>
+        <div className={power===10?"partner help":"partner"}>{
+          gear?.pet?<div className="frame friend moonFriend" data-pet={gear.pet} style={{background:paint(gear.pet,'friend')+' center/contain no-repeat'}}/>:
+          <Frame name="friend"  src={companion} frame={pet} feet={[[52,77],[48,74],[45,80],[50,78]][pet]}/>}</div>
+        {gear?.fx&&!still&&!run.paused&&!presenting&&effect&&!effect.space&&['star','strike','finish'].includes(effect.action)&&
+          <div key={effect.id} className="moonSpell" data-fx={gear.fx} style={{backgroundImage:paint(gear.fx,'motion')}}/>}
         <div className="caster"><Wizard pose={pose}/><Charm/></div>
         {!still && (step>0||fire) && !run.paused && <div className="ritual" data-step={step}>
           <Compass/><i key={effect?.id}/>

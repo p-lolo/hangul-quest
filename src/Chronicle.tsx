@@ -1,6 +1,7 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
-import {Avatar,useGrowth} from './Avatar.tsx'
-import {draw,edit,jewels,level,looks,odds,prizes,tiers,titles,type Growth} from './growth.ts'
+import {Wardrobe,Lottery} from './CollectionRoom.tsx'
+import {Avatar,useGrowth,Furniture,Companion} from './Avatar.tsx'
+import {edit,level,titles,type Growth} from './growth.ts'
 import {cities,route} from './route.ts'
 import {open,itinerary,loadBook,type RecordBook} from './progress.ts'
 import {postcards,maps,panoramas} from './scenery.ts'
@@ -45,47 +46,6 @@ function WindowView({city}:{city:number}){
   const style=city<3?{backgroundPosition:'center '+[2,50,99][city]+'%',backgroundSize:'auto 320%'}:
     {backgroundImage:'url("'+(area?maps[area[0]]:panoramas[city])+'")',backgroundPosition:(area?area[1]:x)+'% '+(area?22:50)+'%',backgroundSize:area?'350% auto':'auto 100%'}
   return <><div className="glass" aria-label={cities[city].name+'の窓'} style={style}/><div className="vase"/><div className="windowGlow"/></>
-}
-
-function Wardrobe({s,close}:{s:Growth,close:()=>void}){
-  const [look,dress]=useState(s.look)
-  const [jewel,wear]=useState(s.jewel)
-  return <div className="closet"><div><Avatar look={look} jewel={jewel}/></div><div>
-    <h3>衣装を試着</h3>{looks.map((v,i)=><button key={v} disabled={i>0&&!s.owned.includes(i+2)} aria-pressed={look===i} onClick={()=>dress(i)}>{v}</button>)}
-    <h3>お守り</h3>{jewels.map((v,i)=><button key={v} disabled={i>0&&!s.owned.includes(i-1)} aria-pressed={jewel===i} onClick={()=>wear(i)}>{v}</button>)}
-    <p>薄い文字は未入手。効果は見た目だけです。</p>
-    <button className="jade" onClick={async()=>{if(await edit(g=>{g.look=look;g.jewel=jewel;return true}))close()}}>この姿に決定</button>
-    <button onClick={()=>{dress(0);wear(0)}}>すべて解除</button>
-  </div></div>
-}
-function Lottery({s,close}:{s:Growth,close:()=>void}){
-  const busy=useRef(false)
-  const {prefs}=useOptions()
-  const [item,set]=useState(-1)
-  const [skip,stop]=useState(false)
-  async function spin(){
-    if(busy.current)return
-    busy.current=true
-    const id=await edit(g=>draw(g,crypto.getRandomValues(new Uint32Array(1))[0]/4294967296))
-    if(id!==undefined&&id>=0){
-      stop(false);set(id);audio.chime(Math.max(0,id-2))
-    }
-    busy.current=false
-  }
-  if(item>=0)return <div className="prize" data-tier={tiers[item]} data-skip={skip}>
-    <div className="nova"/><div className="orbitRing" aria-hidden="true">
-      {Array.from({length:18},(_,i)=><i key={i} style={{rotate:(i*20)+'deg'}}>{i%3?'✦':'◇'}</i>)}
-    </div><div className="rewardArt"><Avatar look={item<3?s.look:item-2} jewel={item<3?item+1:s.jewel}/></div>
-    <h3>{tiers[item]}　{prizes[item]}</h3>
-    <button className="jade" onClick={async()=>{if(await edit(g=>{if(item<3)g.jewel=item+1;else g.look=item-2;return true}))close()}}>今すぐ装備</button>
-    <button onClick={()=>{audio.stopPreview();set(-1)}}>あとで</button>
-    {!skip&&prefs.motion&&!prefs.effects&&<button onClick={()=>{stop(true);audio.stopPreview()}}>演出スキップ</button>}
-  </div>
-  const chance=odds(s)
-  return <><h3>星のカプセル　／　切符 {s.tickets}枚</h3>
-    <p>1枚で1回。未所持だけを抽選。等級の品切れ分は残りの比率で再配分します。</p>
-    <div className="pool">{prizes.map((p,i)=><div key={p}><Avatar look={i<3?0:i-2} jewel={i<3?i+1:0}/>{tiers[i]}　{p}<br/>{s.owned.includes(i)?'所持済み':(chance[i]*100).toFixed(1)+' %'}</div>)}</div>
-    {s.owned.length===prizes.length?<p>全種類そろいました！</p>:s.tickets?<button className="jade" onClick={spin}>切符1枚で引く</button>:<p>レベルアップか「今日の旅」全達成で切符が届きます。</p>}</>
 }
 
 function Trophies({book,s}:{book:RecordBook,s:Growth}){
@@ -192,7 +152,7 @@ function Room({door,close}:{door:Door,close:()=>void}){
       <div className="light"/>
       <div className="pins">{s.pin.map(i=>gifts[i].won&&<img key={i} src={postcards[i]} alt={cities[i].name}/>)}</div>
       <div className="shelf">{s.shelf.map(i=>gifts[i].level>0&&<Stamp key={i} city={i} level={gifts[i].level}/>)}</div>
-      <div className="lamplight"/><div className="roomFriend"/><div className="roomHero"><Avatar/></div>
+      <div className="lamplight"/><Furniture id={s.collection?.equipped.room}/><Companion className="roomFriend"/><div className="roomHero"><Avatar/></div>
       <span className="welcomeHome">おかえり！</span>
       <div className="roomStatus plaque"><Progress s={s}/></div>
       <h2 className="plaque">✧　マイルーム　✧</h2>
@@ -205,7 +165,7 @@ function Room({door,close}:{door:Door,close:()=>void}){
     </div>
     <Notice/>
     {panel&&!practice&&<div className="veil">
-      <div className="chamber" role="region" aria-label={panel}>
+      <div className="chamber" data-studio={panel==='着せ替え'||panel==='ガチャ'} role="region" aria-label={panel}>
         <div className="panelHead"><h2>✦ {panel}</h2><button className="panelBack" onClick={back}>部屋へ戻る ×</button></div>
         {panel==='メニュー'&&<div className="sashes">{panels.slice(0,-1).map(p=><button key={p} onClick={()=>set(p)}>{p}</button>)}<button onClick={settings}>設定</button></div>}
         {panel==='着せ替え'&&<Wardrobe s={s} close={back}/>}

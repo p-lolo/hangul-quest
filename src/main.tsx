@@ -27,6 +27,7 @@ import './book.css'
 import './outcome.css'
 import {Residence} from './Chronicle.tsx'
 import './chronicle.css'
+import './collection.css'
 
 
 function Assembly({text,code,offset,letters}:{letters:boolean,text:string,code:string,offset:number}) {

@@ -1,0 +1,85 @@
+.avatar .headpiece,.wizard .headpiece{position:absolute;pointer-events:none;max-width:none;height:auto}
+.quest .sky .frame.moonFriend{width:calc(var(--sprite)*.53);left:calc(var(--sprite)*-.69);transform:translate(-50%,-78%)}
+@media(max-aspect-ratio:5/4){
+ .quest .sky:has(.moonFriend){--team:24%;--sprite:min(86cqh,24cqw)}
+}
+.sky .wizard[data-wear]:after{display:none}
+.moonSpell{position:absolute;width:calc(var(--sprite)*1.29);aspect-ratio:1;transform:translate(-46%,-83%);background-size:300% 200%;animation:moonCast .78s steps(1) forwards}
+@keyframes moonCast{
+ 0%{background-position:0 0}9%{background-position:50% 0}21%{background-position:100% 0}
+ 35%{background-position:0 100%}68%{background-position:50% 100%}84%{background-position:100% 100%}100%{visibility:hidden}
+}
+.sky:has(.moonCut) .passCard{visibility:hidden}
+.moonCut,.signatureSample{position:relative;width:100%;aspect-ratio:2.4;isolation:isolate;container-type:inline-size}
+.moonCut{position:absolute;bottom:0;left:3%;width:min(68cqw,236cqh);animation:arrival var(--time) ease-out both}
+.moonCut img,.signatureSample img{position:absolute;inset:0;height:100%;max-width:100%;filter:drop-shadow(0 0 .6cqw currentColor)}
+.moonCut b,.signatureSample b{position:absolute;inset:auto 2% 4% auto;width:44%;font-size:4cqw;line-height:1.6;text-align:center;background:linear-gradient(90deg,transparent,#160c39 10% 90%,transparent);border-block:1px solid;text-shadow:0 1px 4px #100834}
+.moonCut .techBeam{transform-origin:52% 50%;animation:beamIn .34s ease-out}
+@keyframes beamIn{from{scale:0 1;opacity:.15}}
+.attic .furniture{position:absolute;translate:-50% -98%;pointer-events:none;filter:drop-shadow(0 .4cqw .3cqw #30163caa)}
+.attic[data-night=true] .furniture{filter:drop-shadow(0 0 .4cqw #ffc464)}
+.attic .chamber[data-studio=true]{width:min(1010px,96vw);padding:0 clamp(14px,2vw,32px) 1.1em;font-size:clamp(14px,1.15vw,18px);background:radial-gradient(ellipse at 10% 0,#433067,transparent 70%),linear-gradient(#20153e,#100e2c)}
+.chamber[data-studio=true] .panelHead{padding:.5em .25em}
+.dressing{display:grid;grid-template-columns:37% 1fr;gap:1em 1.6em}
+.dressing p,.lottery p,.prize p{color:#f8eacb;font-size:.93em;margin:.6em 0;line-height:1.55}
+.mirrorPane{text-align:center}
+.attic .mirrorPane h3{margin:.35em 0 0;font-size:1.1em}
+.fitting{position:relative;display:grid;place-items:center;background:#2e1b47 url('./collection/mirror.webp') center/100% 100%;height:clamp(205px,44dvh,420px);border-radius:10px;border:1px solid #f8c872;container-type:size;isolation:isolate;overflow:hidden}
+.fitting>.avatar{height:min(77cqh,90cqw);filter:drop-shadow(0 5px 5px #201339)}
+.fitPet,.fitMagic{position:absolute;pointer-events:none}
+.fitPet{width:31%;right:3%;bottom:7%}
+.fitMagic{width:94%;z-index:-1;filter:drop-shadow(0 0 6px #fdb74f)}
+.signatureSample{background:radial-gradient(ellipse at 20% 40%,#7d5289,#160c39 78%);border-block:2px solid}
+.fitting[data-section=room]{background:#241b39}
+.roomSample{width:100%;position:relative;aspect-ratio:16/9;background:url('./chronicle/room.webp') center/cover;container-type:size}
+.roomSample .roomHero{position:absolute}
+.fittingMenu{min-width:0}
+.category,.tryControls,.poolTabs,.spinBar,.rarityBar{display:flex;justify-content:center;align-items:center;gap:.4em;flex-wrap:wrap}
+.attic .category button,.attic .poolTabs button{flex:1;white-space:nowrap;margin:0;padding:.58em .3em}
+.pieceList,.starList{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:10px 6px;overflow:auto;scrollbar-color:#bd9a61 #10102e;align-content:start;overscroll-behavior:contain}
+.pieceList{height:clamp(190px,40dvh,380px)}
+.attic .pieceList button,.starList>div{position:relative;display:grid;justify-items:center;align-content:center;gap:4px;min-height:7.2em;background:radial-gradient(ellipse at 50% 30%,#483566,#171833 84%);border:1px solid #9a7b56;box-shadow:inset 0 0 0 3px #19142c,inset 0 0 0 4px #c7986240;border-radius:10px;padding:.65em .2em;margin:0;font-size:.9em;line-height:1.4;text-align:center}
+.attic .pieceList button[aria-pressed=true]{color:#c0fff4;background:radial-gradient(#2a5467,#0d2035);border-color:#6dffee;box-shadow:0 0 0 2px #a2ffec,inset 0 0 12px #27e5cf}
+.pieceList small{position:absolute;top:4px;left:6px;color:#ffe7ab}
+.pieceList img,.starList img{object-fit:contain;width:4.7em;height:4.7em;filter:drop-shadow(0 4px 3px #180930)}
+.pieceList .avatar{height:4.7em}
+.tryControls{grid-column:1/-1;border-top:1px solid #c7975977;padding-top:.6em}
+.attic .tryControls .jade,.attic .spinBar .jade{min-width:12em}
+.spinBar{margin:.75em auto;min-height:3em;color:#ffe3a1;gap:1.2em}
+.rarityBar b,.starList span{color:#99d9ff}
+.lottery [data-rank=SR]{color:#e9b1ff!important}
+.lottery [data-rank=SSR]{color:#ffd771!important}
+.lottery [data-rank=UR]{color:#ffa7ce!important}
+.rarityBar{background:#0d0a27b8;padding:.45em;border-block:1px solid #d6aa6859;justify-content:space-evenly}
+.lottery{text-align:center}
+.lottery small{display:block;color:#e5d7f1;margin:.55em auto}
+.starList{grid-template-columns:repeat(6,minmax(0,1fr));max-height:39dvh;font-size:.94em}
+.starList strong{color:#fff4da;font-size:.93em}
+.starList span{color:inherit}
+.prizeObject{height:min(34dvh,250px);max-width:88%;object-fit:contain;margin:auto}
+@media(max-width:760px){
+ .attic .chamber[data-studio=true]{font-size:14px;padding:0 10px 10px;max-height:94dvh}
+ .dressing{grid-template-columns:minmax(0,1fr);gap:.4em}
+ .mirrorPane{display:grid;grid-template-columns:54% 1fr;column-gap:.55em;align-items:center}
+ .fitting{height:24dvh;grid-row:1/3}
+ .category{gap:3px}.attic .category button{padding:.6em .2em;font-size:13px}
+ .pieceList,.starList{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-height:29dvh}
+ .pieceList img,.starList img{width:3.5em;height:3.5em}
+ .attic .tryControls .jade,.attic .spinBar .jade{min-width:0}
+ .attic .poolTabs button{font-size:13px}
+ .tryControls{position:sticky;bottom:0;background:#161131}
+ .lottery p,.dressing p{font-size:12px}
+ .rarityBar{font-size:12px}
+}
+
+.attic[data-animate=true] .roomSample .roomHero{animation:none}
+.starList>div[data-owned=true]{opacity:.74}
+.starList>div[data-owned=false]{border-color:#dbb770}
+.lottery .category button[aria-pressed=true]{box-shadow:0 0 9px #36fce352}
+
+.pieceList{position:relative}
+.attic .pieceList button:focus-visible,.attic .category button:focus-visible,.attic .poolTabs button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.starList [data-rank=R] span{color:#bce4ff}
+.prize[data-tier=R] h3{color:#a9e0ff}
+.moonCut .stardust{position:absolute;top:44%;left:76%}
+@media(max-width:420px){.attic .poolTabs button{white-space:normal}.attic .poolTabs button:last-child{flex:1.8}}

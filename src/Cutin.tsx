@@ -1,4 +1,5 @@
-import {Avatar} from './Avatar.tsx'
+import {art,colorFor,sceneFor} from './collectionArt.ts'
+import {Avatar,useGrowth} from './Avatar.tsx'
 import {memo,useEffect,type CSSProperties} from 'react'
 import type {Card,Cut} from './magic.ts'
 import './cutin.css'
@@ -18,16 +19,24 @@ const names:Record<Card,string>={
 }
 
 export function useCardArt(active:boolean){
+  const gear=useGrowth().collection?.equipped
+  const special=sceneFor(gear?.wear)
   useEffect(()=>{
     if(!active)return
-    const preload=Object.values(cards).map(src=>{
+    const sources=Object.values(cards)
+    if(gear?.fx)sources.push(art(gear.fx,'motion'))
+    if(special){
+      sources.push(art(special.id,'portrait'))
+      if(special.group==='cut')sources.push(art(special.id,'trail'))
+    }
+    const preload=sources.map(src=>{
       const image=new Image()
       image.src=src
       void image.decode().catch(()=>{})
       return image
     })
     return ()=>{preload.length=0}
-  },[active])
+  },[active,gear?.fx,special])
 }
 
 function Sparks({heart}:{heart:boolean}){
@@ -48,18 +57,24 @@ function Constellation(){
 
 export const Cutin=memo(function Cutin({cut,win,settle}:{cut:Cut,win:boolean,settle:(cut:Cut)=>void}){
   const {card,tier,charging}=cut
+  const gear=useGrowth().collection?.equipped
+  const special=tier===10?sceneFor(gear?.wear):undefined
   if(charging)return <div className="forecast" data-card={card}>✦ 星を詠唱中 ✦</div>
   return <div className="spell cutin" data-card={card} data-power={tier} data-win={win}
     onAnimationEnd={e=>{if(e.target===e.currentTarget)settle(cut)}}>
     <div className="railLight"/>
-    <div className={'cutArt'+(tier===10?' ally':'')}>
+    {special?<div className="moonCut" data-tech={special.id} style={{color:colorFor(special.id)}}>
+      {special.group==='cut'&&<img className="techBeam" src={art(special.id,'trail')} alt=""/>}
+      <img src={art(special.id,'portrait')} alt=""/><b>{special.name}</b>
+      <Sparks heart={false}/>
+    </div>:<div className={'cutArt'+(tier===10?' ally':'')}>
       <img src={cards[card]} alt=""/>
       <div className="focal">
         {card==='20B'&&<Constellation/>}
         {card==='30R'&&<div className="stamp">✦</div>}
         <Sparks heart={card==='10B'}/>
       </div>
-    </div>
+    </div>}
     {tier===30 && <div className="release">
       {card==='30B'?<svg viewBox="0 0 300 110" preserveAspectRatio="none" fill="none" strokeWidth="6">
         <path stroke="#76ffec" d="M0 1C85 113 164 42 300 80"/>
@@ -67,6 +82,6 @@ export const Cutin=memo(function Cutin({cut,win,settle}:{cut:Cut,win:boolean,set
       </svg>:<><i/><i/></>}
       <b>✦</b>
     </div>}
-    <div className="call"><Avatar/><small>{win?'FINISH':card==='30R'?'RAINBOW':tier===30?'SPECIAL':tier===20?'MAGIC':'ASSIST'}</small>{names[card]}</div>
+    {!special&&<div className="call"><Avatar/><small>{win?'FINISH':card==='30R'?'RAINBOW':tier===30?'SPECIAL':tier===20?'MAGIC':'ASSIST'}</small>{names[card]}</div>}
   </div>
 })

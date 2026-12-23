@@ -1,5 +1,5 @@
 import {Board} from './RoomLinks.tsx'
-import {Avatar} from './Avatar.tsx'
+import {Avatar,Companion} from './Avatar.tsx'
 import {Passport} from './Passport.tsx'
 import {useState} from 'react'
 import {recommend} from './recommend.ts'
@@ -22,7 +22,7 @@ export function Railway({city,move=false}:{city:number,move?:boolean}){
   </div>
 }
 export function Lounge({city}:{city:number}){
-  return <div className="lounge" data-city={city}><b>{cities[city].name}　/　もくもく学習</b><i className="mascot"/></div>
+  return <div className="lounge" data-city={city}><b>{cities[city].name}　/　もくもく学習</b><Companion className="mascot"/></div>
 }
 type Go=(screen:string)=>void
 export function Terminal({book,visit,study,label}:{book:RecordBook,visit:Go,study:()=>void,label:string}){
@@ -51,7 +51,7 @@ export function Terminal({book,visit,study,label}:{book:RecordBook,visit:Go,stud
           left:(n*73%100)+'%',top:12+n*57%69+'%',animationDelay:-n*.43+'s'
         }}>✦</i>)}
       </div>
-      <div className="waiting" aria-hidden="true"><i className="passenger"><Avatar/></i><i className="mascot"/></div>
+      <div className="waiting" aria-hidden="true"><i className="passenger"><Avatar/></i><Companion className="mascot"/></div>
       <div className="departures">
         <div>
           <button className="pass" onClick={()=>visit(finished?'マップ':'冒険')}>
