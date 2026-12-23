@@ -14,7 +14,7 @@ poses=['stand','idle','attack','jump']
 allwear=[i['id'] for i in wear]
 
 def save(im,name,quality=91,exact=False):
-    im.save(OUT/(name+'.webp'),quality=quality,method=4,lossless=exact)
+    im.save(OUT/(name+'.webp'),quality=quality,method=2 if exact else 4,lossless=exact)
     return name+'.webp'
 
 def add(i,key,im,point,z,cols=1,rows=1,order=None,ms=None,exact=False):
@@ -54,8 +54,8 @@ def clothes():
                 headpoint=landmarks(im)
                 i['mounts'][key]=headpoint
                 body,face=split(im,headpoint,p)
-                add(i,key+'-body',body,pivot,20)
-                add(i,key+'-base',face,pivot,30)
+                add(i,key+'-body',body,pivot,20,exact=True)
+                add(i,key+'-base',face,pivot,30,exact=True)
                 add(i,key,im,pivot,20)
                 if not p:
                     icon(i,body)

@@ -79,7 +79,7 @@ nav button{font-size:14px;padding:8px .6vw}nav{gap:2px}.brand svg{width:36px}
 header{flex-wrap:wrap;gap:8px;padding:14px 0}.brand{order:-2}.motion{order:-1}
 nav{width:100%;justify-content:space-between}nav button{flex:1}
 .panes{height:auto;grid-template-columns:1fr;gap:16px;max-width:690px;margin:auto}
-#scene{min-height:min(95vw,62dvh)}.shelf{height:670px;padding:0 16px 16px}
+#scene{flex:none;height:min(95vw,62dvh)}.shelf{height:670px;padding:0 16px 16px}
 #list{grid-template-columns:repeat(4,minmax(0,1fr))}.item span{font-size:13px}
 }
 @media(max-width:580px){

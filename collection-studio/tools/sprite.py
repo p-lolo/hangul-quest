@@ -68,8 +68,10 @@ def split(im,head,p):
     h,w=r.shape
     u=(np.arange(w)-cx)/d
     profile=np.interp(u,[-.65,-.45,-.28,0,.2,.38,.55],[.64,.62,.72,.72,.68,.55,.38])
+    if p in (0,1):
+        profile=np.interp(u,[-.6,-.3,-.05,.1,.27,.41,.55],[.64,.72,.735,.68,.72,.69,.6])
     if p==3:
-        profile-=np.clip(.1+u*.18,0,.25)
+        profile=np.interp(u,[-.6,-.3,0,.25,.37,.49],[.64,.74,.67,.59,.47,.20])
     target=y+d*profile
     dist=(np.arange(h)[:,None]-target)/d
     cost=(r+g+b)/4+dist**2*1400
