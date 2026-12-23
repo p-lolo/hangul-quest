@@ -47,3 +47,15 @@ export function renderer({region,key,allowed,charge,request=fetch,wait=delay,tim
    throw Error('speech retries exhausted')
  }
 }
+
+// Identical spelling can have different meanings across courses. Preserve every
+// display text, but do not infer a unique listening gloss from the first row.
+export function conflictingGlosses(refs){
+ const first=new Map(),conflicts=new Set()
+ for(const {spoken,ja,exclude} of refs){
+   if(exclude||!ja.trim())continue
+   if(first.has(spoken)&&first.get(spoken)!==ja.trim())conflicts.add(spoken)
+   else first.set(spoken,ja.trim())
+ }
+ return conflicts
+}

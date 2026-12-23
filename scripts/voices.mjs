@@ -1,5 +1,5 @@
 // Node 24. No credentials, arbitrary text or renderer paths from the browser.
-import {engine,config,authorize,chars,renderer,reserve,retries} from './azure.mjs'
+import {engine,config,authorize,conflictingGlosses,chars,renderer,reserve,retries} from './azure.mjs'
 import {inventory} from '../src/resonance/catalog.ts'
 import {createHash} from 'node:crypto'
 import {mkdirSync,existsSync,readFileSync,renameSync,writeFileSync,rmdirSync,unlinkSync} from 'node:fs'
@@ -9,6 +9,7 @@ const mode=process.argv[2]??'plan'
 if(!['plan','sample','generate','inspect','release'].includes(mode))throw Error('plan | sample | generate | inspect | release')
 const school=existsSync('src/academy/training.ts')?(await import('../src/academy/training.ts')).voiceSources:undefined
 const refs=inventory(school)
+const conflicts=conflictingGlosses(refs)
 const tasks=new Map(),counts={}
 for(const ref of refs){
  const area=ref.source.split('/')[0]
@@ -42,7 +43,7 @@ function validate(task,file){
 const total=[...tasks.values()].reduce((n,t)=>n+chars(t.text),0)
 console.log({total,maxUnits:total*retries})
 if(mode==='plan'){
- save(plan+'/manifest.ndjson',{config,total,counts,unique:tasks.size,excluded:refs.filter(r=>r.exclude).length})
+ save(plan+'/manifest.ndjson',{config,total,conflictingGlosses:[...conflicts],counts,unique:tasks.size,excluded:refs.filter(r=>r.exclude).length})
  writeFileSync(plan+'/index.ndjson',refs.map(r=>JSON.stringify(r)).join('\n')+'\n')
  writeFileSync(plan+'/pending.ndjson',[...tasks.values()].map(r=>JSON.stringify(r)).join('\n')+'\n')
 }else{
@@ -105,7 +106,7 @@ if(mode==='plan'){
      if(t.state!=='checked'||ok?.pronunciation!==true||ok.sha256!==t.sha256||ok.text!==t.text)continue
      const file=t.sha256+'.mp3'
      writeFileSync('voice-public/'+file,readFileSync(directory+'/'+t.key+'.mp3'))
-     clips.push({file,ko:t.text,ja:t.ja,listening:ok.unambiguous===true&&!!t.ja})
+     clips.push({file,ko:t.text,ja:t.ja,listening:!conflicts.has(t.text)&&ok.unambiguous===true&&!!t.ja})
    }
    if(!clips.length)throw Error('no reviewed clips')
    writeFileSync('src/resonance/released.ts',"import type {Clip} from './lines.ts'\nexport const released:Clip[]="+JSON.stringify(clips)+'\n')

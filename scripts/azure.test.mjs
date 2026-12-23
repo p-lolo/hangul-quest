@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {engine,authorize,renderer,reserve,ssml} from './azure.mjs'
+import {conflictingGlosses,engine,authorize,renderer,reserve,ssml} from './azure.mjs'
 const a={engine,region:'koreacentral',batch:true,store:true,evidence:'test only',currency:'USD',perMillion:1,priceDate:'2026-12-23',cap:0.000004,spendApproved:true}
 const lesson={key:'id',text:'같이'}
 function mock(request,timeout){
@@ -50,4 +50,9 @@ test('timeout aborts, without echoing errors',async()=>{
    await assert.rejects(speak(lesson),{message:'speech retries exhausted'})
    assert.equal(calls.length,3)
  }finally{clearTimeout(keep)}
+})
+
+test('one recording does not imply one safe listening gloss',()=>{
+ const refs=[['쓰다','書く'],['쓰다','かぶる'],['같이','一緒に'],['같이',''],['같이','一緒に']].map(([spoken,ja])=>({spoken,ja}))
+ assert.deepEqual([...conflictingGlosses(refs)],['쓰다'])
 })
