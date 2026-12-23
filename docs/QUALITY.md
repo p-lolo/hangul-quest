@@ -78,3 +78,10 @@ Encore は [指示書](Hangul-Quest-Encore.md) と [検証記録](Encore.md) を
 - 釜山選択 → 部屋 → 抽選・装備 → 冒険に戻る → 同じ面 → 結果 → 部屋 → 結果 → 次戦。途中終了でも結果の成長欄は1個。机 → 記録 → Esc → 苦手練習の往復。狭い画面と大画面で次戦と「詳しく」を確認。
 - `src/growth.test.ts`、`tests/chronicle.spec.ts` で日付、同時操作、失敗、復帰を担保。Node 24 の `node --experimental-transform-types scripts/chronicle-sim.mjs` で日次条件と抽選分布を再現。製品には試遊用データや固定乱数を含めない。
 - [素材台帳](chronicle/ASSETS.md) を参照し昼夜・服・カットイン・音量設定を点検。単体版の起動負荷は、同一環境で前版と交互に3回測り中央値を比較する。
+
+## 魔法学校（担当A・試遊中）
+
+[指示書](academy/Mastery-Training.md) と [条件別判定](academy/MEASURES.md) に従う。src/academy/academy.test.ts の固定日・乱数・100面×3難易度、tests/academy.spec.ts のキーボード経路・IMEイベント・時間・報酬・旧保存に加え、初回・弱点・ゴーストの隔離版で全施設を試遊する。実際の韓国語IME、端末遅延、長期定着はブラウザの模擬値と区別。[比較と残件](academy/STATUS.md) を参照。
+
+## 統合試遊
+[統合記録](integration/README.md)と[音源判定](integration/AUDIO.md)。#51の架空セーブで装備・部屋・再起動・二重精算を確認。100面×3難度、学校9施設、聖堂、F8・消音・IME・字幕・復帰、初回音声取得0を確認。通常CIで外部合成しない。生成経路を変えたら Node 24 と FFmpeg で node scripts/test-voice-cache.mjs を実行。音源配布には別途許諾と全件の発音審査が必要。

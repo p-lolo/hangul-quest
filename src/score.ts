@@ -1,3 +1,4 @@
+import {bpms,schoolMusic,rain} from './academy/music.ts'
 import {voyages,voyageScore} from './voyageScore.ts'
 import type {Note} from './instruments.ts'
 
@@ -65,6 +66,7 @@ const tunnel=[
 ]
 
 export function tempo(song:number,city:number){
+  if(song>=7)return bpms[song-7]
   if(song===6)return 78
   const track=voyages[city-3]
   if(track&&(song===2||song===3))return track.bpm+(song===3?8:0)
@@ -78,6 +80,7 @@ export function keyOffset(song:number,city:number){
 }
 
 export function score(song:number,city:number,tick:number,level:number,play:Note){
+  if(song>=7)return schoolMusic(song-7,tick,play,song===7&&rain())
   const step=15/tempo(song,city)
   const bar=Math.floor(tick/16)%32,i=tick%16,j=i>>1
   if(song===6){

@@ -1,3 +1,4 @@
+import {AcademyLink} from './academy/AcademyLink.tsx'
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {Wardrobe,Lottery} from './CollectionRoom.tsx'
 import {Avatar,useGrowth,Furniture,Companion} from './Avatar.tsx'
@@ -17,22 +18,6 @@ import {Recommended} from './GuideGame.tsx'
 import type {Course} from './guided.ts'
 
 import {AtDesk,panels,places,news,Notice,Progress,Goals,type Door} from './RoomLinks.tsx'
-
-export function Residence(){
-  const [door,set]=useState<Door>()
-  const s=useGrowth()
-  useLayoutEffect(()=>{
-    function visit(e:Event){set(current=>current??(e as CustomEvent<Door>).detail)}
-    window.addEventListener('quest-room',visit)
-    return ()=>window.removeEventListener('quest-room',visit)
-  },[])
-  useLayoutEffect(()=>{document.documentElement.dataset.magic=String(Math.min(3,level(s.xp)))},[s])
-  if(!door)return null
-  return <Room door={door} close={()=>{
-    set(undefined)
-    requestAnimationFrame(()=>door.source.isConnected&&door.source.focus({preventScroll:true}))
-  }}/>
-}
 
 // Each crop is anchored on a landmark. Interior scenes use the corresponding route panorama.
 const vistas=[
@@ -61,7 +46,7 @@ function Trophies({book,s}:{book:RecordBook,s:Growth}){
       <b>✦ {titles[i]}</b>　{name} {Math.min(max,n)}/{max}
       <span>{n<max?'挑戦中':i===0?'初期':s.dates[i]??day??'獲得日不明'} {i===s.title?'・装着中':''}</span></button>)}</div>
 }
-function Room({door,close}:{door:Door,close:()=>void}){
+export default function Room({door,close}:{door:Door,close:()=>void}){
   const ref=useRef<HTMLDialogElement>(null)
   const [book]=useState(loadBook)
   const [panel,set]=useState(door.panel)
@@ -170,14 +155,14 @@ function Room({door,close}:{door:Door,close:()=>void}){
         {panel==='メニュー'&&<div className="sashes">{panels.slice(0,-1).map(p=><button key={p} onClick={()=>set(p)}>{p}</button>)}<button onClick={settings}>設定</button></div>}
         {panel==='着せ替え'&&<Wardrobe s={s} close={back}/>}
         {panel==='今日の旅'&&<><Goals s={s}/><p>直近7練習日の文字数を参考に、端末の現地日付で更新。全達成の切符は自動で届きます。休んでも獲得品は残ります。</p><button onClick={()=>set('魔法書')}>成長を見る</button></>}
-        {panel==='魔法書'&&<><Progress s={s}/><h3>合計 {s.xp} EXP　／　自力 {s.solo}文字</h3>
+        {panel==='魔法書'&&<><AcademyLink entry="stats">習熟度</AcademyLink><Progress s={s}/><h3>合計 {s.xp} EXP　／　自力 {s.solo}文字</h3>
           <p>完成した文字ごとに1 EXP。初回にヒントなしで完成した音節には、さらに1 EXP。Lvが上がるたびに切符1枚。</p>
           <p>Lv.2　{lv>=2?'解放済':'あと '+(80-s.xp)+' EXP'}　翡翠の光跡</p>
           <p>Lv.3　{lv>=3?'解放済':'あと '+(180-s.xp)+' EXP'}　虹の流星</p>
           <p>魔法は演出専用。練習の点数やヒントは変わりません。</p>
           <button onClick={()=>set('実績')}>称号を選ぶ</button></>}
         {panel==='実績'&&<Trophies book={book} s={s}/>}
-        {panel==='勉強机'&&<><h3>文字を思い出そう</h3><p>解放済みの問題から苦手な字母や練習の少ない文字を選びます。練習後はここに戻れます。</p>
+        {panel==='勉強机'&&<><AcademyLink entry="study">もくもく自習室</AcademyLink><AcademyLink entry="weak">弱点克服</AcademyLink><h3>文字を思い出そう</h3><p>解放済みの問題から苦手な字母や練習の少ない文字を選びます。練習後はここに戻れます。</p>
           <button onClick={()=>read(true)}>学習記録</button><button className="jade" onClick={start}>苦手練習　10問 →</button></>}
         {panel==='ガチャ'&&<Lottery s={s} close={back}/>}
         {(wall||panel==='お土産棚')&&<>

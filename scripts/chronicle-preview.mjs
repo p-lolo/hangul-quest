@@ -1,7 +1,8 @@
 import fs from 'node:fs'
 import {fresh} from '../src/growth.ts'
-const stars=process.argv[2]==='Collection'
-const root='../Hangul-Quest-'+(stars?'Collection':'Chronicle')
+const integrated=process.argv[2]==='Integration'
+const stars=integrated||process.argv[2]==='Collection'
+const root='../Hangul-Quest-'+(integrated?'Integration':stars?'Collection':'Chronicle')
 const trial={...fresh(),tickets:6,xp:178,last:18,curated:true,owned:[0,3],pin:[8,10,15,17],shelf:[10,17]}
 if(stars){
   const {prizes}=await import('../src/collection.ts')
@@ -26,7 +27,7 @@ store.setItem('quest.journey.v1',JSON.stringify({version:1,best:Array(90).fill({
 store.setItem('quest.chronicle.v1',JSON.stringify(${JSON.stringify(trial)}))
 Object.defineProperty(window,'localStorage',{value:store})
 window.addEventListener('storage',e=>e.stopImmediatePropagation(),true)
-document.title='${stars?'星月のコレクション':'Chronicle'} 一時試遊・再読込でリセット'
+document.title='${integrated?'統合版':stars?'星月のコレクション':'Chronicle'} 一時試遊・再読込でリセット'
 `
 const html=fs.readFileSync(root+'.html','utf8')
 const marker='<script type="module">'

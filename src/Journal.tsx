@@ -1,3 +1,5 @@
+import {AcademyLink} from './academy/AcademyLink.tsx'
+import {Pronounce} from './resonance/Voice.tsx'
 import {Earnings} from './RoomLinks.tsx'
 import {useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {createPortal} from 'react-dom'
@@ -196,6 +198,8 @@ function Session({entry:e,all}:{entry:Entry,all:Entry[]}){
   </summary>
   {expanded&&<>
     <p>{e.guide&&!e.review&&s.n?(selfRecall(e)?'自力で完成　':'一度で完成　')+comparison(e,all):''}　初回正解 {s.correct}/{s.completed}問</p>
+    {e.kind==='冒険'&&e.stage!==null&&route[e.stage]&&<details><summary>この面の教材を聞く</summary>
+      {route[e.stage].words.concat(route[e.stage].lines).map((q,i)=><p key={i}>{q.ko}　{q.ja} <Pronounce manual ko={q.ko}/></p>)}</details>}
     {score&&<div className="logScore">
       <b>{score.difficulty}　{score.rank}　{score.points} / {score.max} pt</b>
       <span>時間 −{score.timeLoss} pt</span>
@@ -254,6 +258,7 @@ export function Journal({close,practice,range}:Practice&{close:()=>void}){
   }
   return createPortal(<dialog ref={ref} className="journal" aria-label="学習記録" onClose={close}>
     <div className="logHead">
+      <AcademyLink entry="stats">習熟度</AcademyLink>
       <h2>学習記録</h2>
       <div>{['成長','分析','履歴','保存と復元'].map(t=>
         <button key={t} aria-pressed={tab===t} onClick={()=>go(t)}>{t}</button>)}</div>

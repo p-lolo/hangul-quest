@@ -3,7 +3,7 @@
   "engines":{"node":">=24"},
   "scripts":{
     "dev":"vite","lint":"eslint src tests","typecheck":"tsc --noEmit",
-    "test":"vitest run src","build":"vite build && node scripts/check-dist.mjs",
+    "test":"node --test scripts/azure.test.mjs && vitest run src","build":"vite build && node scripts/check-dist.mjs",
     "preview":"vite preview","e2e":"playwright test",
     "check":"npm run lint && npm run typecheck && npm test && npm run build"
   },

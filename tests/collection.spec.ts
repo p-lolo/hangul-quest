@@ -146,3 +146,21 @@ test('concurrent star draws cannot spend one ticket twice',async({page,context})
   expect((await read(other)).collection.owned).toHaveLength(2)
   await other.close()
 })
+
+test('school keeps the equipped star set even with the original base look',async({page})=>{
+  const equipped={wear:'csb-wear-01',head:'csb-head-11',pet:'csb-pet-04',room:'csb-room-01'}
+  const collection={owned:Object.values(equipped),equipped}
+  await page.goto('./')
+  await page.evaluate(({growthKey,s})=>localStorage.setItem(growthKey,JSON.stringify(s)),{growthKey,s:{...fresh(),collection}})
+  await page.reload()
+  await page.locator('.schoolPass').click()
+  await page.locator('.campus [aria-pressed=true]').click()
+  await page.locator('.hallIntro .primary').click()
+  await expect(page.locator('.deskSky .avatar')).toHaveAttribute('data-wear',equipped.wear)
+  await expect(page.locator('.deskSky .headpiece')).toBeAttached()
+  await expect(page.locator('.deskSky .studyPet')).toHaveAttribute('data-pet',equipped.pet)
+  await button(page,'終了').click()
+  await expect(page.locator('.diploma .avatar')).toHaveAttribute('data-wear',equipped.wear)
+  await page.reload()
+  expect((await read(page)).collection).toEqual(collection)
+})

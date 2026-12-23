@@ -1,3 +1,6 @@
+import {material} from './academy/mastery.ts'
+import {useTracker} from './academy/useTracker.ts'
+import {Pronounce} from './resonance/Voice.tsx'
 import {HistoryRun} from './history.ts'
 import {useHistory} from './useHistory.ts'
 import {HistoryButton} from './Journal.tsx'
@@ -76,7 +79,8 @@ export function Practice({plan,controls,remember}:{plan:Plan,controls:Controls,r
   const level=!syllables&&selected===7?1:selected
   const [temporary,peek]=useState(false)
   const {paused,finish,ime,completed,offset}=run
-  const {prefs}=useOptions()
+  const {prefs,visible}=useOptions()
+  const tracker=useTracker('自由',paused||visible,!!finish)
   useLayoutEffect(()=>{
     audio.change(paused||finish?0:4)
     return ()=>audio.change(1)
@@ -110,9 +114,12 @@ export function Practice({plan,controls,remember}:{plan:Plan,controls:Controls,r
       const key=e.code.slice(3)
       const before=run.completed
       const now=performance.now()
+      const expected=run.code[run.offset],char=run.current
       run.press(e.shiftKey?key:key.toLowerCase(),now)
       if(run.finish!=='時間終了'){
         record.key(key,!run.wrong,run.completed!==before)
+        if(recall)tutor.tick(now)
+        tracker.press(expected,e.shiftKey?key:key.toLowerCase(),char,level,tutor.assistedHere||temporary||level<6,!run.wrong,now,material(char),run.completed!==before)
         tutor.attempt(!run.wrong,now)
         if(run.completed!==before&&!run.finish)tutor.begin(run.current,selected,now)
       }
@@ -140,7 +147,7 @@ export function Practice({plan,controls,remember}:{plan:Plan,controls:Controls,r
   return <>
     <section className="round">
       <div className="toolbar">
-        <b>{plan.name}</b>{paused && <Controls/>}
+        <b>{plan.name}</b>{!paused&&level!==7&&dictionary.has(run.current)&&<Pronounce ko={run.current} correct={ime&&run.graded===true}/>}{paused && <Controls/>}
         <button onClick={()=>{run.pause(performance.now());if(run.finish)record.finish(tutor);refresh()}}>{paused?'▶ 再開':'Ⅱ 一時停止'}</button>
         <button onClick={()=>{run.stop(performance.now());record.reward(tutor)
           if(run.finish==='時間終了'||(!run.limit&&!count))record.finish(tutor)
