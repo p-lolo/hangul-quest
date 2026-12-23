@@ -95,3 +95,23 @@ for i in cut:
         x,y,w,h=i['titleBox']
         assert not fetch(i,key).crop((x,y,x+w,y+h)).getbbox(),(i['id'],key)
 
+# Keep the source ZIP independently usable and the product tree untouched.
+import subprocess
+assert (ROOT/'data.js').read_text()=='const studio='+json.dumps(manifest,ensure_ascii=False,separators=(',',':'))+'\n'
+for item in items:
+    assert (ROOT/item['source']).is_file()
+    if item.get('portraitSource'):assert (ROOT/item['portraitSource']).is_file()
+    if item['group']=='wear' and item['rarity'] in ('SSR','UR'):
+        assert item['effect'] in table
+        assert item['illustration'] in table or item['illustration'] in item['files']
+        if item['rarity']=='UR':
+            assert item['cut'] in table and all(p in item['files'] and ms>0 for p,ms in item['action'])
+if (ROOT.parent/'.git').exists():
+    def git(*args):
+        return subprocess.check_output(['git',*args],cwd=ROOT.parent,text=True).splitlines()
+    changed=git('diff','--name-only','f184f70563533147049b68322ca2a0bb8051718e')
+    changed+=git('ls-files','--others','--exclude-standard')
+    assert all(name.startswith(('collection-studio/','docs/collection-studio/')) for name in changed)
+    print('Scope OK:',len(set(changed)),'changed files')
+    assert (ROOT/'art/attic.webp').read_bytes()==(ROOT.parent/'src/chronicle/room.webp').read_bytes()
+print('OK: 102 IDs, alpha, dimensions, frame count, layers, title safe areas, 1920 mounts, sources and runtime references')

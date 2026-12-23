@@ -160,7 +160,7 @@ def publish():
     magic()
     special()
     scenes={}
-    for name,path in [('attic',ROOT.parent/'src/chronicle/room.webp'),('mirror',ART/'mirror.png'),('study',ART/'desk.png')]:
+    for name,path in [('attic',ART/'attic.webp'),('mirror',ART/'mirror.png'),('study',ART/'desk.png')]:
         im=Image.open(path)
         if name=='attic':
             import shutil
