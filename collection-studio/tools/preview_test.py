@@ -140,4 +140,3 @@ with sync_playwright() as pw:
     b.close()
 server.shutdown()
 print('OK: widths 320–1920, 24x4 poses, 20 head items, 10 pairs, 30x2 room, 20 study, 6 cut + 12 fx normal/reduced, no storage')
-
