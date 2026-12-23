@@ -89,3 +89,9 @@ HQ-39〜41 は [PO の指示](https://github.com/p-lolo/hangul-quest/blob/docs/q
 | HQ-36 | 3-I | P2 | Done | #37 | 連続打鍵の魔法 → 達成を祝う | 10・20・30打ごとに一度、ミス後再獲得、最終打と勝利を統合、採点不変 | HQ-34, HQ-35 |
 
 完了は上記の統合範囲。過去の実機試験の証跡や現行の公開状態は別途 [CURRENT_STATUS](CURRENT_STATUS.md) で確認する。
+
+
+## 2026-12-23　Chronicle後の並行開発（PO承認）
+
+- ACAD-01 P1 Ready [Mastery＋Training](Mastery-Training.md)　#48基点。4軸分析、8特訓、自習室、既存互換と3〜5周の改善を確認。
+- COLL-01 P2 Ready [Collection](Collection-Studio.md)　#48基点。102点、独立試着、組合せ検査と3〜5周の改善。本体統合は別途。
