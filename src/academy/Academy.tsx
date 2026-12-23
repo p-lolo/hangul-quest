@@ -37,11 +37,12 @@ function Academy({entry,exit}:{entry:Entry,exit:()=>void}){
    return ()=>{el.close();audio.change(old)}
  },[])
  useLayoutEffect(()=>{
+   if(listen)return
    if(!game)audio.change(page==='intro'?7+id:16)
    const el=dialog.current!
    el.scrollTop=0
    if(!game)el.querySelector<HTMLElement>(page==='map'?'.campus [aria-pressed=true]':'.primary')?.focus({preventScroll:true})
- },[page,game,id])
+ },[page,game,id,listen])
  const tip=advise(),book=records()
  function start(){
    const items=!id&&track===6?vocabulary.filter(q=>q.category===category):undefined

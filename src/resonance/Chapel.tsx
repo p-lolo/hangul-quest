@@ -155,7 +155,7 @@ export default function Chapel({exit,study}:{exit:()=>void,study:()=>void}){
  <div className="earGate">
  <i className="teacher"/>
  <h2>ことばの響きを、魔法に。</h2><p>韓国語を聴いて、두벌식 で打ってみよう。</p>
- <div className="earModes">{[...modes,'Expert'].map((s,i)=><button key={s} disabled={i===3} aria-pressed={i===mode} onClick={()=>pick(i)}>{s}<small>{['韓国語 ＋ 訳','日本語訳','音声のみ','会話・収録待ち'][i]}</small></button>)}</div>
+ <div className="earModes">{[...modes,'Expert'].map((s,i)=><button key={s} autoFocus={i===mode} disabled={i===3} aria-pressed={i===mode} onClick={()=>pick(i)}>{s}<small>{['韓国語 ＋ 訳','日本語訳','音声のみ','会話・収録待ち'][i]}</small></button>)}</div>
  <Ledger/>
  {!pool.length?<><p>音声を準備しよう</p><Pack/></>:<>
  <p>聞き取り {pool.length}問　·　教材音量で再生</p>

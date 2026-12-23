@@ -27,5 +27,8 @@ test('chapel cannot score missing audio or replace another facility',async({page
  await page.keyboard.press('KeyQ')
  await page.keyboard.press('Escape')
  await expect(page.locator('.campus')).toBeVisible()
+ await expect(page.locator(".campus [aria-pressed=true]")).toBeFocused()
+ await page.keyboard.press("Enter")
+ await expect(page.locator(".hallIntro .primary")).toBeFocused()
  expect(await page.evaluate(()=>localStorage.getItem('quest.listening.v1'))).toBeNull()
 })
