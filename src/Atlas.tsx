@@ -1,4 +1,6 @@
-import {advice,earned,open,percent,resume,stars,type RecordBook} from './progress.ts'
+import {LineMap,arrows} from './RailMap.tsx'
+import {bosses} from './scenery.ts'
+import {lineOf,advice,earned,open,percent,resume,stars,type RecordBook} from './progress.ts'
 import {cities,code,route} from './route.ts'
 import {useEffect,useState} from 'react'
 import {bestFor,historyPrefix,readHistory} from './history.ts'
@@ -64,7 +66,8 @@ export function MapView({book,city,select,jump,airport,difficulty,choose,retry}:
     return ()=>window.removeEventListener('storage',sync)
   },[])
   const [preview,peek]=useState<number|null>(null)
-  const current=resume(book)
+  const line=lineOf(city)
+  const current=resume(book,line)
   const total=earned(book,city)
   const first=city*5
   const boss=first+4
@@ -75,12 +78,14 @@ export function MapView({book,city,select,jump,airport,difficulty,choose,retry}:
   const message=!unlocked?'前の街でボス撃破 ＋ ★10 で解放':
     !open(book,boss)?'ボス解放　4面クリア ＋ ★8':
     total===15?'全5面で星3つ！':book[boss]&&total>=10?'街をクリア！':
-      (city===2?'旅のクリア':'次の街')+'　ボス撃破 ＋ ★10'
+      (city===2?'第1章クリア':[8,9,10].includes(city)?'ルート攻略':'次の街')+'　ボス撃破 ＋ ★10'
   return <div className="atlas">
     <div className="stationMap">
-      <div className="mapArt">
+      <div className="mapArt" onKeyDown={e=>arrows(e,'.port')}>
+        {line?<><LineMap book={book} line={line} city={city} select={select}/>
+          {unlocked&&<div className="story">{route[highlighted].intro}</div>}</>:<>
         <LineArt/>
-        {cities.map(({name},i)=>{
+        {cities.slice(0,3).map(({name},i)=>{
           const here=i===Math.floor(current/5)
           const count=earned(book,i)
           const status=!open(book,i*5)?'未解放':count===15?'完全攻略':book[i*5+4]&&count>=10?'クリア':'挑戦中'
@@ -92,12 +97,12 @@ export function MapView({book,city,select,jump,airport,difficulty,choose,retry}:
             <b>{name}</b>
             <span>{status}　★ {count}/15</span>
           </button>
-        })}
+        })}</>}
         <div className="mapKey">
           <details>
             <summary>星と王冠の条件</summary>
-            <div>初回打鍵正確率で星を獲得<br/>★ 完走　★★ 90%　★★★ 97%<br/>
-            王冠は Hard で全打鍵を一発正解。<br/>時間とランクは星・王冠に影響しません。</div>
+            <div>半角英数で子音→母音の順に入力。<br/>Normal は思い出す時間の後にヒント。<br/>初回打鍵正確率で星を獲得<br/>★ 完走　★★ 90%　★★★ 97%<br/>
+            王冠は Hard で全打鍵を一発正解。<br/>速さと正確さでランク D〜SSS。<br/>時間とランクは星・王冠に影響しません。</div>
           </details>
           {city===0 && <button className="classic" onClick={airport}>空港バトル</button>}
         </div>
@@ -127,13 +132,13 @@ export function MapView({book,city,select,jump,airport,difficulty,choose,retry}:
         </div>
       </div>
     </div>
-    <section className="dest" data-guardian={enemyArt[city]} aria-label="ステージ選択">
+    <section className="dest" onKeyDown={e=>arrows(e,'.stop:enabled')} data-guardian={enemyArt[city]??'voyage'} aria-label="ステージ選択">
       <Scrollwork/><Scrollwork/><Scrollwork/><Scrollwork/>
       <div className="guardian" key={city}>
         <span>✦　第 {city+1} の街のボス　✦</span>
         <h3>{cities[city].enemy}</h3>
         <div className="emblem" aria-hidden="true">
-          <div className="orbit"/><div className="portrait"/>
+          <div className="orbit"/><div className="portrait" style={line?{backgroundImage:'url("'+bosses[city]+'")'}:undefined}/>
           {[0,1,2,3,4,5,6,7].map(i=><i key={i} style={{left:(i%2?78:7)+(i*7)%16+'%',top:6+((i*23)%72)+'%',animationDelay:-i*.26+'s'}}>✦</i>)}
         </div>
       </div>

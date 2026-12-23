@@ -5,9 +5,17 @@ const harmonics={
   bass:[1,.47,.21,.09,.045],
   pearl:[1,.045,.04,0,.085,.012,.03],
   brass:[1,.63,.37,.17,.09,.035],
+  flute:[1,.11,.036,.064,.02,.008],
+  tine:[1,.055,.1,.02,.072,.03,.012,.08],
+  zither:[1,.51,.22,.09,.19,.03,.078,.014,.04,.034],
+  drive:[1,.23,.66,.17,.36,.05,.2,.025,.113,.015,.059],
+  prism:[1,.52,.274,.197,.139,.098,.077,.046,.026,.015],
+  glow:[1,.49,.29,.198,.113,.076,.04,.02],
+  pixel:[1,0,.333,0,.2,0,.143,0,.111,0,.091,0,.077],
+  horn:[1,.69,.43,.28,.12,.066,.024],
   whistle:[1,.28,.072,.16,.021,.043,.009]
 }
-type Color=keyof typeof harmonics|'sine'|'noise'
+type Color=keyof typeof harmonics|'sine'|'noise'|'snare'|'cymbal'
 export type Note=(pitch:number,after:number,length:number,level:number,color?:Color,endPitch?:number,pan?:number)=>void
 export type Group='music'|'event'|'key'|'card'
 type Voice={source:AudioScheduledSourceNode,env:GainNode,group:Group,at:number}
@@ -50,7 +58,8 @@ export class Instruments{
     const c=this.ctx
     return (pitch,after,length,level,color='sine',endPitch,pan=0)=>{
       const at=start+after
-      const source=color==='noise'?c.createBufferSource():c.createOscillator()
+      const percussion=color==='snare'||color==='cymbal'
+      const source=percussion||color==='noise'?c.createBufferSource():c.createOscillator()
       const env=c.createGain()
       let filter:BiquadFilterNode|undefined
       if('buffer' in source){
@@ -58,7 +67,7 @@ export class Instruments{
         filter=c.createBiquadFilter()
         filter.type='bandpass'
         filter.frequency.value=hz(pitch)
-        filter.Q.value=.7
+        filter.Q.value=color==='snare'?.52:.7
         source.connect(filter).connect(env)
       }else{
         const wave=this.waves.get(color)
@@ -73,6 +82,16 @@ export class Instruments{
           source.frequency.exponentialRampToValueAtTime(f,at+.033)
           source.frequency.exponentialRampToValueAtTime(f*1.008,at+length*.56)
           source.frequency.exponentialRampToValueAtTime(f*.962,at+length)
+        }else if(color==='flute'||color==='horn'||color==='zither'){
+          const f=hz(pitch+shift)
+          source.frequency.setValueAtTime(f*(color==='zither'?1.023:.981),at)
+          source.frequency.exponentialRampToValueAtTime(f,at+.029)
+          if(length>.33 && color!=='zither'){
+            for(let t=.2;t<length;t+=.18){
+              source.frequency.linearRampToValueAtTime(f*1.006,at+t)
+              source.frequency.linearRampToValueAtTime(f*.996,at+t+.09)
+            }
+          }
         }else if(endPitch!==undefined)source.frequency.exponentialRampToValueAtTime(hz(endPitch+shift),at+Math.min(.12,length*.65))
         source.connect(env)
       }
@@ -84,12 +103,16 @@ export class Instruments{
       const gain=env.gain
       gain.value=0
       const peak=volume*level
-      const attack=color==='whistle'?.022:color==='brass'?.018:color==='noise'?.001:.004
+      const swell=color==='flute'||color==='horn'||color==='glow'||color==='drive'
+      const attack=percussion?.001:swell?Math.min(color==='glow'?.055:.02,length*.18):
+        color==='whistle'?.022:color==='brass'?.018:color==='noise'?.001:.004
       gain.setValueAtTime(0,at)
       gain.linearRampToValueAtTime(peak,at+attack)
       if(color==='whistle')gain.linearRampToValueAtTime(peak*.88,at+length*.75)
+      else if(percussion)gain.exponentialRampToValueAtTime(peak*.31,at+length*.38)
+      else if(swell)gain.linearRampToValueAtTime(peak*.64,at+length*.61)
       else if(length>.13 && color!=='noise')
-        gain.exponentialRampToValueAtTime(peak*.55,at+length*(color==='pearl'?.13:.34))
+        gain.exponentialRampToValueAtTime(peak*.55,at+length*(color==='pearl'||color==='tine'||color==='zither'?.13:.34))
       gain.exponentialRampToValueAtTime(.0001,at+length)
       const voice={source,env,group,at}
       this.voices.add(voice)

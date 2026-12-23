@@ -1,6 +1,7 @@
 import {defaults,type Options,type volumes} from './options.ts'
 
 import {Instruments} from './instruments.ts'
+import {voyages} from './voyageScore.ts'
 import {keyOffset,score,tempo} from './score.ts'
 import {signal,flourish,impactTime,type Card,type Cue,type Win} from './signals.ts'
 
@@ -11,6 +12,7 @@ class Mixer{
   private out?:Record<Bus,GainNode>
   private instruments?:Instruments
   private district=0
+  private activeCity=0
   private keyShift=0
   private level=0
   private requested=0
@@ -82,13 +84,16 @@ class Mixer{
     this.sync()
   }
   city(index:number){
-    const district=index===1||index===2?index:0
+    const district=Number.isInteger(index)&&index>=0&&index<3+voyages.length?index:0
     if(this.district===district)return
     this.district=district
-    if(this.active===2||this.active===3)this.sync(false,true)
+    if(this.active===2||this.active===3)this.sync()
   }
   change(scene:number){
-    if(scene===1||scene===4)this.level=this.requested=0
+    if(scene===1||scene===4){
+      this.level=this.requested=0
+      this.district=0
+    }
     this.scene=scene
     this.stopPreview()
   }
@@ -101,18 +106,21 @@ class Mixer{
     this.last=-1
     this.sync()
   }
-  private sync(preview=false,retune=false){
+  private sync(preview=false){
     if(!this.ctx)return
     const {muted,bgm,music,master}=this.prefs
     const song=!master||!music||muted||document.hidden||bgm===5?0:preview?(bgm||this.scene||1):this.scene&&(bgm||this.scene)
+    // A pinned legacy theme should not turn into a new district song.
+    const city=bgm&&this.district>=3?0:this.district
     // On the results screen the fanfare continues in the key of the last track.
-    if(this.scene)this.keyShift=keyOffset(bgm||this.scene,this.district)
-    if(this.active===song&&!retune)return
+    if(this.scene)this.keyShift=keyOffset(bgm||this.scene,city)
+    if(this.active===song&&this.activeCity===city)return
+    this.activeCity=city
     window.clearInterval(this.interval)
     this.instruments?.cut('music')
     this.active=song
     if(!song)return
-    const step=15/tempo(song,this.district)
+    const step=15/tempo(song,city)
     this.beat=0
     this.next=this.ctx.currentTime+.03
     const schedule=()=>{
@@ -128,7 +136,7 @@ class Mixer{
         }
         if(!this.chorusAt){
           const play=this.instruments!.instrument('music',this.out!.music,this.next)
-          score(song,this.district,this.beat,this.level,play)
+          score(song,city,this.beat,this.level,play)
         }
         this.next+=step
         this.beat=(this.beat+1)%512
@@ -160,7 +168,7 @@ class Mixer{
     if(key && this.prefs.key===1)cue='soft'
     const at=this.ctx.currentTime
     const victory=cue==='finish'||cue==='perfect'||cue==='unlock'
-    const priority=victory?6:cue==='meteor'?5:
+    const priority=cue==='stamp'?7:victory?6:cue==='meteor'?5:
       cue==='gold'||cue==='assist'||cue==='charge'?4:cue==='strike'?3:cue==='star'?2:1
     if(at-this.last<.035 && this.priority>=priority)return
     if(victory)this.instruments.cut('card')

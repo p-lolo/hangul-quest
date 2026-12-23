@@ -60,6 +60,7 @@ test('completed itinerary keeps last city and lets you revisit any city',async({
   await expect(page.locator('.terminal')).toHaveAttribute('data-city','2')
   await expect(page.locator('.sealMark')).toHaveCount(3)
   await press(page,'アドベンチャー')
+  await press(page,'第1章へ戻る')
   await expect(page.locator('.mapArt')).toBeVisible()
   await expect(page.locator('.stop:enabled')).toHaveCount(5)
 })

@@ -7,7 +7,7 @@ const bells={
   menu:[74,81],miss:[50],medalOne:[78],medalTwo:[81],medalThree:[86,93],
   assist:[78,85,90],gold:[74,78,81,86],meteor:[71,74,78,83,86,90],charge:[69,74,78]
 }
-export type Cue=keyof typeof bells|Win|'spark'|'soft'|'star'|'strike'
+export type Cue=keyof typeof bells|Win|'stamp'|'spark'|'soft'|'star'|'strike'
 const fall=(note:Note,t:number,rapid=false)=>{
   note(57,t+.009,.245,.355,'sine',29)
   note(94,t,.136,rapid?.135:.19,'noise')
@@ -35,7 +35,15 @@ function fanfare(note:Note,win:Win,t:number){
 // Soften only the upper partials in dense bursts. Keep the timing and
 // fundamentals intact so fast syllables and word boundaries stay legible.
 export function signal(note:Note,cue:Cue,rapid=false){
-  if(cue==='soft')note(61,0,.042,.154)
+  if(cue==='stamp'){
+    // Ink pad, wooden base, spring return and the embossed star.
+    note(77,0,.082,.28,'noise')
+    note(49,.012,.128,.31,'bass',35)
+    note(87,.014,.066,.29,'noise')
+    note(69,.088,.063,.127,'zither')
+    note(76,.106,.072,.102,'noise')
+    for(const [i,p] of [74,81,86].entries())note(p,.135+i*.052,.425,.151,'pearl')
+  }else if(cue==='soft')note(61,0,.042,.154)
   else if(cue==='spark'){
     note(81,0,.057,.231,'pearl',78)
     note(97,0,.024,rapid?.036:.068,'noise')

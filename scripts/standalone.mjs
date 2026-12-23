@@ -19,8 +19,15 @@ if((css+js).includes('/hangul-quest/assets/'))throw Error('Unresolved assets')
 html=html.replace(/<link rel="stylesheet"[^>]+>/,'').replace(/<script [^>]+><\/script>/,()=>`<script type="module">
 const pictures=${JSON.stringify(data)}
 for(const key in pictures){
-  const bytes=atob(pictures[key].split(",")[1])
-  pictures[key]=URL.createObjectURL(new Blob([Uint8Array.from(bytes,c=>c.charCodeAt(0))],{type:key.endsWith('.webp')?'image/webp':'image/png'}))
+  const encoded=pictures[key].split(",")[1]
+  let bytes
+  if(Uint8Array.fromBase64)bytes=Uint8Array.fromBase64(encoded)
+  else{
+    const raw=atob(encoded)
+    bytes=new Uint8Array(raw.length)
+    for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
+  }
+  pictures[key]=URL.createObjectURL(new Blob([bytes],{type:key.endsWith('.webp')?'image/webp':'image/png'}))
 }
 const sheet=document.createElement('style')
 sheet.textContent=${JSON.stringify(css)}.replace(/PICTURE:([\\w-]+\\.(?:png|webp))/g,(_,name)=>pictures[name])

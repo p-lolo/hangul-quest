@@ -1,6 +1,6 @@
 # 開発バックログ
 
-タスク状態・優先度・依存の正本。HQ-番号は同番号の [GitHub Issue](https://github.com/p-lolo/hangul-quest/issues) に対応。横断作業は QA・MT・OPS・EN・AS で連番を取り、ID は再利用しない。新規行にも目的、受入条件、根拠を残す。依存欄のカンマはすべて必要。提案同士の依存は採用を意味しない。
+タスク状態・優先度・依存の正本。HQ-番号は同番号の [GitHub Issue](https://github.com/p-lolo/hangul-quest/issues) に対応。横断作業は QA・MT・OPS・EN・AS・VY で連番を取り、ID は再利用しない。新規行にも目的、受入条件、根拠を残す。依存欄のカンマはすべて必要。提案同士の依存は採用を意味しない。
 
 - **優先度**　P0 は情報漏えい・記録破損・進行不能などの最優先、P1 は主要な学習体験・回帰防止、P2 は改善、P3 は将来候補。完了分の P は当時の Issue 表記があれば維持し、それ以外は整理時の目安。
 - **状態**　Idea（未採用の着想）、Proposed（検討中）、Ready（着手可能）、In Progress（開発・レビュー中）、Blocked（阻害要因あり）、Done（受入と統合を確認）、Deferred（保留）、Rejected（不採用）。保留・不採用にも理由を残す。
@@ -10,18 +10,26 @@
 
 | ID | 段階 | P | 状態 | 根拠 | タイトル・概要 → 利用者への価値 | 受入条件・残件 | 依存 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AS-01 | Adventure Score | P1 | In Progress | PO | 出発前の難易度選択 → 支援量を選ぶ | 初回 Normal、復元、選び直し、練習設定保持 | HQ-14 |
-| AS-02 | Adventure Score | P1 | In Progress | PO | 音節採点 → 速さと正確さを両立 | 全受入例、誤打ごとに20%、停止時間除外、0点続行 | AS-01 |
-| AS-03 | Adventure Score | P1 | In Progress | PO | 判定・ランク → 次の挑戦を決める | 残点、全境界、失点内訳、同率・別条件、星・王冠と必殺維持 | AS-02, EN-01, EN-02 |
-| AS-04 | Adventure Score | P1 | In Progress | PO | 学習評価の分離 → 自力の成長を守る | 条件別の比較、旧版・復元、0点自力、履歴初期化と攻略の分離 | AS-02, HQ-14 |
-| AS-05 | Adventure Score | P1 | In Progress | PO | 試遊と調整 → 再挑戦の手応えを確認 | 3〜5周、採点比較、回帰、単体版、CI、本人試遊 | AS-03, AS-04 |
+| VY-01 | Voyage | P1 | In Progress | PO | 明洞発の分岐 → 順番を選べる | 旧15面、独立解放、戻る・再訪、全完走 | AS-05 |
+| VY-02 | Voyage | P1 | In Progress | PO | 8街40面 → 旅行中の会話を練習 | 320候補の入力、訳、物語、4場面をボスで復習 | AS-01 |
+| VY-03 | Voyage | P1 | In Progress | PO | 街と敵の専用絵 → 記憶を区別 | 8背景、32ポーズ、11記念絵と印、素材由来を開示 | VY-01 |
+| VY-04 | Voyage | P1 | In Progress | PO | 8曲と環境演出 → 街の変化を感じる | ループ、ボス変奏、停止・軽減、消音、音量検証 | VY-03, EN-02 |
+| VY-05 | Voyage | P1 | In Progress | PO | 旅のパスポート → 習った表現を読み返す | 5段階、初回報酬、既存記録、日付、復元と削除の分離 | VY-02, VY-03 |
+| VY-06 | Voyage | P1 | In Progress | PO | 進行と操作の試遊 → 安心して続ける | 165通り、3〜5周、単体版、CI、本人試遊 | VY-04, VY-05 |
+| AS-01 | Adventure Score | P1 | Done | #44 | 出発前の難易度選択 → 支援量を選ぶ | 初回 Normal、復元、選び直し、練習設定保持 | HQ-14 |
+| AS-02 | Adventure Score | P1 | Done | #44 | 音節採点 → 速さと正確さを両立 | 全受入例、誤打ごとに20%、停止時間除外、0点続行 | AS-01 |
+| AS-03 | Adventure Score | P1 | Done | #44 | 判定・ランク → 次の挑戦を決める | 残点、全境界、失点内訳、同率・別条件、星・王冠と必殺維持 | AS-02, EN-01, EN-02 |
+| AS-04 | Adventure Score | P1 | Done | #44 | 学習評価の分離 → 自力の成長を守る | 条件別の比較、旧版・復元、0点自力、履歴初期化と攻略の分離 | AS-02, HQ-14 |
+| AS-05 | Adventure Score | P1 | Done | #44 | 試遊と調整 → 再挑戦の手応えを確認 | 3〜5周、採点比較、回帰、単体版、CI、本人試遊 | AS-03, AS-04 |
 | MT-01 | 開発基盤保守 | P2 | Ready | 委任・調査 | ESLint 9 のサポート終了警告を調査 → 検査を継続できる | Node 24・typescript-eslint と互換のある候補、移行差分、既存 lint への影響を記録。調査のみ、依存変更は含めない | HQ-1 |
 
 HQ-39〜41 は [PO の指示](https://github.com/p-lolo/hangul-quest/blob/docs/quest-casting-20261222/docs/Hangul-Quest-Casting.md) に基づく同一 PR 内の依存順。Issue の ready は変更していない。QA-01 は新しい記録と既存記録の書き込み拒否を併せて検証。[#42](https://github.com/p-lolo/hangul-quest/pull/42) で統合。
 
 [Encore 指示書](Hangul-Quest-Encore.md) で #14 の範囲を採用。#15 のうちキーごとの打鍵数のみ HQ-14 に含め、混同方向の収集は未承認。EN-01・02 は同時に依頼された原画・音響の作業。[#43](https://github.com/p-lolo/hangul-quest/pull/43) で統合。
 
-[Adventure Score 指示書](Hangul-Quest-Adventure-Score.md) で AS-01〜05 を承認。同一 PR 内の依存順。本人試遊と統合まで In Progress。
+[Adventure Score 指示書](Hangul-Quest-Adventure-Score.md) で AS-01〜05 を承認し [#44](https://github.com/p-lolo/hangul-quest/pull/44) で統合。
+
+[Voyage 指示書](Hangul-Quest-Voyage.md) で VY-01〜06 を承認。本人試遊と統合まで In Progress。韓国生活・地方遠征の続きは評価待ちで未採用。
 
 ## 既存計画と候補
 

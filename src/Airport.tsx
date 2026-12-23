@@ -1,3 +1,4 @@
+import {bosses,panoramas} from './scenery.ts'
 import {grade,stars} from './progress.ts'
 import {Victory} from './Victory.tsx'
 import './motion.css'
@@ -23,7 +24,8 @@ const companion=new URL('./airport/dokkaebi.png',import.meta.url).href
 const enemies=[
   new URL('./airport/mimic.png',import.meta.url).href,
   new URL('./airport/gate-golem.png',import.meta.url).href,
-  new URL('./airport/cosmetic-slime.png',import.meta.url).href
+  new URL('./airport/cosmetic-slime.png',import.meta.url).href,
+  ...bosses.slice(3)
 ]
 const feetByCity=[
   [[52,81],[48,82],[52,80],[48,76]],
@@ -103,9 +105,9 @@ export function Airport({run,effect,power=0,cut,hit}:{hit?:(Verdict&{id:number})
   const active=run.part
   const step=active?run.index-active.start:0
   const pose=win?5:still||run.paused?0:action==='miss'?4:fire?3:step?1:0
-  const foe=win?3:fire?2:0
+  const foe=win?3:fire?2:action==='miss'&&city>=3?1:0
   const pet=run.paused?3:still?Number(win):power===10?2:fire||win?1:0
-  return <div className="sky" data-quality={hit&&(hit.points===100?'perfect':hit.points<50?'soft':'normal')} data-charge={charge} data-action={action??'rest'} data-pose={pose} data-paused={run.paused} data-city={city} data-boss={stage%5===4}>
+  return <div className="sky" data-local={city>=3} style={city>=3?{backgroundImage:'url("'+panoramas[city]+'")'}:undefined} data-quality={hit&&(hit.points===100?'perfect':hit.points<50?'soft':'normal')} data-charge={charge} data-action={action??'rest'} data-pose={pose} data-paused={run.paused} data-city={city} data-boss={stage%5===4}>
     {hit&&<Judgment key={hit.id} hit={hit}/>}
     <div className="flight">
       <div className="passCard">
@@ -124,6 +126,8 @@ export function Airport({run,effect,power=0,cut,hit}:{hit?:(Verdict&{id:number})
       </div>
     </div>
     <div aria-hidden="true" className="arena">
+      {city>=3&&!still&&<div className="weather">{Array.from({length:city===8?3:16},(_,n)=>
+        <i key={n} style={{left:(n*43+12)%98+'%',animationDelay:-n*.43+'s'}}/>)}</div>}
       <div className="breeze"><i/><i/><i/><i/></div>
       {still && !adventure && !effect?.space && (effect?.action==='star'||effect?.action==='strike') &&
         <div className="stillCast">{effect.action==='star'?'一文字完成':'一問完成'}</div>}
@@ -138,7 +142,7 @@ export function Airport({run,effect,power=0,cut,hit}:{hit?:(Verdict&{id:number})
         </div>}
       </div>
       <div className="foe">
-        <div key={fire?"hurt-"+run.hits:"idle"} className={win?"enemy defeated":fire?"enemy hurt":"enemy"}><Frame name="case" src={enemies[city]} frame={foe} feet={feetByCity[city][foe]}/></div>
+        <div key={fire?"hurt-"+run.hits:"idle"} className={win?"enemy defeated":fire?"enemy hurt":"enemy"}><Frame name="case" src={enemies[city]} frame={foe} feet={feetByCity[city]?.[foe]??[50,92]}/></div>
         {win && <Frame name="burst" src={magic} cols={3} frame={5}/>}
       </div>
       {!still && !run.paused && <>

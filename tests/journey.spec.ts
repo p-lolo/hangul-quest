@@ -34,10 +34,11 @@ test('travel all 15 stages from a fresh save, earn crowns and replay without los
     if(i===14) break
     await click(page,'次へ　'+code(i+1)+' '+route[i+1].name+' →')
   }
-  await expect(page.locator('.trophy')).toContainText('韓国の旅、クリア')
+  await expect(page.locator('.trophy')).toContainText('第1章クリア')
   await page.reload()
   await expect(page.locator('.sign')).toContainText('45 / 45')
   await click(page,'旅行マップ')
+  await page.getByRole('button',{name:/第1章へ戻る/}).click()
   await page.locator('.mapArt button').first().press('Enter')
   await page.locator('.stop').first().click()
   await complete(page,0,true)
