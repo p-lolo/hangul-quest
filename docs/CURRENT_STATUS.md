@@ -1,5 +1,9 @@
 # 再開メモ
 
+## 2026-12-23　[統合と音声量産](Hangul-Quest-Integration.md)
+
+#51 は統合済み。学校・音声・聖堂を最新mainにまとめ、競合とCIを再確認する。旧レビュー待ち記述より本節を優先。
+
 最終更新 2026-12-23（日本時間） · [開発ルール](../AGENTS.md) → 本書 → [目標](VISION.md) → [計画](ROADMAP.md) → [作業表](BACKLOG.md)
 
 **現在**　main 566a66d で Voyage II #47、Dialogue #45、Chronicle #48 の統合を確認。別作業の Mastery #49 と素材制作 #50 に直接変更なし。COLL-02 は feat/collection-live でレビュー待ち。[使い方と検査](COLLECTION.md)。本番公開・受入は未確認。
